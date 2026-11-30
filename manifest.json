@@ -1,0 +1,16 @@
+{
+  "name": "Image FX Reveal",
+  "version": "1.1.0",
+  "manifest_version": 1,
+  "description": "GM โชว์รูปเต็มจอให้ทุกคนพร้อมกัน เลือกเอฟเฟกต์และอนิเมชันได้",
+  "author": "Your Name",
+  "icon": "/icon.svg",
+  "action": {
+    "title": "Image FX",
+    "icon": "/icon.svg",
+    "popover": "/panel.html",
+    "width": 360,
+    "height": 660
+  },
+  "background_url": "/background.html"
+}

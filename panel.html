@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image FX panel</title>
+<style>
+  :root { --bg: #222639; --card: #2c3150; --line: #3d4370; --txt: #e8e9f5; --mut: #9a9dc4; --acc: #8f7bff; --acc2: #b9a7ff; --danger: #e5566d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
+    font: 13px/1.4 system-ui, "Sarabun", "Noto Sans Thai", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  main { flex: 1; overflow-y: auto; padding: 12px 14px 4px; }
+  h1 { font-size: 16px; margin: 0 0 10px; }
+  h2 { font-size: 12px; margin: 14px 0 6px; color: var(--mut); font-weight: 600; }
+  input[type=text], select { width: 100%; background: var(--card); color: var(--txt); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 8px; font: inherit; }
+  input[type=text]:focus, select:focus { outline: 1px solid var(--acc); }
+  button { background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 6px;
+    padding: 7px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--acc); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  #thumb { width: 74px; height: 74px; object-fit: contain; background: #151829; border: 1px solid var(--line); border-radius: 6px; }
+  #caption { margin-top: 8px; }
+  #recent { display: flex; flex-wrap: wrap; gap: 6px; }
+  #recent img { width: 44px; height: 44px; object-fit: contain; background: #151829; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  #recent img:hover { border-color: var(--acc); }
+  #presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  #presets button { padding: 5px 9px; border-radius: 14px; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 10px; }
+  .grid label { display: flex; flex-direction: column; gap: 3px; color: var(--mut); font-size: 11px; }
+  #overlays { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  #overlays label, .chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .slider { margin-top: 8px; }
+  .slider label { display: flex; justify-content: space-between; color: var(--mut); font-size: 11px; }
+  .slider input { width: 100%; accent-color: var(--acc); }
+  #msg { min-height: 18px; margin: 8px 0 4px; color: var(--acc2); font-size: 12px; }
+  footer { padding: 10px 14px 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); }
+  footer #send { grid-column: 1 / 3; background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; padding: 10px; }
+  footer #send:hover { filter: brightness(1.1); }
+  #closeall { color: #ffb3bd; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 Image FX</h1>
+
+  <div class="row">
+    <img id="thumb" alt="" hidden>
+    <div class="col">
+      <button id="pick">📚 เลือกจากคลังรูปของ Owlbear</button>
+      <input type="text" id="url" placeholder="หรือวางลิงก์รูป https://...">
+    </div>
+  </div>
+  <input type="text" id="caption" placeholder="ข้อความใต้รูป (ไม่บังคับ) เช่น &quot;ผีสาวปรากฏตัว!&quot;">
+
+  <div id="recentWrap" hidden>
+    <h2>รูปที่ใช้ล่าสุด (กดเพื่อเลือกใหม่)</h2>
+    <div id="recent"></div>
+  </div>
+
+  <h2>พรีเซ็ตตามธีมรูป (กดแล้วปรับต่อได้)</h2>
+  <div id="presets"></div>
+
+  <div class="grid">
+    <label>การปรากฏตัว <select id="entrance"></select></label>
+    <label>อนิเมชันต่อเนื่อง <select id="loop"></select></label>
+    <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
+    <label>อนุภาค <select id="particles"></select></label>
+    <label>พื้นหลังหน้าจอ <select id="backdrop"></select></label>
+    <label>เสียงประกอบ <select id="sound"></select></label>
+  </div>
+
+  <h2>เอฟเฟกต์เสริม</h2>
+  <div id="overlays"></div>
+
+  <div class="slider">
+    <label><span>ขนาดรูป</span><span id="sizeLabel"></span></label>
+    <input type="range" id="size" min="20" max="100" step="5">
+  </div>
+  <div class="slider">
+    <label><span>แสดงนาน (หลังอนิเมชันจบ)</span><span id="durLabel"></span></label>
+    <input type="range" id="duration" min="0" max="30" step="1">
+  </div>
+  <div class="slider">
+    <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
+    <input type="range" id="volume" min="0" max="100" step="5">
+  </div>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" id="closable"> ผู้เล่นคลิกปิดเองได้</label>
+
+  <div id="msg"></div>
+</main>
+<footer>
+  <button id="send">▶ โชว์ให้ทุกคน</button>
+  <button id="preview">👁 ดูเฉพาะฉัน</button>
+  <button id="closeall">✖ ปิดของทุกคน</button>
+</footer>
+
+<script type="module">
+import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, MODAL_ID, SDK_URL, sanitize, overlayUrl } from "./common.js";
+
+const $ = (id) => document.getElementById(id);
+const STORE = "imagefx.v1";
+const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound"];
+let OBR = null;
+try { OBR = (await import(SDK_URL)).default; if (!OBR.isAvailable) OBR = null; } catch (e) { OBR = null; }
+
+// ---------- สร้าง UI ----------
+SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
+  const o = document.createElement("option"); o.value = v; o.textContent = t; $(k).appendChild(o);
+}));
+OPTIONS.overlays.forEach(([v, t]) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${v}"> <span>${t}</span>`;
+  $("overlays").appendChild(l);
+});
+PRESETS.forEach((p) => {
+  const b = document.createElement("button"); b.textContent = p.label;
+  b.onclick = () => { write({ ...read(), ...p.cfg }); save(); say(`ใช้พรีเซ็ต ${p.label}`); };
+  $("presets").appendChild(b);
+});
+
+function msg(t) { $("msg").textContent = t || ""; }
+const say = msg;
+
+function read() {
+  const c = sanitize({
+    src: $("url").value.trim(),
+    caption: $("caption").value.trim(),
+    size: $("size").value,
+    duration: $("duration").value,
+    volume: $("volume").value,
+    closable: $("closable").checked,
+    overlays: [...document.querySelectorAll("#overlays input:checked")].map((i) => i.value),
+    ...Object.fromEntries(SELECTS.map((k) => [k, $(k).value])),
+  });
+  return c;
+}
+function write(c) {
+  c = sanitize({ ...DEFAULTS, ...c });
+  SELECTS.forEach((k) => ($(k).value = c[k]));
+  document.querySelectorAll("#overlays input").forEach((i) => (i.checked = c.overlays.includes(i.value)));
+  $("size").value = c.size;
+  $("duration").value = c.duration;
+  $("volume").value = c.volume;
+  $("closable").checked = c.closable;
+  $("caption").value = c.caption;
+  labels();
+}
+function labels() {
+  $("sizeLabel").textContent = $("size").value + "%";
+  const d = +$("duration").value;
+  $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
+  $("volLabel").textContent = $("volume").value + "%";
+}
+
+// ---------- รูปที่ใช้ล่าสุด ----------
+const RKEY = "imagefx.recent.v1";
+function getRecent() { try { return JSON.parse(localStorage.getItem(RKEY) || "[]"); } catch (e) { return []; } }
+function pushRecent(c) {
+  if (!c.src) return;
+  let r = getRecent().filter((x) => x.src !== c.src);
+  r.unshift({ src: c.src, caption: c.caption });
+  r = r.slice(0, 8);
+  try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) {}
+  renderRecent();
+}
+function renderRecent() {
+  const box = $("recent"); box.innerHTML = "";
+  const r = getRecent();
+  $("recentWrap").hidden = !r.length;
+  r.forEach((x) => {
+    const i = document.createElement("img");
+    i.src = x.src; i.title = x.caption || x.src;
+    i.onerror = () => i.remove();
+    i.onclick = () => { $("url").value = x.src; $("caption").value = x.caption || ""; thumb(); save(); };
+    box.appendChild(i);
+  });
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim() })); } catch (e) {}
+}
+function thumb() {
+  const u = $("url").value.trim();
+  const t = $("thumb");
+  if (/^https?:\/\//i.test(u)) { t.src = u; t.hidden = false; } else t.hidden = true;
+  t.onerror = () => (t.hidden = true);
+}
+
+// โหลดค่าที่เคยใช้
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (s) { write(s); $("url").value = s.src || ""; } else write(DEFAULTS);
+} catch (e) { write(DEFAULTS); }
+thumb();
+renderRecent();
+
+document.querySelector("main").addEventListener("input", () => { labels(); save(); });
+$("url").addEventListener("input", thumb);
+
+// ---------- ปุ่มต่างๆ ----------
+$("pick").onclick = async () => {
+  if (!OBR) return msg("ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น ลองวางลิงก์รูปแทน");
+  try {
+    const res = await OBR.assets.downloadImages(false);
+    if (res && res.length) {
+      $("url").value = res[0].image.url;
+      thumb(); save(); msg("เลือกรูป: " + (res[0].name || ""));
+    }
+  } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้"); }
+};
+
+$("preview").onclick = async () => {
+  const cfg = read();
+  if (!cfg.src) return msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน");
+  cfg.all = false;
+  pushRecent(cfg);
+  if (!OBR) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
+  await OBR.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
+  try { await OBR.action.close(); } catch (e) {}
+};
+
+$("send").onclick = async () => {
+  const cfg = read();
+  if (!cfg.src) return msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน");
+  if (!OBR) return msg("ส่งให้ทุกคนได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น");
+  cfg.all = true;
+  pushRecent(cfg);
+  await OBR.broadcast.sendMessage(CH_SHOW, cfg, { destination: "ALL" });
+  try { await OBR.action.close(); } catch (e) {}
+};
+
+$("closeall").onclick = async () => {
+  if (!OBR) return;
+  await OBR.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" });
+  msg("สั่งปิดแล้ว");
+};
+
+// ผู้เล่นที่ไม่ใช่ GM ส่งให้คนอื่นไม่ได้
+if (OBR) {
+  OBR.onReady(async () => {
+    try {
+      if ((await OBR.player.getRole()) !== "GM") {
+        $("send").disabled = true; $("closeall").disabled = true;
+        msg("ปุ่มโชว์ให้ทุกคนใช้ได้เฉพาะ GM (ผู้เล่นกด 'ดูเฉพาะฉัน' ได้)");
+      }
+    } catch (e) {}
+  });
+} else {
+  msg("โหมดทดสอบนอก Owlbear: ใช้ได้เฉพาะ 'ดูเฉพาะฉัน' (เปิดแท็บใหม่)");
+}
+</script>
+</body>
+</html>

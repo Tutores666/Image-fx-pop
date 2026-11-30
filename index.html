@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image FX Reveal</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #222639; color: #e8e9f5;
+    font: 16px/1.6 system-ui, "Sarabun", "Noto Sans Thai", sans-serif; }
+  main { max-width: 520px; padding: 24px; }
+  h1 { margin: 0 0 8px; }
+  code { display: block; margin: 12px 0; padding: 12px; background: #151829; border: 1px solid #3d4370;
+    border-radius: 8px; word-break: break-all; color: #b9a7ff; user-select: all; }
+  button { background: #8f7bff; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; cursor: pointer; }
+  p { color: #9a9dc4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 Image FX Reveal</h1>
+  <p>Extension สำหรับ Owlbear Rodeo ติดตั้งสำเร็จแล้ว ใช้ลิงก์นี้เพิ่มใน Owlbear:</p>
+  <code id="u"></code>
+  <button id="c">คัดลอกลิงก์</button>
+  <p>Owlbear Rodeo → โปรไฟล์ → Extensions → Add Custom Extension → วางลิงก์ด้านบน</p>
+</main>
+<script>
+  var url = new URL("manifest.json", location.href).href;
+  document.getElementById("u").textContent = url;
+  document.getElementById("c").onclick = function () {
+    navigator.clipboard.writeText(url).then(function () { document.getElementById("c").textContent = "คัดลอกแล้ว ✓"; });
+  };
+</script>
+</body>
+</html>
