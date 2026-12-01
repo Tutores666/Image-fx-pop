@@ -4,28 +4,47 @@
 <body>
 <script type="module">
 // หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง คอยฟังคำสั่งจาก GM แล้วเปิดรูปเต็มจอ
-import { CH_SHOW, CH_CLOSE, MODAL_ID, SDK_URL, sanitize, overlayUrl } from "./common.js";
+// ถ้า GM เลือกผู้รับเฉพาะบางคน ข้อความจะถึงทุกเครื่อง แต่เครื่องที่ไม่อยู่ในรายชื่อจะไม่ทำอะไร
+import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
 
-const OBR = (await import(SDK_URL)).default;
+(async () => {
+  const OBR = await loadSdk();
+  if (!OBR || !OBR.isAvailable) { console.warn("[ImageFX] background: ไม่พบ Owlbear SDK"); return; }
+  try { await whenReady(OBR); } catch (e) { console.warn("[ImageFX] background:", e.message); return; }
 
-OBR.onReady(() => {
+  const myId = async () => {
+    if (OBR.player.id) return OBR.player.id;
+    try { return await OBR.player.getId(); } catch (e) { return ""; }
+  };
+
+  // ใช้ตรวจระบบจากปุ่ม "ตรวจระบบ" ในแผงควบคุม
+  OBR.broadcast.onMessage(CH_PING, () => {
+    OBR.broadcast.sendMessage(CH_PONG, { v: VERSION }, { destination: "LOCAL" }).catch(() => {});
+  });
+
   OBR.broadcast.onMessage(CH_SHOW, async (event) => {
-    const cfg = sanitize(event.data);
-    if (!cfg.src) return;
-    try { await OBR.modal.close(MODAL_ID); } catch (e) {}
-    await OBR.modal.open({
-      id: MODAL_ID,
-      url: overlayUrl(cfg),
-      fullScreen: true,
-      hideBackdrop: true,
-      hidePaper: true,
-    });
+    try {
+      const cfg = sanitize(event.data);
+      if (!cfg.src) return;
+      if (cfg.targets) {
+        const me = await myId();
+        if (!me || !cfg.targets.includes(me)) return; // ไม่ได้ถูกเลือกเป็นผู้รับ
+      }
+      try { await OBR.modal.close(MODAL_ID); } catch (e) {}
+      await OBR.modal.open({
+        id: MODAL_ID,
+        url: overlayUrl(cfg),
+        fullScreen: true,
+        hideBackdrop: true,
+        hidePaper: true,
+      });
+    } catch (e) { console.error("[ImageFX] เปิดรูปไม่สำเร็จ:", e); }
   });
 
   OBR.broadcast.onMessage(CH_CLOSE, async () => {
     try { await OBR.modal.close(MODAL_ID); } catch (e) {}
   });
-});
+})();
 </script>
 </body>
 </html>

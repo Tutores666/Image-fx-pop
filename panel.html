@@ -36,7 +36,23 @@
   .slider { margin-top: 8px; }
   .slider label { display: flex; justify-content: space-between; color: var(--mut); font-size: 11px; }
   .slider input { width: 100%; accent-color: var(--acc); }
+
+  /* เลือกผู้รับ */
+  #tgt { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  #tgtbtns { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  #tgtbtns button { padding: 3px 10px; font-size: 11px; border-radius: 12px; background: var(--bg); }
+  #targets { display: flex; flex-direction: column; gap: 5px; max-height: 128px; overflow-y: auto; }
+  #targets label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  #targets .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); flex: none; background: #777; }
+  #tsum { color: var(--mut); font-size: 11px; margin-top: 6px; }
+
   #msg { min-height: 18px; margin: 8px 0 4px; color: var(--acc2); font-size: 12px; }
+  #msg.bad { color: #ff9aa9; }
+  .tools { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
+  .tools button { padding: 4px 10px; font-size: 11px; }
+  #ver { color: var(--mut); font-size: 11px; }
+  #diagout { white-space: pre-wrap; font-size: 11px; line-height: 1.5; color: var(--mut); margin: 0 0 8px; }
   footer { padding: 10px 14px 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); }
   footer #send { grid-column: 1 / 3; background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; padding: 10px; }
   footer #send:hover { filter: brightness(1.1); }
@@ -59,6 +75,17 @@
   <div id="recentWrap" hidden>
     <h2>รูปที่ใช้ล่าสุด (กดเพื่อเลือกใหม่)</h2>
     <div id="recent"></div>
+  </div>
+
+  <h2>ส่งขึ้นจอใครบ้าง</h2>
+  <div id="tgt">
+    <div id="tgtbtns">
+      <button id="tAll">ทุกคน</button>
+      <button id="tPlayers">เฉพาะผู้เล่น (ไม่รวม GM)</button>
+      <button id="tNone">ล้าง</button>
+    </div>
+    <div id="targets"></div>
+    <div id="tsum"></div>
   </div>
 
   <h2>พรีเซ็ตตามธีมรูป (กดแล้วปรับต่อได้)</h2>
@@ -91,21 +118,38 @@
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="closable"> ผู้เล่นคลิกปิดเองได้</label>
 
   <div id="msg"></div>
+  <div class="tools"><button id="diag">🔧 ตรวจระบบ</button><span id="ver"></span></div>
+  <pre id="diagout"></pre>
 </main>
 <footer>
-  <button id="send">▶ โชว์ให้ทุกคน</button>
+  <button id="send">▶ โชว์ขึ้นจอที่เลือก</button>
   <button id="preview">👁 ดูเฉพาะฉัน</button>
   <button id="closeall">✖ ปิดของทุกคน</button>
 </footer>
 
 <script type="module">
-import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, MODAL_ID, SDK_URL, sanitize, overlayUrl } from "./common.js";
+import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, MODAL_ID, VERSION,
+  sanitize, overlayUrl, loadSdk, whenReady, sdkState } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
 const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound"];
-let OBR = null;
-try { OBR = (await import(SDK_URL)).default; if (!OBR.isAvailable) OBR = null; } catch (e) { OBR = null; }
+const errText = (e) => (e && e.message) || String(e);
+
+let OBR = null, myId = "", myRole = "", players = [];
+
+$("ver").textContent = "v" + VERSION;
+
+// ---------- โหลด SDK (ไม่บล็อกหน้า) ----------
+const sdkReady = (async () => {
+  const o = await loadSdk();
+  if (!o || !o.isAvailable) return null;
+  try { await whenReady(o); } catch (e) { return null; }
+  OBR = o;
+  try { myId = o.player.id || (await o.player.getId()); } catch (e) {}
+  try { myRole = await o.player.getRole(); } catch (e) {}
+  return o;
+})();
 
 // ---------- สร้าง UI ----------
 SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
@@ -113,20 +157,21 @@ SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
 }));
 OPTIONS.overlays.forEach(([v, t]) => {
   const l = document.createElement("label");
-  l.innerHTML = `<input type="checkbox" value="${v}"> <span>${t}</span>`;
+  const i = document.createElement("input"); i.type = "checkbox"; i.value = v;
+  const s = document.createElement("span"); s.textContent = t;
+  l.append(i, s);
   $("overlays").appendChild(l);
 });
 PRESETS.forEach((p) => {
   const b = document.createElement("button"); b.textContent = p.label;
-  b.onclick = () => { write({ ...read(), ...p.cfg }); save(); say(`ใช้พรีเซ็ต ${p.label}`); };
+  b.onclick = () => { write({ ...read(), ...p.cfg }); save(); msg(`ใช้พรีเซ็ต ${p.label}`); };
   $("presets").appendChild(b);
 });
 
-function msg(t) { $("msg").textContent = t || ""; }
-const say = msg;
+function msg(t, bad) { $("msg").textContent = t || ""; $("msg").className = bad ? "bad" : ""; }
 
 function read() {
-  const c = sanitize({
+  return sanitize({
     src: $("url").value.trim(),
     caption: $("caption").value.trim(),
     size: $("size").value,
@@ -136,7 +181,6 @@ function read() {
     overlays: [...document.querySelectorAll("#overlays input:checked")].map((i) => i.value),
     ...Object.fromEntries(SELECTS.map((k) => [k, $(k).value])),
   });
-  return c;
 }
 function write(c) {
   c = sanitize({ ...DEFAULTS, ...c });
@@ -154,6 +198,15 @@ function labels() {
   const d = +$("duration").value;
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim() })); } catch (e) {}
+}
+function thumb() {
+  const u = $("url").value.trim();
+  const t = $("thumb");
+  if (/^https?:\/\//i.test(u)) { t.src = u; t.hidden = false; } else t.hidden = true;
+  t.onerror = () => (t.hidden = true);
 }
 
 // ---------- รูปที่ใช้ล่าสุด ----------
@@ -179,78 +232,178 @@ function renderRecent() {
     box.appendChild(i);
   });
 }
-function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim() })); } catch (e) {}
+
+// ---------- เลือกผู้รับ ----------
+// เก็บเฉพาะรายที่ "ไม่ส่ง" (off) เพื่อให้ผู้เล่นที่เพิ่งเข้าห้องถูกรวมให้อัตโนมัติ
+const TKEY = "imagefx.targets.v1";
+let tstate = { off: [], self: true };
+try { tstate = { ...tstate, ...JSON.parse(localStorage.getItem(TKEY) || "{}") }; } catch (e) {}
+if (!Array.isArray(tstate.off)) tstate.off = [];
+const saveT = () => { try { localStorage.setItem(TKEY, JSON.stringify(tstate)); } catch (e) {} };
+
+function uniquePlayers() {
+  const m = new Map();
+  players.forEach((p) => { if (p && p.id && p.id !== myId && !m.has(p.id)) m.set(p.id, p); });
+  return [...m.values()];
 }
-function thumb() {
-  const u = $("url").value.trim();
-  const t = $("thumb");
-  if (/^https?:\/\//i.test(u)) { t.src = u; t.hidden = false; } else t.hidden = true;
-  t.onerror = () => (t.hidden = true);
+const safeColor = (c) => (typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#777");
+
+function currentTargets() {
+  const list = uniquePlayers();
+  const allOn = tstate.self && list.every((p) => !tstate.off.includes(p.id));
+  if (allOn) return { targets: null, count: list.length + 1 };
+  const ids = list.filter((p) => !tstate.off.includes(p.id)).map((p) => p.id);
+  if (tstate.self && myId) ids.push(myId);
+  return { targets: ids, count: ids.length };
 }
 
-// โหลดค่าที่เคยใช้
+function renderTargets() {
+  const box = $("targets"); box.innerHTML = "";
+  const list = uniquePlayers();
+  const rows = [{ id: "", label: "ตัวฉันเอง (GM)", color: "", self: true }];
+  list.forEach((p, i) => {
+    const nm = (typeof p.name === "string" && p.name.trim()) || `ผู้เล่น ${i + 1}`;
+    rows.push({ id: p.id, label: nm + (p.role === "GM" ? " · GM" : ""), color: p.color });
+  });
+  rows.forEach((r) => {
+    const l = document.createElement("label");
+    const c = document.createElement("input"); c.type = "checkbox";
+    c.checked = r.self ? tstate.self : !tstate.off.includes(r.id);
+    c.onchange = () => {
+      if (r.self) tstate.self = c.checked;
+      else tstate.off = c.checked ? tstate.off.filter((x) => x !== r.id) : [...new Set([...tstate.off, r.id])];
+      saveT(); summary();
+    };
+    const d = document.createElement("span"); d.className = "dot"; d.style.background = r.self ? "var(--acc)" : safeColor(r.color);
+    const n = document.createElement("span"); n.className = "nm"; n.textContent = r.label;
+    l.append(c, d, n);
+    box.appendChild(l);
+  });
+  summary();
+}
+function summary() {
+  const t = currentTargets(), total = uniquePlayers().length + 1;
+  $("tsum").textContent = !uniquePlayers().length && OBR
+    ? "ตอนนี้ยังไม่มีผู้เล่นคนอื่นในห้อง"
+    : t.targets === null ? `จะส่งให้ทุกคน (${total} คน)` : `จะส่งให้ ${t.count} จาก ${total} คน`;
+}
+$("tAll").onclick = () => { tstate = { off: [], self: true }; saveT(); renderTargets(); };
+$("tPlayers").onclick = () => {
+  tstate = { self: false, off: uniquePlayers().filter((p) => p.role === "GM").map((p) => p.id) };
+  saveT(); renderTargets();
+};
+$("tNone").onclick = () => { tstate = { self: false, off: uniquePlayers().map((p) => p.id) }; saveT(); renderTargets(); };
+
+// ---------- โหลดค่าที่เคยใช้ ----------
 try {
   const s = JSON.parse(localStorage.getItem(STORE) || "null");
   if (s) { write(s); $("url").value = s.src || ""; } else write(DEFAULTS);
 } catch (e) { write(DEFAULTS); }
 thumb();
 renderRecent();
+renderTargets();
 
 document.querySelector("main").addEventListener("input", () => { labels(); save(); });
 $("url").addEventListener("input", thumb);
 
 // ---------- ปุ่มต่างๆ ----------
+function checkedConfig() {
+  const cfg = read();
+  const raw = $("url").value.trim();
+  if (!raw) { msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน", true); return null; }
+  if (!cfg.src) { msg("ลิงก์รูปไม่ถูกต้อง (ต้องขึ้นต้นด้วย https:// และไม่ยาวเกิน 1500 ตัวอักษร)", true); return null; }
+  return cfg;
+}
+
 $("pick").onclick = async () => {
-  if (!OBR) return msg("ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น ลองวางลิงก์รูปแทน");
   try {
-    const res = await OBR.assets.downloadImages(false);
+    const o = await sdkReady;
+    if (!o) return msg("ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น ลองวางลิงก์รูปแทน", true);
+    const res = await o.assets.downloadImages(false);
     if (res && res.length) {
       $("url").value = res[0].image.url;
       thumb(); save(); msg("เลือกรูป: " + (res[0].name || ""));
     }
-  } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้"); }
+  } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + errText(e) + ")", true); }
 };
 
 $("preview").onclick = async () => {
-  const cfg = read();
-  if (!cfg.src) return msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน");
-  cfg.all = false;
-  pushRecent(cfg);
-  if (!OBR) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
-  await OBR.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
-  try { await OBR.action.close(); } catch (e) {}
+  try {
+    const cfg = checkedConfig(); if (!cfg) return;
+    cfg.all = false;
+    pushRecent(cfg);
+    const o = await sdkReady;
+    if (!o) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
+    try { await o.modal.close(MODAL_ID); } catch (e) {}
+    await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
+    try { await o.action.close(); } catch (e) {}
+  } catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
 };
 
 $("send").onclick = async () => {
-  const cfg = read();
-  if (!cfg.src) return msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน");
-  if (!OBR) return msg("ส่งให้ทุกคนได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น");
-  cfg.all = true;
-  pushRecent(cfg);
-  await OBR.broadcast.sendMessage(CH_SHOW, cfg, { destination: "ALL" });
-  try { await OBR.action.close(); } catch (e) {}
+  try {
+    const cfg = checkedConfig(); if (!cfg) return;
+    const o = await sdkReady;
+    if (!o) return msg("ส่งให้คนอื่นได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น (หรือโหลด SDK ไม่สำเร็จ ลองกด 'ตรวจระบบ')", true);
+    const t = currentTargets();
+    if (t.targets && t.targets.length === 0) return msg("ยังไม่ได้เลือกผู้รับ ติ๊กอย่างน้อย 1 คน", true);
+    cfg.all = true;
+    cfg.targets = t.targets;
+    pushRecent(cfg);
+    await o.broadcast.sendMessage(CH_SHOW, cfg, { destination: "ALL" });
+    msg("ส่งแล้ว → " + (t.targets ? t.targets.length + " คน" : "ทุกคน"));
+    if (tstate.self) { try { await o.action.close(); } catch (e) {} }
+  } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
 };
 
 $("closeall").onclick = async () => {
-  if (!OBR) return;
-  await OBR.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" });
-  msg("สั่งปิดแล้ว");
+  try {
+    const o = await sdkReady;
+    if (!o) return;
+    await o.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" });
+    msg("สั่งปิดแล้ว");
+  } catch (e) { msg("ส่งคำสั่งปิดไม่สำเร็จ: " + errText(e), true); }
 };
 
-// ผู้เล่นที่ไม่ใช่ GM ส่งให้คนอื่นไม่ได้
-if (OBR) {
-  OBR.onReady(async () => {
-    try {
-      if ((await OBR.player.getRole()) !== "GM") {
-        $("send").disabled = true; $("closeall").disabled = true;
-        msg("ปุ่มโชว์ให้ทุกคนใช้ได้เฉพาะ GM (ผู้เล่นกด 'ดูเฉพาะฉัน' ได้)");
-      }
-    } catch (e) {}
+$("diag").onclick = async () => {
+  const out = [];
+  const add = (ok, t) => { out.push((ok ? "✅ " : "❌ ") + t); $("diagout").textContent = out.join("\n"); };
+  $("diagout").textContent = "กำลังตรวจ...";
+  add(true, "แผงควบคุมเวอร์ชัน " + VERSION);
+  const o = await sdkReady;
+  if (!o) {
+    add(false, "โหลด Owlbear SDK ไม่สำเร็จ (เปิดนอก Owlbear หรือเครือข่ายบล็อก esm.sh / jsdelivr / unpkg)");
+    return;
+  }
+  add(true, `โหลด SDK จาก ${sdkState.url} · บทบาท ${myRole || "ไม่ทราบ"}`);
+  add(true, `ผู้เล่นอื่นในห้อง ${uniquePlayers().length} คน`);
+  const pong = await new Promise((resolve) => {
+    let done = false, off = null;
+    const finish = (v) => { if (done) return; done = true; try { off && off(); } catch (e) {} resolve(v); };
+    off = o.broadcast.onMessage(CH_PONG, (e) => finish((e && e.data) || {}));
+    setTimeout(() => finish(null), 2000);
+    o.broadcast.sendMessage(CH_PING, {}, { destination: "LOCAL" }).catch(() => finish(null));
   });
-} else {
-  msg("โหมดทดสอบนอก Owlbear: ใช้ได้เฉพาะ 'ดูเฉพาะฉัน' (เปิดแท็บใหม่)");
-}
+  if (pong) {
+    add(true, "ตัวรับคำสั่ง (background) ทำงานอยู่ เวอร์ชัน " + (pong.v || "?"));
+    if (pong.v && pong.v !== VERSION) add(false, "เวอร์ชันไม่ตรงกัน: รีเฟรชหน้า Owlbear (Ctrl+Shift+R) เพื่อโหลดไฟล์ใหม่");
+  } else {
+    add(false, "ตัวรับคำสั่ง (background) ไม่ตอบ → ตรวจว่าเปิดใช้ extension ในห้องนี้แล้ว แล้วรีเฟรชหน้า Owlbear ถ้ายังไม่ได้ให้แจ้งผู้พัฒนา (ฟิลด์ background_url ใน manifest)");
+  }
+};
+
+// ---------- เมื่อ Owlbear พร้อม ----------
+sdkReady.then(async (o) => {
+  if (!o) { msg("โหมดทดสอบนอก Owlbear: ใช้ได้เฉพาะ 'ดูเฉพาะฉัน' (เปิดแท็บใหม่) · ถ้าเปิดใน Owlbear แล้วเห็นข้อความนี้ กด 'ตรวจระบบ'"); summary(); return; }
+  try { players = await o.party.getPlayers(); } catch (e) { players = []; }
+  renderTargets();
+  try { o.party.onChange((list) => { players = list || []; renderTargets(); }); } catch (e) {}
+  if (myRole && myRole !== "GM") {
+    $("send").disabled = true; $("closeall").disabled = true;
+    document.querySelectorAll("#tgt button, #targets input").forEach((x) => (x.disabled = true));
+    msg("ปุ่มโชว์ให้คนอื่นใช้ได้เฉพาะ GM (ผู้เล่นกด 'ดูเฉพาะฉัน' ได้)");
+  }
+});
 </script>
 </body>
 </html>

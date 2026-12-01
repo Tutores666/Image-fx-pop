@@ -146,6 +146,10 @@
   @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
   .ov-lightning.go #lightning { display: block; background: #dce6ff; opacity: 0; animation: lightning 7s linear 1.2s infinite; }
   @keyframes lightning { 0%,100% { opacity: 0; } 3% { opacity: .8; } 4% { opacity: 0; } 5% { opacity: .5; } 6.5% { opacity: 0; } }
+  #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
+    background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
+    padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
+  @keyframes pillpulse { 50% { box-shadow: 0 0 0 8px rgba(255,255,255,.12); } }
   #root.shaking { animation: shake .6s linear 2; }
   @keyframes shake {
     0%,100% { transform: translate(0,0) scale(1.03); }
@@ -171,10 +175,11 @@
   <div id="noise"></div>
   <div id="flashlayer"></div>
   <div id="lightning"></div>
+  <button id="soundpill" hidden>🔊 แตะเพื่อเปิดเสียง</button>
 </div>
 
 <script type="module">
-import { CH_CLOSE, MODAL_ID, SDK_URL, sanitize } from "./common.js";
+import { CH_CLOSE, MODAL_ID, sanitize, loadSdk, whenReady } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -184,13 +189,14 @@ let cfg;
 try { cfg = sanitize(JSON.parse(new URLSearchParams(location.search).get("d"))); }
 catch (e) { cfg = sanitize({}); }
 
-// โหลด SDK (ถ้าเปิดนอก Owlbear จะข้ามไปได้)
+// โหลด SDK แบบไม่บล็อก: ภาพและอนิเมชันเริ่มเล่นทันที ไม่ต้องรอ SDK
 let OBR = null, role = "PLAYER";
-try {
-  OBR = (await import(SDK_URL)).default;
-  if (OBR.isAvailable) OBR.onReady(() => OBR.player.getRole().then((r) => (role = r)).catch(() => {}));
-  else OBR = null;
-} catch (e) { OBR = null; }
+const sdkPromise = loadSdk().then((o) => (o && o.isAvailable ? o : null)).catch(() => null);
+sdkPromise.then((o) => {
+  if (!o) return;
+  OBR = o;
+  whenReady(o).then(() => o.player.getRole()).then((r) => (role = r)).catch(() => {});
+});
 
 // ---------- ตั้งค่าตาม config ----------
 const EDUR = { fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
@@ -231,11 +237,17 @@ function close(fromClick) {
   stopFx = true;
   fadeAudio();
   setTimeout(() => {
-    if (OBR) OBR.modal.close(MODAL_ID).catch(() => {});
-    else window.close();
-  }, 650);
+    try { if (ac) ac.close(); } catch (e) {}
+    sdkPromise.then(async (o) => {
+      if (!o) { window.close(); return; }
+      try { await whenReady(o); await o.modal.close(MODAL_ID); } catch (e) {}
+    });
+  }, 700);
 }
 root.addEventListener("click", () => close(true));
+// การแตะ/กดคีย์ครั้งแรกบนหน้านี้ใช้ปลดล็อกเสียงได้ (เบราว์เซอร์บังคับให้ผู้ใช้ต้องแตะก่อนจึงจะมีเสียง)
+document.addEventListener("pointerdown", () => unlockAudio(), true);
+document.addEventListener("keydown", () => unlockAudio(), true);
 addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
 
 // ---------- อนุภาค ----------
@@ -310,7 +322,7 @@ function initAudio() {
     master = ac.createGain();
     master.gain.value = cfg.volume / 100;
     master.connect(ac.destination);
-    if (ac.state === "suspended") ac.resume().catch(() => {});
+    ac.onstatechange = () => { if (ac && ac.state === "running") { $("soundpill").hidden = true; runSound(); } };
   } catch (e) { ac = null; }
 }
 const noiseBuf = (sec) => {
@@ -371,11 +383,34 @@ const SOUNDS = {
     [55, 55.8, 82.4].forEach((hz) => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + T); });
   },
 };
+let soundDone = false, startedAt = 0;
+const LOOPING = ["heartbeat", "wind", "drone"];
+// เล่นเสียงได้ก็ต่อเมื่อ AudioContext อยู่ในสถานะ running (เบราว์เซอร์อนุญาตแล้ว)
+function runSound() {
+  if (soundDone || !ac || ac.state !== "running") return;
+  soundDone = true;
+  const late = (performance.now() - startedAt) / 1000;       // วินาทีที่ผ่านไปหลังรูปขึ้น
+  const hit = edur * impact;                                 // จังหวะกระแทกของอนิเมชัน
+  if (!LOOPING.includes(cfg.sound) && late > hit + 6) return; // เสียงครั้งเดียวที่มาช้าเกินไป ข้าม
+  try { SOUNDS[cfg.sound](ac.currentTime + Math.max(0, hit - late) + .05); } catch (e) {}
+}
+function unlockAudio() {
+  if (ac && ac.state !== "running") ac.resume().then(runSound).catch(() => {});
+}
 function playSound() {
   if (cfg.sound === "none" || !SOUNDS[cfg.sound] || cfg.volume <= 0) return;
+  startedAt = performance.now();
   initAudio();
   if (!ac) return;
-  try { SOUNDS[cfg.sound](ac.currentTime + edur * impact + .05); } catch (e) {}
+  ac.resume().then(runSound).catch(() => {});
+  runSound();
+  // ถ้าเบราว์เซอร์ยังไม่อนุญาตเสียง ให้โชว์ปุ่มให้แตะ
+  setTimeout(() => {
+    if (soundDone || !ac || ac.state === "running") return;
+    const b = $("soundpill");
+    b.hidden = false;
+    b.onclick = (e) => { e.stopPropagation(); unlockAudio(); };
+  }, 300);
 }
 function fadeAudio() {
   if (!ac || !master) return;

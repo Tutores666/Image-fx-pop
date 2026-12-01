@@ -2,8 +2,40 @@
 export const EXT_ID = "com.imagefx.reveal";
 export const CH_SHOW = EXT_ID + "/show";
 export const CH_CLOSE = EXT_ID + "/close";
+export const CH_PING = EXT_ID + "/ping";
+export const CH_PONG = EXT_ID + "/pong";
 export const MODAL_ID = EXT_ID + "/modal";
-export const SDK_URL = "https://esm.sh/@owlbear-rodeo/sdk@3";
+export const VERSION = "1.2.0";
+
+// ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
+export const SDK_URLS = [
+  "https://esm.sh/@owlbear-rodeo/sdk@3",
+  "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3/+esm",
+  "https://unpkg.com/@owlbear-rodeo/sdk@3?module",
+];
+export const sdkState = { url: "" };
+
+export async function loadSdk() {
+  for (const url of SDK_URLS) {
+    try {
+      const mod = await Promise.race([
+        import(url),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 7000)),
+      ]);
+      const OBR = mod.default || mod.OBR;
+      if (OBR) { sdkState.url = new URL(url).hostname; return OBR; }
+    } catch (e) { console.warn("[ImageFX] โหลด SDK ไม่สำเร็จ:", url, e); }
+  }
+  return null;
+}
+
+// รอจน Owlbear พร้อมใช้งาน (มีเวลาจำกัด)
+export function whenReady(OBR, ms = 10000) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("Owlbear ไม่ตอบสนอง (ยังไม่พร้อมใช้งาน)")), ms);
+    OBR.onReady(() => { clearTimeout(t); resolve(); });
+  });
+}
 
 export const OPTIONS = {
   entrance: [
@@ -153,11 +185,16 @@ export function sanitize(c) {
     duration: clamp(Number(c.duration) || 0, 0, 120),
     closable: c.closable !== false,
     all: c.all === true,
+    // null = ส่งให้ทุกคน, array = ส่งเฉพาะ player id ที่อยู่ในรายการ
+    targets: Array.isArray(c.targets)
+      ? c.targets.filter((s) => typeof s === "string" && s.length > 0 && s.length <= 100).slice(0, 60)
+      : null,
   };
 }
 
 // สร้าง URL ของหน้า overlay (เป็น absolute เสมอ ใช้ได้ทุกที่ที่ host)
 export function overlayUrl(cfg) {
   const base = new URL("overlay.html", import.meta.url).href;
-  return base + "?d=" + encodeURIComponent(JSON.stringify(cfg));
+  const { targets, ...rest } = cfg; // รายชื่อผู้รับไม่จำเป็นต่อหน้าแสดงผล ตัดออกให้ลิงก์สั้นลง
+  return base + "?d=" + encodeURIComponent(JSON.stringify(rest));
 }
