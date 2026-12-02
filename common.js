@@ -5,7 +5,9 @@ export const CH_CLOSE = EXT_ID + "/close";
 export const CH_PING = EXT_ID + "/ping";
 export const CH_PONG = EXT_ID + "/pong";
 export const MODAL_ID = EXT_ID + "/modal";
-export const VERSION = "1.2.0";
+export const CH_ACK = EXT_ID + "/ack";
+export const PANEL_ID = EXT_ID + "/panel";
+export const VERSION = "1.4.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -13,7 +15,7 @@ export const SDK_URLS = [
   "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3/+esm",
   "https://unpkg.com/@owlbear-rodeo/sdk@3?module",
 ];
-export const sdkState = { url: "" };
+export const sdkState = { url: "", errors: [] };
 
 export async function loadSdk() {
   for (const url of SDK_URLS) {
@@ -24,7 +26,10 @@ export async function loadSdk() {
       ]);
       const OBR = mod.default || mod.OBR;
       if (OBR) { sdkState.url = new URL(url).hostname; return OBR; }
-    } catch (e) { console.warn("[ImageFX] โหลด SDK ไม่สำเร็จ:", url, e); }
+    } catch (e) {
+      console.warn("[ImageFX] โหลด SDK ไม่สำเร็จ:", url, e);
+      sdkState.errors.push(new URL(url).hostname + ": " + ((e && e.message) || e));
+    }
   }
   return null;
 }
@@ -110,6 +115,7 @@ export const OPTIONS = {
     ["heartbeat", "หัวใจเต้น (วนซ้ำ)"],
     ["wind", "ลมหอน (วนซ้ำ)"],
     ["drone", "เสียงอึมครึม (วนซ้ำ)"],
+    ["custom", "🎵 เสียงของฉัน (ใส่ไฟล์/ลิงก์เอง)"],
   ],
   overlays: [
     ["vignette", "ขอบมืด"],
@@ -138,6 +144,8 @@ export const DEFAULTS = {
   all: false,
   sound: "none",
   volume: 70,
+  soundUrl: "",
+  soundLoop: false,
 };
 
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
@@ -169,10 +177,16 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 export function sanitize(c) {
   c = c && typeof c === "object" ? c : {};
   const pick = (name, def) => (keys(name).includes(c[name]) ? c[name] : def);
+  const url = (v) => (typeof v === "string" && v.length <= 1500 && /^https?:\/\//i.test(v) ? v : "");
+  const soundUrl = url(c.soundUrl);
+  let sound = pick("sound", DEFAULTS.sound);
+  if (sound === "custom" && !soundUrl) sound = "none"; // เลือกเสียงของฉันแต่ไม่มีลิงก์ = ไม่เล่น
   return {
     // ข้อความ broadcast จำกัด 16KB จึงจำกัดความยาวลิงก์ไว้
-    src: typeof c.src === "string" && c.src.length <= 1500 && /^https?:\/\//i.test(c.src) ? c.src : "",
-    sound: pick("sound", DEFAULTS.sound),
+    src: url(c.src),
+    sound,
+    soundUrl,
+    soundLoop: c.soundLoop === true,
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
     entrance: pick("entrance", DEFAULTS.entrance),
@@ -185,9 +199,11 @@ export function sanitize(c) {
     duration: clamp(Number(c.duration) || 0, 0, 120),
     closable: c.closable !== false,
     all: c.all === true,
+    // รหัสคำสั่ง ใช้จับคู่กับข้อความยืนยันจากตัวรับคำสั่ง
+    rid: typeof c.rid === "string" ? c.rid.slice(0, 40) : "",
     // null = ส่งให้ทุกคน, array = ส่งเฉพาะ player id ที่อยู่ในรายการ
     targets: Array.isArray(c.targets)
-      ? c.targets.filter((s) => typeof s === "string" && s.length > 0 && s.length <= 100).slice(0, 60)
+      ? c.targets.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 100).slice(0, 60)
       : null,
   };
 }

@@ -47,6 +47,26 @@
   .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); flex: none; background: #777; }
   #tsum { color: var(--mut); font-size: 11px; margin-top: 6px; }
 
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .head h1 { margin: 0; }
+  #x { padding: 2px 9px; font-size: 14px; line-height: 1.2; }
+  #conn { font-size: 11px; margin: 0 0 10px; color: var(--mut); word-break: break-word; }
+  #conn.ok { color: #8be0a4; } #conn.bad { color: #ff9aa9; }
+  .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
+  code { background: #151829; padding: 0 4px; border-radius: 4px; }
+  details > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  details > summary.sm { font-weight: 400; font-size: 11px; color: var(--mut); }
+  #cues { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; margin: 8px 0; }
+  #cues .empty { color: var(--mut); font-size: 11px; padding: 4px 2px; }
+  .cue { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+  .cthumb { width: 40px; height: 40px; object-fit: contain; background: #151829; border-radius: 5px; flex: none; }
+  .cmeta { flex: 1; min-width: 0; }
+  .cname { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .csub { font-size: 10.5px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cact { display: flex; gap: 3px; flex: none; }
+  .cact button { padding: 3px 6px; font-size: 12px; min-width: 26px; }
+  .cact .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+  #cueJson { width: 100%; margin-top: 6px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: 11px/1.3 monospace; resize: vertical; }
   #msg { min-height: 18px; margin: 8px 0 4px; color: var(--acc2); font-size: 12px; }
   #msg.bad { color: #ff9aa9; }
   .tools { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
@@ -61,7 +81,24 @@
 </head>
 <body>
 <main>
-  <h1>🎬 Image FX</h1>
+  <div class="head"><h1>🎬 Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
+  <div id="conn">⏳ กำลังเชื่อมต่อ Owlbear...</div>
+
+  <details id="cuesBox" open>
+    <summary>💾 ฉากที่เซฟไว้ <span id="cueCount"></span></summary>
+    <div id="cues"></div>
+    <div class="row" style="gap:6px">
+      <input type="text" id="cueName" maxlength="40" placeholder="ชื่อฉาก เช่น ผีสาวห้องใต้ดิน">
+      <button id="cueSave" style="white-space:nowrap">💾 เซฟ</button>
+    </div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="cueT"> เก็บรายชื่อผู้รับไว้กับฉากด้วย</label>
+    <details id="cueIO" style="margin-top:6px">
+      <summary class="sm">สำรอง / นำเข้าฉากที่เซฟ</summary>
+      <textarea id="cueJson" rows="4" placeholder="กด 'ส่งออก' แล้วคัดลอกข้อความไปเก็บไว้ หรือวางข้อความที่เคยส่งออกไว้ที่นี่ แล้วกด 'นำเข้า'"></textarea>
+      <div class="row" style="gap:6px;margin-top:6px"><button id="cueExport">ส่งออก</button><button id="cueImport">นำเข้า (รวมกับที่มี)</button></div>
+    </details>
+    <div class="hint">เซฟไว้ในเบราว์เซอร์นี้ ถ้าเปลี่ยนเครื่อง/เบราว์เซอร์ ให้ใช้ส่งออก/นำเข้า</div>
+  </details>
 
   <div class="row">
     <img id="thumb" alt="" hidden>
@@ -100,6 +137,17 @@
     <label>เสียงประกอบ <select id="sound"></select></label>
   </div>
 
+  <div id="customSound" hidden>
+    <h2>เสียงของฉัน</h2>
+    <input type="text" id="soundUrl" placeholder="วางลิงก์ไฟล์เสียง .mp3 / .ogg / .wav (https://...)">
+    <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
+    <div class="row" style="margin-top:6px;align-items:center">
+      <button id="soundTest">▶ ลองฟัง</button>
+      <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
+    </div>
+    <div class="hint" id="soundHint">ให้ผู้เล่นทุกคนได้ยิน ไฟล์ต้องอยู่บนเว็บ (https) วิธีง่ายสุด: ใส่ไฟล์ในโฟลเดอร์ <code>sounds/</code> บน GitHub แล้วเพิ่มชื่อใน <code>sounds/sounds.json</code> (ดูวิธีใน README)</div>
+  </div>
+
   <h2>เอฟเฟกต์เสริม</h2>
   <div id="overlays"></div>
 
@@ -116,6 +164,7 @@
     <input type="range" id="volume" min="0" max="100" step="5">
   </div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="closable"> ผู้เล่นคลิกปิดเองได้</label>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="autoClose"> ปิดแผงนี้อัตโนมัติหลังส่ง/ดู</label>
 
   <div id="msg"></div>
   <div class="tools"><button id="diag">🔧 ตรวจระบบ</button><span id="ver"></span></div>
@@ -128,7 +177,7 @@
 </footer>
 
 <script type="module">
-import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, MODAL_ID, VERSION,
+import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, PANEL_ID, VERSION,
   sanitize, overlayUrl, loadSdk, whenReady, sdkState } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -141,15 +190,27 @@ let OBR = null, myId = "", myRole = "", players = [];
 $("ver").textContent = "v" + VERSION;
 
 // ---------- โหลด SDK (ไม่บล็อกหน้า) ----------
+const setConn = (kind, text) => { $("conn").className = kind; $("conn").textContent = text; };
 const sdkReady = (async () => {
   const o = await loadSdk();
-  if (!o || !o.isAvailable) return null;
-  try { await whenReady(o); } catch (e) { return null; }
+  if (!o) { setConn("bad", "❌ โหลด Owlbear SDK ไม่สำเร็จ: " + (sdkState.errors.join(" | ") || "ไม่ทราบสาเหตุ")); return null; }
+  if (!o.isAvailable) { setConn("bad", "❌ หน้านี้ไม่ได้ถูกเปิดภายใน Owlbear ให้เปิดจากไอคอนบนแถบเครื่องมือในห้อง"); return null; }
+  try { await whenReady(o); } catch (e) { setConn("bad", "❌ " + errText(e)); return null; }
   OBR = o;
   try { myId = o.player.id || (await o.player.getId()); } catch (e) {}
   try { myRole = await o.player.getRole(); } catch (e) {}
+  setConn("ok", "✅ เชื่อมต่อ Owlbear แล้ว · " + (myRole === "GM" ? "GM" : "ผู้เล่น"));
   return o;
 })();
+
+// ปิดแผงนี้ (ทั้งแบบป๊อปอัปถาวรและแบบป๊อปอัปจากไอคอน)
+async function closePanel() {
+  const o = OBR || (await sdkReady);
+  if (!o) return;
+  try { await o.popover.close(PANEL_ID); } catch (e) {}
+  try { await o.action.close(); } catch (e) {}
+}
+$("x").onclick = closePanel;
 
 // ---------- สร้าง UI ----------
 SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
@@ -177,18 +238,24 @@ function read() {
     size: $("size").value,
     duration: $("duration").value,
     volume: $("volume").value,
+    soundUrl: $("soundUrl").value.trim(),
+    soundLoop: $("soundLoop").checked,
     closable: $("closable").checked,
     overlays: [...document.querySelectorAll("#overlays input:checked")].map((i) => i.value),
     ...Object.fromEntries(SELECTS.map((k) => [k, $(k).value])),
   });
 }
 function write(c) {
+  const raw = c;
   c = sanitize({ ...DEFAULTS, ...c });
   SELECTS.forEach((k) => ($(k).value = c[k]));
+  if (raw && raw.sound === "custom") $("sound").value = "custom";
   document.querySelectorAll("#overlays input").forEach((i) => (i.checked = c.overlays.includes(i.value)));
   $("size").value = c.size;
   $("duration").value = c.duration;
   $("volume").value = c.volume;
+  $("soundUrl").value = c.soundUrl;
+  $("soundLoop").checked = c.soundLoop;
   $("closable").checked = c.closable;
   $("caption").value = c.caption;
   labels();
@@ -198,9 +265,10 @@ function labels() {
   const d = +$("duration").value;
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
+  $("customSound").hidden = $("sound").value !== "custom";
 }
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim() })); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim(), sound: $("sound").value })); } catch (e) {}
 }
 function thumb() {
   const u = $("url").value.trim();
@@ -248,12 +316,13 @@ function uniquePlayers() {
 }
 const safeColor = (c) => (typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#777");
 
-function currentTargets() {
+function currentTargets(ts) {
+  ts = ts || tstate;
   const list = uniquePlayers();
-  const allOn = tstate.self && list.every((p) => !tstate.off.includes(p.id));
+  const allOn = ts.self && list.every((p) => !ts.off.includes(p.id));
   if (allOn) return { targets: null, count: list.length + 1 };
-  const ids = list.filter((p) => !tstate.off.includes(p.id)).map((p) => p.id);
-  if (tstate.self && myId) ids.push(myId);
+  const ids = list.filter((p) => !ts.off.includes(p.id)).map((p) => p.id);
+  if (ts.self && myId) ids.push(myId);
   return { targets: ids, count: ids.length };
 }
 
@@ -312,6 +381,10 @@ function checkedConfig() {
   const raw = $("url").value.trim();
   if (!raw) { msg("ใส่ลิงก์รูปหรือเลือกจากคลังก่อน", true); return null; }
   if (!cfg.src) { msg("ลิงก์รูปไม่ถูกต้อง (ต้องขึ้นต้นด้วย https:// และไม่ยาวเกิน 1500 ตัวอักษร)", true); return null; }
+  if ($("sound").value === "custom") {
+    if (!$("soundUrl").value.trim()) { msg("เลือก 'เสียงของฉัน' แล้ว ต้องใส่ลิงก์ไฟล์เสียงหรือเลือกจากคลังเสียง", true); return null; }
+    if (!cfg.soundUrl) { msg("ลิงก์เสียงไม่ถูกต้อง (ต้องขึ้นต้นด้วย https:// และไม่ยาวเกิน 1500 ตัวอักษร)", true); return null; }
+  }
   return cfg;
 }
 
@@ -327,33 +400,67 @@ $("pick").onclick = async () => {
   } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + errText(e) + ")", true); }
 };
 
+// ปิดแผงอัตโนมัติหลังส่ง/ดู (ปิดได้ ถ้าอยากให้แผงค้างไว้เพื่อยิงฉากต่อๆ ไป)
+const AKEY = "imagefx.autoclose.v1";
+try { $("autoClose").checked = localStorage.getItem(AKEY) !== "0"; } catch (e) { $("autoClose").checked = true; }
+$("autoClose").onchange = () => { try { localStorage.setItem(AKEY, $("autoClose").checked ? "1" : "0"); } catch (e) {} };
+const closePanelAuto = async () => { if ($("autoClose").checked) await closePanel(); };
+
+async function doPreview(cfg) {
+  cfg = { ...cfg, all: false, targets: null, rid: "" };
+  pushRecent(cfg);
+  const o = await sdkReady;
+  if (!o) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
+  try { await o.modal.close(MODAL_ID); } catch (e) {}
+  await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
+  await closePanelAuto();
+}
 $("preview").onclick = async () => {
-  try {
-    const cfg = checkedConfig(); if (!cfg) return;
-    cfg.all = false;
-    pushRecent(cfg);
-    const o = await sdkReady;
-    if (!o) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
-    try { await o.modal.close(MODAL_ID); } catch (e) {}
-    await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
-    try { await o.action.close(); } catch (e) {}
-  } catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
+  try { const cfg = checkedConfig(); if (!cfg) return; await doPreview(cfg); }
+  catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
 };
 
+// รอข้อความยืนยันจากตัวรับคำสั่ง (background) ของเครื่องนี้ว่าได้รับคำสั่งแล้ว
+function waitAck(o, rid, ms = 2000) {
+  return new Promise((resolve) => {
+    let done = false, off = null;
+    const fin = (v) => { if (done) return; done = true; try { off && off(); } catch (e) {} resolve(v); };
+    off = o.broadcast.onMessage(CH_ACK, (e) => { if (e && e.data && e.data.rid === rid) fin(e.data); });
+    setTimeout(() => fin(null), ms);
+  });
+}
+
+// ส่งขึ้นจอผู้รับ ts = รายชื่อผู้รับ ({off, self}) ถ้าไม่ระบุใช้ที่ติ๊กอยู่ในแผง
+async function doSend(cfg, ts) {
+  ts = ts || tstate;
+  const o = await sdkReady;
+  if (!o) return msg("ส่งให้คนอื่นได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น (หรือโหลด SDK ไม่สำเร็จ ลองกด 'ตรวจระบบ')", true);
+  const t = currentTargets(ts);
+  if (t.targets && t.targets.length === 0) return msg("ยังไม่ได้เลือกผู้รับ ติ๊กอย่างน้อย 1 คน", true);
+  cfg = { ...cfg, all: true, targets: t.targets, rid: Math.random().toString(36).slice(2, 10) };
+  pushRecent(cfg);
+  msg("กำลังส่ง...");
+  const ackP = waitAck(o, cfg.rid);
+  await o.broadcast.sendMessage(CH_SHOW, cfg, { destination: "ALL" });
+  const ack = await ackP;
+  const who = t.targets ? t.targets.length + " คน" : "ทุกคน";
+  if (ack) {
+    msg("ส่งแล้ว → " + who);
+    if (ts.self) await closePanelAuto();
+    return;
+  }
+  if (ts.self) {
+    // ตัวรับคำสั่งไม่ตอบ: เปิดรูปที่เครื่องนี้เองให้ GM เห็นอย่างน้อย
+    try { await o.modal.close(MODAL_ID); } catch (e) {}
+    await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
+    msg("⚠ ตัวรับคำสั่งในห้องไม่ตอบ จึงเปิดรูปที่เครื่องนี้เอง ผู้เล่นคนอื่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
+  } else {
+    msg("⚠ ส่งแล้วแต่ไม่ได้รับการยืนยันจากตัวรับคำสั่ง ผู้เล่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
+  }
+}
 $("send").onclick = async () => {
-  try {
-    const cfg = checkedConfig(); if (!cfg) return;
-    const o = await sdkReady;
-    if (!o) return msg("ส่งให้คนอื่นได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น (หรือโหลด SDK ไม่สำเร็จ ลองกด 'ตรวจระบบ')", true);
-    const t = currentTargets();
-    if (t.targets && t.targets.length === 0) return msg("ยังไม่ได้เลือกผู้รับ ติ๊กอย่างน้อย 1 คน", true);
-    cfg.all = true;
-    cfg.targets = t.targets;
-    pushRecent(cfg);
-    await o.broadcast.sendMessage(CH_SHOW, cfg, { destination: "ALL" });
-    msg("ส่งแล้ว → " + (t.targets ? t.targets.length + " คน" : "ทุกคน"));
-    if (tstate.self) { try { await o.action.close(); } catch (e) {} }
-  } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
+  try { const cfg = checkedConfig(); if (!cfg) return; await doSend(cfg); }
+  catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
 };
 
 $("closeall").onclick = async () => {
@@ -364,6 +471,128 @@ $("closeall").onclick = async () => {
     msg("สั่งปิดแล้ว");
   } catch (e) { msg("ส่งคำสั่งปิดไม่สำเร็จ: " + errText(e), true); }
 };
+
+// ---------- ฉากที่เซฟไว้ ----------
+const CKEY = "imagefx.cues.v1", MAXCUES = 60;
+function getCues() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CKEY) || "[]");
+    return Array.isArray(a) ? a.filter((c) => c && typeof c.name === "string" && c.cfg && typeof c.cfg === "object") : [];
+  } catch (e) { return []; }
+}
+function setCues(list) {
+  try { localStorage.setItem(CKEY, JSON.stringify(list)); return true; }
+  catch (e) { msg("เซฟไม่ได้: เบราว์เซอร์ไม่ให้เก็บข้อมูล", true); return false; }
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const lab = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
+const toTs = (t) => (t ? { off: Array.isArray(t.off) ? t.off.filter((x) => typeof x === "string").slice(0, 60) : [], self: t.self !== false } : null);
+
+function renderCues() {
+  const box = $("cues"); box.innerHTML = "";
+  const list = getCues();
+  $("cueCount").textContent = list.length ? `(${list.length})` : "";
+  if (!list.length) {
+    const e = document.createElement("div"); e.className = "empty";
+    e.textContent = "ยังไม่มีฉากที่เซฟ ตั้งค่าด้านล่างให้พอใจ ใส่ชื่อ แล้วกด 'เซฟ' จะเรียกใช้ซ้ำได้ด้วยการกดปุ่มเดียว";
+    box.appendChild(e);
+    return;
+  }
+  list.forEach((c, i) => {
+    const row = document.createElement("div"); row.className = "cue";
+    const img = document.createElement("img"); img.className = "cthumb"; img.alt = ""; img.loading = "lazy";
+    if (/^https?:\/\//i.test(c.cfg.src || "")) img.src = c.cfg.src;
+    img.onerror = () => (img.style.visibility = "hidden");
+    const meta = document.createElement("div"); meta.className = "cmeta";
+    const nm = document.createElement("div"); nm.className = "cname"; nm.textContent = c.name; nm.title = c.name;
+    const sub = document.createElement("div"); sub.className = "csub";
+    sub.textContent = [lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "🔊" : ""].filter(Boolean).join(" · ");
+    meta.append(nm, sub);
+    const act = document.createElement("div"); act.className = "cact";
+    const mkb = (txt, title, fn, cls) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
+    mkb("▶", "ส่งฉากนี้เลย", async () => {
+      try {
+        const cfg = sanitize(c.cfg);
+        if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true);
+        await doSend(cfg, toTs(c.t) || tstate);
+      } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
+    }, "go");
+    mkb("👁", "ดูเฉพาะฉัน", async () => {
+      try { const cfg = sanitize(c.cfg); if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true); await doPreview(cfg); }
+      catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
+    });
+    mkb("✎", "โหลดมาแก้ไข", () => loadCue(c));
+    mkb("▲", "เลื่อนขึ้น", () => moveCue(i, -1));
+    mkb("▼", "เลื่อนลง", () => moveCue(i, 1));
+    const del = mkb("🗑", "ลบ (กดสองครั้ง)", () => {
+      if (del.dataset.armed) { setCues(getCues().filter((x) => x.id !== c.id)); renderCues(); msg(`ลบฉาก "${c.name}" แล้ว`); return; }
+      del.dataset.armed = "1"; del.textContent = "ลบ?";
+      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "🗑"; } }, 3000);
+    });
+    row.append(img, meta, act);
+    box.appendChild(row);
+  });
+}
+function moveCue(i, d) {
+  const list = getCues(), j = i + d;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  if (setCues(list)) renderCues();
+}
+function loadCue(c) {
+  write(c.cfg);
+  $("url").value = c.cfg.src || ""; thumb();
+  $("cueName").value = c.name;
+  const ts = toTs(c.t);
+  if (ts) { tstate = ts; saveT(); renderTargets(); }
+  $("cueT").checked = !!ts;
+  save();
+  msg(`โหลดฉาก "${c.name}" แล้ว แก้ได้เลย แล้วกดเซฟด้วยชื่อเดิมเพื่ออัปเดต`);
+}
+function saveCue() {
+  const name = $("cueName").value.trim().slice(0, 40);
+  if (!name) return msg("ตั้งชื่อฉากก่อน", true);
+  const cfg = read();
+  if (!cfg.src) return msg($("url").value.trim() ? "ลิงก์รูปไม่ถูกต้อง เซฟไม่ได้" : "ใส่รูปก่อนจึงจะเซฟฉากได้", true);
+  const { all, targets, rid, ...keep } = cfg;
+  const cue = { id: newId(), name, cfg: keep, t: $("cueT").checked ? { off: [...tstate.off], self: tstate.self } : null, at: Date.now() };
+  const list = getCues();
+  const i = list.findIndex((c) => c.name === name);
+  if (i >= 0) { cue.id = list[i].id; list[i] = cue; }
+  else if (list.length >= MAXCUES) return msg(`เซฟได้สูงสุด ${MAXCUES} ฉาก ลบอันเก่าก่อน`, true);
+  else list.push(cue);
+  if (setCues(list)) { renderCues(); msg(i >= 0 ? `อัปเดตฉาก "${name}" แล้ว` : `เซฟฉาก "${name}" แล้ว`); }
+}
+$("cueSave").onclick = saveCue;
+$("cueName").addEventListener("keydown", (e) => { if (e.key === "Enter") saveCue(); });
+$("cueExport").onclick = () => {
+  const ta = $("cueJson");
+  ta.value = JSON.stringify({ app: "imagefx", v: 1, cues: getCues() });
+  ta.focus(); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  msg(ok ? "คัดลอกข้อมูลสำรองแล้ว วางเก็บไว้ที่ไหนก็ได้" : "เลือกข้อความแล้ว กด Ctrl+C เพื่อคัดลอก");
+};
+$("cueImport").onclick = () => {
+  let data;
+  try { data = JSON.parse($("cueJson").value); } catch (e) { return msg("ข้อมูลนำเข้าไม่ถูกต้อง (ต้องเป็นข้อความที่ได้จากปุ่ม 'ส่งออก')", true); }
+  const arr = Array.isArray(data) ? data : data && Array.isArray(data.cues) ? data.cues : null;
+  if (!arr) return msg("ข้อมูลนำเข้าไม่ถูกต้อง", true);
+  const list = getCues();
+  let added = 0, updated = 0;
+  for (const it of arr) {
+    if (!it || typeof it.name !== "string" || !it.name.trim() || !it.cfg || typeof it.cfg !== "object") continue;
+    const cfg = sanitize(it.cfg);
+    if (!cfg.src) continue;
+    const { all, targets, rid, ...keep } = cfg;
+    const cue = { id: newId(), name: it.name.trim().slice(0, 40), cfg: keep, t: toTs(it.t), at: Date.now() };
+    const i = list.findIndex((c) => c.name === cue.name);
+    if (i >= 0) { cue.id = list[i].id; list[i] = cue; updated++; }
+    else if (list.length < MAXCUES) { list.push(cue); added++; }
+  }
+  if (!added && !updated) return msg("ไม่พบฉากที่นำเข้าได้ในข้อความนี้", true);
+  if (setCues(list)) { renderCues(); msg(`นำเข้าแล้ว: เพิ่ม ${added} · อัปเดต ${updated}`); }
+};
+renderCues();
 
 $("diag").onclick = async () => {
   const out = [];
@@ -390,6 +619,43 @@ $("diag").onclick = async () => {
   } else {
     add(false, "ตัวรับคำสั่ง (background) ไม่ตอบ → ตรวจว่าเปิดใช้ extension ในห้องนี้แล้ว แล้วรีเฟรชหน้า Owlbear ถ้ายังไม่ได้ให้แจ้งผู้พัฒนา (ฟิลด์ background_url ใน manifest)");
   }
+};
+
+// ---------- เสียงของฉัน ----------
+(async () => {
+  try {
+    const r = await fetch(new URL("sounds/sounds.json", import.meta.url), { cache: "no-store" });
+    if (!r.ok) return;
+    const list = await r.json();
+    if (!Array.isArray(list)) return;
+    list.slice(0, 100).forEach((it) => {
+      if (!it || !it.file) return;
+      const f = String(it.file);
+      const href = /^https?:\/\//i.test(f) ? f : new URL("sounds/" + f.replace(/^\/+/, ""), import.meta.url).href;
+      const o = document.createElement("option");
+      o.value = href; o.textContent = String(it.name || f).slice(0, 60);
+      $("soundLib").appendChild(o);
+    });
+    if (list.length) $("soundHint").textContent = "เลือกจากคลังเสียงของฉันด้านบน หรือวางลิงก์ไฟล์เสียงเอง (ไฟล์ต้องอยู่บนเว็บ https เพื่อให้ผู้เล่นทุกคนได้ยิน)";
+  } catch (e) {}
+})();
+$("soundLib").onchange = () => {
+  if (!$("soundLib").value) return;
+  $("soundUrl").value = $("soundLib").value;
+  save();
+};
+let testAudio = null;
+const resetTest = () => { testAudio = null; $("soundTest").textContent = "▶ ลองฟัง"; };
+$("soundTest").onclick = () => {
+  if (testAudio) { testAudio.pause(); resetTest(); return; }
+  const u = $("soundUrl").value.trim();
+  if (!/^https?:\/\//i.test(u)) return msg("ใส่ลิงก์ไฟล์เสียง (https://...) ก่อน", true);
+  const a = new Audio(u);
+  a.volume = Math.min(1, Math.max(0, +$("volume").value / 100));
+  a.onended = resetTest;
+  a.onerror = () => { resetTest(); msg("เล่นไฟล์เสียงไม่ได้ ตรวจว่าเป็นลิงก์ไฟล์ mp3 / ogg / wav ตรงๆ", true); };
+  testAudio = a;
+  a.play().then(() => { $("soundTest").textContent = "■ หยุด"; msg(""); }).catch(() => { resetTest(); msg("เล่นไฟล์เสียงไม่ได้ ตรวจลิงก์และชนิดไฟล์", true); });
 };
 
 // ---------- เมื่อ Owlbear พร้อม ----------

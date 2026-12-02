@@ -1,16 +1,22 @@
 {
   "name": "Image FX Reveal",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "manifest_version": 1,
-  "description": "GM โชว์รูปเต็มจอให้ทุกคนพร้อมกัน เลือกเอฟเฟกต์และอนิเมชันได้",
+  "description": "GM โชว์รูปเต็มจอให้ผู้เล่นที่เลือก พร้อมเอฟเฟกต์ อนิเมชัน และเสียงประกอบ",
   "author": "Your Name",
   "icon": "/icon.svg",
   "action": {
     "title": "Image FX",
-    "icon": "/icon.svg",
-    "popover": "/panel.html",
-    "width": 380,
-    "height": 720
+    "icon": "/action-icon.svg",
+    "popover": "/launcher.html",
+    "width": 220,
+    "height": 80
   },
-  "background_url": "/background.html"
+  "background_url": "/background.html",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "เล่นเสียงประกอบตอน GM โชว์รูป โดยผู้เล่นไม่ต้องกดเอง"
+    }
+  ]
 }

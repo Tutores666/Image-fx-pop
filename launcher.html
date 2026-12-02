@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image FX launcher</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #222639; color: #e8e9f5;
+    font: 13px system-ui, "Sarabun", "Noto Sans Thai", sans-serif; }
+  body { display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<span id="t">กำลังเปิด Image FX…</span>
+<script type="module">
+// ป๊อปอัปจากไอคอนบนแถบเครื่องมือจะปิดเองทันทีที่คลิกที่อื่น ซึ่งรวมถึงตอนเปิดหน้าต่างเลือกรูปจากคลังของ Owlbear
+// (ทำให้เลือกรูปจากคลังไม่ได้) หน้านี้จึงทำหน้าที่แค่เปิดแผงควบคุมตัวจริงเป็นป๊อปอัปที่ไม่ปิดเมื่อคลิกที่อื่น
+import { PANEL_ID, loadSdk, whenReady } from "./common.js";
+
+const panelUrl = new URL("panel.html", location.href).href;
+
+// สำรอง: ถ้าเปิดป๊อปอัปถาวรไม่ได้ ให้ใช้ป๊อปอัปของไอคอนเป็นแผงควบคุมแทน (แบบเดิม)
+async function fallback(OBR) {
+  try { if (OBR) { await OBR.action.setWidth(380); await OBR.action.setHeight(720); } } catch (e) {}
+  location.replace(panelUrl + location.search);
+}
+
+(async () => {
+  const OBR = await loadSdk();
+  if (!OBR || !OBR.isAvailable) return fallback(null);
+  try {
+    await whenReady(OBR);
+    await OBR.popover.open({
+      id: PANEL_ID,
+      url: panelUrl,
+      width: 380,
+      height: 720,
+      anchorReference: "POSITION",
+      anchorPosition: { left: 64, top: 56 },
+      anchorOrigin: { horizontal: "LEFT", vertical: "TOP" },
+      transformOrigin: { horizontal: "LEFT", vertical: "TOP" },
+      disableClickAway: true,
+    });
+    await OBR.action.close();
+  } catch (e) {
+    console.warn("[ImageFX] เปิดแผงแบบถาวรไม่ได้ ใช้แบบสำรอง:", e);
+    fallback(OBR);
+  }
+})();
+</script>
+</body>
+</html>

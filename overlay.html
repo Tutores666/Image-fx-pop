@@ -149,6 +149,8 @@
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
     background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
     padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
+  #toast { position: absolute; left: 50%; top: 3vh; transform: translateX(-50%); z-index: 20; pointer-events: none;
+    background: rgba(120,0,20,.85); color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 14px; max-width: 90vw; text-align: center; }
   @keyframes pillpulse { 50% { box-shadow: 0 0 0 8px rgba(255,255,255,.12); } }
   #root.shaking { animation: shake .6s linear 2; }
   @keyframes shake {
@@ -176,6 +178,7 @@
   <div id="flashlayer"></div>
   <div id="lightning"></div>
   <button id="soundpill" hidden>🔊 แตะเพื่อเปิดเสียง</button>
+  <div id="toast" hidden></div>
 </div>
 
 <script type="module">
@@ -396,23 +399,61 @@ function runSound() {
 }
 function unlockAudio() {
   if (ac && ac.state !== "running") ac.resume().then(runSound).catch(() => {});
+  if (audioEl && customPending) tryCustom();
 }
+// ปุ่มให้แตะเมื่อเบราว์เซอร์ยังไม่อนุญาตให้เล่นเสียง
+function showPill() {
+  const b = $("soundpill");
+  b.hidden = false;
+  b.onclick = (e) => { e.stopPropagation(); unlockAudio(); };
+}
+function toast(t) {
+  const el = $("toast"); el.textContent = t; el.hidden = false;
+  setTimeout(() => (el.hidden = true), 5000);
+}
+
+// ---- เสียงที่ DM ใส่เอง (ไฟล์เสียงจากลิงก์) ----
+let audioEl = null, customPending = false;
+function playCustom() {
+  if (!cfg.soundUrl || cfg.volume <= 0) return;
+  audioEl = new Audio();
+  audioEl.preload = "auto";
+  audioEl.loop = cfg.soundLoop;
+  audioEl.volume = cfg.volume / 100;
+  audioEl.onerror = () => {
+    console.warn("[ImageFX] โหลดไฟล์เสียงไม่สำเร็จ:", cfg.soundUrl);
+    if (role === "GM") toast("โหลดไฟล์เสียงไม่สำเร็จ ตรวจลิงก์ (ต้องเป็นลิงก์ไฟล์ mp3 / ogg / wav ตรงๆ)");
+  };
+  audioEl.src = cfg.soundUrl;
+  setTimeout(tryCustom, Math.round(edur * impact * 1000)); // เล่นตรงจังหวะกระแทกของอนิเมชัน
+}
+function tryCustom() {
+  if (!audioEl || closing) return;
+  customPending = true;
+  audioEl.play().then(() => { customPending = false; $("soundpill").hidden = true; }).catch((e) => {
+    if (e && e.name === "NotAllowedError") showPill();
+    else console.warn("[ImageFX] เล่นเสียงไม่ได้:", e);
+  });
+}
+
 function playSound() {
+  if (cfg.sound === "custom") return playCustom();
   if (cfg.sound === "none" || !SOUNDS[cfg.sound] || cfg.volume <= 0) return;
   startedAt = performance.now();
   initAudio();
   if (!ac) return;
   ac.resume().then(runSound).catch(() => {});
   runSound();
-  // ถ้าเบราว์เซอร์ยังไม่อนุญาตเสียง ให้โชว์ปุ่มให้แตะ
-  setTimeout(() => {
-    if (soundDone || !ac || ac.state === "running") return;
-    const b = $("soundpill");
-    b.hidden = false;
-    b.onclick = (e) => { e.stopPropagation(); unlockAudio(); };
-  }, 300);
+  setTimeout(() => { if (!soundDone && ac && ac.state !== "running") showPill(); }, 300);
 }
 function fadeAudio() {
+  if (audioEl) {
+    const a = audioEl;
+    const iv = setInterval(() => {
+      try { a.volume = Math.max(0, a.volume - 0.07); } catch (e) {}
+      if (a.volume <= 0) { a.pause(); clearInterval(iv); }
+    }, 40);
+  }
   if (!ac || !master) return;
   try {
     master.gain.setValueAtTime(master.gain.value, ac.currentTime);
