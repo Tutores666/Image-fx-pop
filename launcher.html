@@ -35,19 +35,17 @@ async function fallback(OBR, why) {
   location.replace(panelUrl + "?" + q.toString());
 }
 
+const withTimeout = (p, ms, name) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout:" + name)), ms))]);
+// ถ้าขั้นไหนค้างเกินกำหนด จะตกไปใช้โหมดสำรองแทนการค้างที่ "กำลังเปิด"
 (async () => {
-  const OBR = await loadSdk();
+  const OBR = await withTimeout(loadSdk(), 9000, "loadSdk").catch(() => null);
   if (!OBR || !OBR.isAvailable) return fallback(null);
   try {
-    await whenReady(OBR);
-    // ถ้าหน้านี้ถูกโหลดไว้เบื้องหลังตอนเข้าห้อง (ยังไม่ได้กดไอคอน) ให้รอจนมองเห็นจริงก่อนค่อยเปิดแผง
-    if (document.visibilityState !== "visible") {
-      await new Promise((r) => { const f = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", f); r(); } }; document.addEventListener("visibilitychange", f); });
-    }
+    await withTimeout(whenReady(OBR), 6000, "whenReady");
     // เคลียร์แผงเก่าที่อาจค้างอยู่ก่อน แล้วเปิดใหม่ (กดไอคอนแล้วเปิดได้เสมอ)
-    try { await OBR.popover.close(PANEL_ID); } catch (e) {}
+    try { await withTimeout(OBR.popover.close(PANEL_ID), 2000, "close"); } catch (e) {}
     const z = await size(OBR);
-    await OBR.popover.open({
+    await withTimeout(OBR.popover.open({
       id: PANEL_ID,
       url: panelUrl,
       width: z.w,
@@ -57,7 +55,7 @@ async function fallback(OBR, why) {
       anchorOrigin: { horizontal: "LEFT", vertical: "TOP" },
       transformOrigin: { horizontal: "LEFT", vertical: "TOP" },
       disableClickAway: true,
-    });
+    }), 6000, "popover.open");
     await OBR.action.close();
   } catch (e) {
     console.warn("[ImageFX] เปิดแผงแบบถาวรไม่ได้ ใช้แบบสำรอง:", e);
