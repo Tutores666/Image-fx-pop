@@ -27,9 +27,9 @@ async function size(OBR) {
     h = Math.max(280, Math.min(720, Math.round(vh - 80))); w = Math.max(280, Math.min(380, Math.round(vw - 80))); } catch (e) {}
   return { w, h };
 }
-async function fallback(OBR) {
+async function fallback(OBR, why) {
   try { if (OBR) { const z = await size(OBR); await OBR.action.setWidth(z.w); await OBR.action.setHeight(z.h); } } catch (e) {}
-  location.replace(panelUrl + location.search);
+  location.replace(panelUrl + "?fb=" + encodeURIComponent(String(why || "no-sdk").slice(0, 160)));
 }
 
 (async () => {
@@ -58,7 +58,7 @@ async function fallback(OBR) {
     await OBR.action.close();
   } catch (e) {
     console.warn("[ImageFX] เปิดแผงแบบถาวรไม่ได้ ใช้แบบสำรอง:", e);
-    fallback(OBR);
+    fallback(OBR, (e && e.message) || e);
   }
 })();
 </script>

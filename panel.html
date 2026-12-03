@@ -227,6 +227,14 @@ const sdkReady = (async () => {
   try { myId = o.player.id || (await o.player.getId()); } catch (e) {}
   try { myRole = await o.player.getRole(); } catch (e) {}
   setConn("ok", "✅ เชื่อมต่อ Owlbear แล้ว · " + (myRole === "GM" ? "GM" : "ผู้เล่น"));
+  // เปิดผ่านแบบสำรอง (ป๊อปอัปไอคอน) : ขยายกรอบให้เต็ม และบอกสาเหตุ
+  const fb = new URLSearchParams(location.search).get("fb");
+  if (fb) {
+    let w = 380, h = 720;
+    try { const vh = await o.viewport.getHeight(), vw = await o.viewport.getWidth(); h = Math.max(280, Math.min(720, vh - 80)); w = Math.max(280, Math.min(380, vw - 80)); } catch (e) {}
+    for (let i = 0; i < 3; i++) { try { await o.action.setWidth(w); await o.action.setHeight(h); } catch (e) {} await new Promise((r) => setTimeout(r, 400)); }
+    setConn("ok", "✅ เชื่อมต่อแล้ว (โหมดสำรอง: " + fb + ")");
+  }
   return o;
 })();
 
