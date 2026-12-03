@@ -29,7 +29,10 @@ async function size(OBR) {
 }
 async function fallback(OBR, why) {
   try { if (OBR) { const z = await size(OBR); await OBR.action.setWidth(z.w); await OBR.action.setHeight(z.h); } } catch (e) {}
-  location.replace(panelUrl + "?fb=" + encodeURIComponent(String(why || "no-sdk").slice(0, 160)));
+  // ต้องเก็บพารามิเตอร์ obrref ของ Owlbear ไว้ ไม่งั้น SDK จะคิดว่าหน้านี้ไม่ได้อยู่ใน Owlbear
+  const q = new URLSearchParams(location.search);
+  q.set("fb", String(why || "no-sdk").slice(0, 160));
+  location.replace(panelUrl + "?" + q.toString());
 }
 
 (async () => {
