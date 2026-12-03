@@ -241,11 +241,30 @@ function close(fromClick) {
   fadeAudio();
   setTimeout(() => {
     try { if (ac) ac.close(); } catch (e) {}
-    sdkPromise.then(async (o) => {
-      if (!o) { window.close(); return; }
-      try { await whenReady(o); await o.modal.close(MODAL_ID); } catch (e) {}
-    });
+    forceClose();
   }, 700);
+}
+// ปิดโมดัลให้ได้แน่ๆ: ลองซ้ำ + ให้ background ปิดให้อีกทาง ถ้ายังค้างจะมีปุ่ม ✕ ให้กดเอง
+let closeTries = 0;
+function forceClose() {
+  closeTries++;
+  // ทางลัดที่ไม่พึ่ง SDK: ส่งให้ background (same-origin) ปิดโมดัลให้
+  try { const bc = new BroadcastChannel("imagefx-close"); bc.postMessage("close"); setTimeout(() => bc.close(), 500); } catch (e) {}
+  sdkPromise.then(async (o) => {
+    if (!o) { try { window.close(); } catch (e) {} return; }
+    try { await whenReady(o); await o.modal.close(MODAL_ID); } catch (e) {}
+    try { await o.broadcast.sendMessage(CH_CLOSE, {}, { destination: "LOCAL" }); } catch (e) {}
+  });
+  if (closeTries < 4) setTimeout(forceClose, 1200);
+  else showStuck();
+}
+function showStuck() {
+  if ($("stuck")) return;
+  const b = document.createElement("button");
+  b.id = "stuck"; b.textContent = "✕ ปิด";
+  b.style.cssText = "position:fixed;top:14px;right:14px;z-index:99999;padding:10px 16px;font:600 15px system-ui;border-radius:10px;border:0;background:#fff;color:#000;cursor:pointer";
+  b.onclick = (e) => { e.stopPropagation(); closeTries = 0; forceClose(); };
+  document.body.appendChild(b);
 }
 root.addEventListener("click", () => close(true));
 // การแตะ/กดคีย์ครั้งแรกบนหน้านี้ใช้ปลดล็อกเสียงได้ (เบราว์เซอร์บังคับให้ผู้ใช้ต้องแตะก่อนจึงจะมีเสียง)
@@ -477,8 +496,14 @@ function start() {
   if (cfg.duration > 0) setTimeout(() => close(false), (edur + cfg.duration) * 1000);
 }
 
-pic.onload = start;
+let started = false, failed = false;
+pic.onload = () => { if (started || failed) return; started = true; clearTimeout(loadTimer); start(); };
+const loadTimer = setTimeout(() => { if (!started) pic.onerror(); }, 15000);
+// ตัวกันค้าง: ถ้าเลยเวลาแสดง + 10 วิ แล้วยังไม่ปิด ให้บังคับปิด / โชว์ปุ่ม ✕
+if (cfg.duration > 0) setTimeout(() => { if (!closing) close(false); else showStuck(); }, (total() + 10) * 1000);
+setTimeout(() => { if (!started && !closing) showStuck(); }, 20000);
 pic.onerror = () => {
+  if (failed || started) return; failed = true; clearTimeout(loadTimer);
   $("caption").textContent = "โหลดรูปไม่สำเร็จ (ลิงก์ต้องเป็นรูปสาธารณะ)";
   root.classList.add("go");
   enter.style.animation = "e-fade .4s both";

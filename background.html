@@ -23,6 +23,13 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
   });
 
   // ตอบกลับเครื่องเดียวกัน (LOCAL) ให้แผงควบคุมรู้ว่าตัวรับคำสั่งได้รับคำสั่งแล้ว
+  let watchdog = 0;
+  const closeModal = async () => {
+    clearTimeout(watchdog);
+    for (let i = 0; i < 3; i++) {
+      try { await OBR.modal.close(MODAL_ID); return; } catch (e) { await new Promise((r) => setTimeout(r, 400)); }
+    }
+  };
   const ack = (rid, opened, why) => {
     if (!rid) return;
     OBR.broadcast.sendMessage(CH_ACK, { rid, opened, why: why || "" }, { destination: "LOCAL" }).catch(() => {});
@@ -38,7 +45,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
         const me = await myId();
         if (!me || !cfg.targets.includes(me)) return ack(rid, false, "not-target"); // ไม่ได้ถูกเลือกเป็นผู้รับ
       }
-      try { await OBR.modal.close(MODAL_ID); } catch (e) {}
+      await closeModal();
       await OBR.modal.open({
         id: MODAL_ID,
         url: overlayUrl(cfg),
@@ -47,15 +54,18 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
         hidePaper: true,
       });
       ack(rid, true);
+      // เวรยาม: ถ้าหน้ารูปปิดตัวเองไม่ได้ (โหลดไม่ขึ้น/ค้าง) background จะปิดให้เมื่อครบเวลา
+      clearTimeout(watchdog);
+      if (cfg.duration > 0) watchdog = setTimeout(closeModal, (cfg.duration + 14) * 1000);
+      else if (!cfg.closable) watchdog = setTimeout(closeModal, 10 * 60 * 1000);
     } catch (e) {
       console.error("[ImageFX] เปิดรูปไม่สำเร็จ:", e);
       ack(rid, false, "error: " + ((e && e.message) || e));
     }
   });
 
-  OBR.broadcast.onMessage(CH_CLOSE, async () => {
-    try { await OBR.modal.close(MODAL_ID); } catch (e) {}
-  });
+  OBR.broadcast.onMessage(CH_CLOSE, () => closeModal());
+  try { new BroadcastChannel("imagefx-close").onmessage = () => closeModal(); } catch (e) {}
 })();
 </script>
 </body>
