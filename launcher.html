@@ -20,8 +20,15 @@ import { PANEL_ID, loadSdk, whenReady } from "./common.js";
 const panelUrl = new URL("panel.html", location.href).href;
 
 // สำรอง: ถ้าเปิดป๊อปอัปถาวรไม่ได้ ให้ใช้ป๊อปอัปของไอคอนเป็นแผงควบคุมแทน (แบบเดิม)
+// ขนาดแผงให้พอดีกับหน้าต่างของผู้ใช้ (จอเตี้ย แผงจะไม่ถูกตัด)
+async function size(OBR) {
+  let w = 380, h = 720;
+  try { const vh = await OBR.viewport.getHeight(), vw = await OBR.viewport.getWidth();
+    h = Math.max(280, Math.min(720, Math.round(vh - 80))); w = Math.max(280, Math.min(380, Math.round(vw - 80))); } catch (e) {}
+  return { w, h };
+}
 async function fallback(OBR) {
-  try { if (OBR) { await OBR.action.setWidth(380); await OBR.action.setHeight(720); } } catch (e) {}
+  try { if (OBR) { const z = await size(OBR); await OBR.action.setWidth(z.w); await OBR.action.setHeight(z.h); } } catch (e) {}
   location.replace(panelUrl + location.search);
 }
 
@@ -30,11 +37,12 @@ async function fallback(OBR) {
   if (!OBR || !OBR.isAvailable) return fallback(null);
   try {
     await whenReady(OBR);
+    const z = await size(OBR);
     await OBR.popover.open({
       id: PANEL_ID,
       url: panelUrl,
-      width: 380,
-      height: 720,
+      width: z.w,
+      height: z.h,
       anchorReference: "POSITION",
       anchorPosition: { left: 64, top: 56 },
       anchorOrigin: { horizontal: "LEFT", vertical: "TOP" },

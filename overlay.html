@@ -10,6 +10,10 @@
   #root { position: fixed; inset: 0; --size: 70; --flash: #fff; --cap: #fff; --edur: 1s;
     cursor: pointer; transition: opacity .6s; overflow: hidden; }
   #root.leaving { opacity: 0; }
+  #root.lite #pic { filter: none !important; }
+  #root.lite #lightning, #root.lite #noise, #root.lite #fog, #root.lite #redpulse { display: none !important; }
+  #root.lite.shaking { animation: none; }
+  #root.lite #loop { animation: none !important; }
   #root > div, #root > canvas { position: absolute; inset: 0; pointer-events: none; }
 
   /* ---------- สีธีมตามฟิลเตอร์ ---------- */
@@ -509,6 +513,27 @@ pic.onerror = () => {
   enter.style.animation = "e-fade .4s both";
   setTimeout(() => close(false), 3500);
 };
+
+// ตัวช่วยเครื่องช้า: วัดเฟรมเรตช่วงแรก ถ้าต่ำมาก (เครื่องหน่วง รูปค้าง) ตัดเอฟเฟกต์หนักออกอัตโนมัติ
+(function perfGuard() {
+  let n = 0, t0 = 0, done = false;
+  function tick(t) {
+    if (done || closing) return;
+    if (!t0) t0 = t;
+    n++;
+    if (t - t0 >= 1200) {
+      done = true;
+      if (n / ((t - t0) / 1000) < 28) {
+        root.classList.add("lite");
+        if (parts.length > 20) parts.length = Math.ceil(parts.length / 4);
+      }
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("load", () => requestAnimationFrame(tick));
+  pic.addEventListener("load", () => { t0 = 0; n = 0; requestAnimationFrame(tick); }, { once: true });
+})();
 if (cfg.src) pic.src = cfg.src; else pic.onerror();
 </script>
 </body>
