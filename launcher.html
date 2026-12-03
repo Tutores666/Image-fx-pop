@@ -37,6 +37,12 @@ async function fallback(OBR) {
   if (!OBR || !OBR.isAvailable) return fallback(null);
   try {
     await whenReady(OBR);
+    // ถ้าหน้านี้ถูกโหลดไว้เบื้องหลังตอนเข้าห้อง (ยังไม่ได้กดไอคอน) ให้รอจนมองเห็นจริงก่อนค่อยเปิดแผง
+    if (document.visibilityState !== "visible") {
+      await new Promise((r) => { const f = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", f); r(); } }; document.addEventListener("visibilitychange", f); });
+    }
+    // เคลียร์แผงเก่าที่อาจค้างอยู่ก่อน แล้วเปิดใหม่ (กดไอคอนแล้วเปิดได้เสมอ)
+    try { await OBR.popover.close(PANEL_ID); } catch (e) {}
     const z = await size(OBR);
     await OBR.popover.open({
       id: PANEL_ID,
