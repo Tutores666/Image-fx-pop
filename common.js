@@ -7,7 +7,7 @@ export const CH_PONG = EXT_ID + "/pong";
 export const MODAL_ID = EXT_ID + "/modal";
 export const CH_ACK = EXT_ID + "/ack";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.5.9";
+export const VERSION = "1.6.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -18,6 +18,7 @@ export const SDK_URLS = [
 export const sdkState = { url: "", errors: [] };
 
 export async function loadSdk() {
+  if (window.__OBR_BOOT) { sdkState.url = "esm.sh(static)"; return window.__OBR_BOOT; }
   for (const url of SDK_URLS) {
     try {
       const mod = await Promise.race([
