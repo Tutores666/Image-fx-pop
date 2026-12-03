@@ -186,7 +186,7 @@
 </div>
 
 <script type="module">
-import { CH_CLOSE, MODAL_ID, sanitize, loadSdk, whenReady } from "./common.js";
+import { CH_CLOSE, MODAL_ID, VERSION, sdkState, sanitize, loadSdk, whenReady } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -250,14 +250,21 @@ function close(fromClick) {
 }
 // ปิดโมดัลให้ได้แน่ๆ: ลองซ้ำ + ให้ background ปิดให้อีกทาง ถ้ายังค้างจะมีปุ่ม ✕ ให้กดเอง
 let closeTries = 0;
+const dbg = {};
+function updDbg() {
+  const d = $("stuckdbg"); if (!d) return;
+  d.textContent = "v" + VERSION + " | sdk:" + (OBR ? "ok" : "no " + (sdkState.errors.join(";") || "")) + " | img:" + (started ? "ok" : failed ? "err" : "wait") + " | ready:" + (dbg.ready || "-") + " | close:" + (dbg.close || "-") + " | bc:" + (dbg.bc || "-");
+}
 function forceClose() {
   closeTries++;
   // ทางลัดที่ไม่พึ่ง SDK: ส่งให้ background (same-origin) ปิดโมดัลให้
   try { const bc = new BroadcastChannel("imagefx-close"); bc.postMessage("close"); setTimeout(() => bc.close(), 500); } catch (e) {}
   sdkPromise.then(async (o) => {
     if (!o) { try { window.close(); } catch (e) {} return; }
-    try { await whenReady(o); await o.modal.close(MODAL_ID); } catch (e) {}
-    try { await o.broadcast.sendMessage(CH_CLOSE, {}, { destination: "LOCAL" }); } catch (e) {}
+    try { await Promise.race([whenReady(o), new Promise((_, r) => setTimeout(() => r(new Error("whenReady timeout")), 4000))]); dbg.ready = "ok"; } catch (e) { dbg.ready = (e && e.message) || String(e); }
+    try { await o.modal.close(MODAL_ID); dbg.close = "ok"; } catch (e) { dbg.close = (e && e.message) || String(e); }
+    try { await o.broadcast.sendMessage(CH_CLOSE, {}, { destination: "LOCAL" }); } catch (e) { dbg.bc = (e && e.message) || String(e); }
+    updDbg();
   });
   if (closeTries < 4) setTimeout(forceClose, 1200);
   else showStuck();
@@ -269,6 +276,9 @@ function showStuck() {
   b.style.cssText = "position:fixed;top:14px;right:14px;z-index:99999;padding:10px 16px;font:600 15px system-ui;border-radius:10px;border:0;background:#fff;color:#000;cursor:pointer";
   b.onclick = (e) => { e.stopPropagation(); closeTries = 0; forceClose(); };
   document.body.appendChild(b);
+  const d = document.createElement("div"); d.id = "stuckdbg";
+  d.style.cssText = "position:fixed;top:64px;right:14px;z-index:99999;max-width:420px;padding:8px 10px;font:12px/1.4 system-ui;border-radius:8px;background:rgba(0,0,0,.8);color:#fff;word-break:break-all";
+  document.body.appendChild(d); updDbg();
 }
 root.addEventListener("click", () => close(true));
 // การแตะ/กดคีย์ครั้งแรกบนหน้านี้ใช้ปลดล็อกเสียงได้ (เบราว์เซอร์บังคับให้ผู้ใช้ต้องแตะก่อนจึงจะมีเสียง)
