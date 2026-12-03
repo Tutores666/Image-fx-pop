@@ -202,8 +202,14 @@ const sdkPromise = loadSdk().then((o) => (o && o.isAvailable ? o : null)).catch(
 sdkPromise.then((o) => {
   if (!o) return;
   OBR = o;
-  whenReady(o).then(() => o.player.getRole()).then((r) => (role = r)).catch(() => {});
+  whenReady(o, 3500).then(() => o.player.getRole()).then((r) => (role = r)).catch(() => {
+    // SDK ไม่พร้อม (น่าจะพลาดสัญญาณเริ่มต้นจาก Owlbear): โหลดหน้าใหม่ 1 ครั้งเพื่อจับมือใหม่
+    const q = new URLSearchParams(location.search);
+    if (!q.get("r") && !closing) { q.set("r", "1"); location.replace(location.pathname + "?" + q.toString()); }
+  });
 });
+// background ตอบผลการปิดกลับมา (ไว้แสดงใน diagnostic)
+try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
 // ---------- ตั้งค่าตาม config ----------
 const EDUR = { fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
@@ -253,7 +259,7 @@ let closeTries = 0;
 const dbg = {};
 function updDbg() {
   const d = $("stuckdbg"); if (!d) return;
-  d.textContent = "v" + VERSION + " | sdk:" + (OBR ? "ok" : "no " + (sdkState.errors.join(";") || "")) + " | img:" + (started ? "ok" : failed ? "err" : "wait") + " | ready:" + (dbg.ready || "-") + " | close:" + (dbg.close || "-") + " | bc:" + (dbg.bc || "-");
+  d.textContent = "v" + VERSION + " | sdk:" + (OBR ? "ok" : "no " + (sdkState.errors.join(";") || "")) + " | img:" + (started ? "ok" : failed ? "err" : "wait") + " | ready:" + (dbg.ready || "-") + " | close:" + (dbg.close || "-") + " | bc:" + (dbg.bc || "-") + " | bg:" + (dbg.bg || "-") + " | r:" + (new URLSearchParams(location.search).get("r") || "0");
 }
 function forceClose() {
   closeTries++;

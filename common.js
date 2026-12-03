@@ -7,7 +7,7 @@ export const CH_PONG = EXT_ID + "/pong";
 export const MODAL_ID = EXT_ID + "/modal";
 export const CH_ACK = EXT_ID + "/ack";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.5.8";
+export const VERSION = "1.5.9";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [

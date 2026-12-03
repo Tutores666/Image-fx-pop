@@ -23,12 +23,14 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
   });
 
   // ตอบกลับเครื่องเดียวกัน (LOCAL) ให้แผงควบคุมรู้ว่าตัวรับคำสั่งได้รับคำสั่งแล้ว
-  let watchdog = 0;
+  let watchdog = 0, lastErr = "";
+  const report = (m) => { try { const c = new BroadcastChannel("imagefx-closed"); c.postMessage(m); setTimeout(() => c.close(), 300); } catch (e) {} };
   const closeModal = async () => {
     clearTimeout(watchdog);
     for (let i = 0; i < 3; i++) {
-      try { await OBR.modal.close(MODAL_ID); return; } catch (e) { await new Promise((r) => setTimeout(r, 400)); }
+      try { await OBR.modal.close(MODAL_ID); report("ok"); return; } catch (e) { lastErr = (e && e.message) || String(e); await new Promise((r) => setTimeout(r, 400)); }
     }
+    report("fail:" + lastErr);
   };
   const ack = (rid, opened, why) => {
     if (!rid) return;
