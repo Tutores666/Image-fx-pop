@@ -128,11 +128,11 @@
 </head>
 <body>
 <header>
-  <div class="head"><h1>🎬 Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
+  <div class="head"><h1>Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
   <div id="conn">⏳ กำลังเชื่อมต่อ Owlbear...</div>
   <div id="tabs">
-    <button id="tabEdit" class="on">🎬 ตั้งค่า</button>
-    <button id="tabCues">💾 ฉากที่เซฟ <span id="cueCount"></span></button>
+    <button id="tabEdit" class="on">ตั้งค่า</button>
+    <button id="tabCues">ฉากที่เซฟ <span id="cueCount"></span></button>
   </div>
 </header>
 <main>
@@ -142,7 +142,7 @@
     <div class="row">
       <img id="thumb" alt="" hidden>
       <div class="col">
-        <button id="pick">📚 เลือกจากคลังรูปของ Owlbear</button>
+        <button id="pick">เลือกจากคลังรูปของ Owlbear</button>
         <input type="text" id="url" placeholder="หรือวางลิงก์รูป https://...">
       </div>
     </div>
@@ -155,7 +155,7 @@
 
   <!-- ผู้รับ -->
   <details class="sec" id="tgtBox">
-    <summary><span class="ico">👥</span><span class="ttl">ส่งให้</span><span class="info" id="tgtInfo">ทุกคน</span></summary>
+    <summary><span class="ttl">ส่งให้</span><span class="info" id="tgtInfo">ทุกคน</span></summary>
     <div id="tgt">
       <div id="tgtbtns">
         <button id="tAll">ทุกคน</button>
@@ -173,7 +173,7 @@
 
   <!-- อนิเมชัน -->
   <details class="sec" data-sec="anim" open>
-    <summary><span class="ico">🎞️</span><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
+    <summary><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
     <div class="grid">
       <label>ตอนปรากฏ <select id="entrance"></select></label>
       <label>วนต่อเนื่อง <select id="loop"></select></label>
@@ -182,7 +182,7 @@
 
   <!-- ภาพและบรรยากาศ -->
   <details class="sec" data-sec="look">
-    <summary><span class="ico">🎨</span><span class="ttl">ภาพและบรรยากาศ</span><span class="info" id="infoLook"></span></summary>
+    <summary><span class="ttl">ภาพและบรรยากาศ</span><span class="info" id="infoLook"></span></summary>
     <div class="grid">
       <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
       <label>อนุภาค <select id="particles"></select></label>
@@ -198,7 +198,7 @@
 
   <!-- ข้อความ -->
   <details class="sec" id="capStyle" data-sec="text">
-    <summary><span class="ico">🔤</span><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
+    <summary><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
     <div id="capPrev">ตัวอย่างข้อความ</div>
     <div class="grid">
       <label>ฟอนต์ <select id="captionFont"></select></label>
@@ -217,7 +217,7 @@
 
   <!-- เสียง -->
   <details class="sec" data-sec="sound">
-    <summary><span class="ico">🔊</span><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
+    <summary><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
     <label class="fld">เสียงประกอบ <select id="sound"></select></label>
     <div class="slider">
       <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
@@ -229,8 +229,8 @@
       <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
       <div class="row" style="margin-top:6px">
         <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
-        <button id="snAdd" title="เก็บลิงก์นี้ไว้ในคลังเสียงของฉัน">➕ เก็บ</button>
-        <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">🗑</button>
+        <button id="snAdd" title="เก็บลิงก์นี้ไว้ในคลังเสียงของฉัน">+ เก็บ</button>
+        <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">ลบ</button>
       </div>
       <div class="row" style="margin-top:8px;align-items:center">
         <button id="soundTest">▶ ลองฟัง</button>
@@ -245,7 +245,7 @@
 
   <!-- การแสดงผล -->
   <details class="sec" data-sec="show">
-    <summary><span class="ico">⏱️</span><span class="ttl">การแสดงผล</span><span class="info" id="infoShow"></span></summary>
+    <summary><span class="ttl">การแสดงผล</span><span class="info" id="infoShow"></span></summary>
     <div class="slider" style="margin-top:0">
       <label><span>แสดงนาน (หลังอนิเมชันจบ)</span><span id="durLabel"></span></label>
       <input type="range" id="duration" min="0" max="30" step="1">
@@ -256,7 +256,7 @@
 
   <!-- ระบบ -->
   <details class="sec" data-sec="sys">
-    <summary><span class="ico">🔧</span><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
+    <summary><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
     <div class="tools"><button id="diag">ตรวจระบบ</button></div>
     <pre id="diagout"></pre>
   </details>
@@ -268,7 +268,7 @@
     <div class="hint">นี่คือการตั้งค่าในหน้า "ตั้งค่า" ตอนนี้ ตั้งชื่อแล้วกดเซฟเพื่อเก็บเป็นฉาก</div>
     <div class="row" style="gap:6px;margin-top:8px">
       <input type="text" id="cueName" maxlength="40" placeholder="ชื่อฉาก เช่น ผีสาวห้องใต้ดิน">
-      <button id="cueSave" style="white-space:nowrap">💾 เซฟ</button>
+      <button id="cueSave" style="white-space:nowrap">เซฟ</button>
     </div>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="cueT"> เก็บรายชื่อผู้รับไว้กับฉากด้วย</label>
   </div>
@@ -288,8 +288,8 @@
 <div id="msg"></div>
 <footer>
   <button id="send">▶ โชว์ขึ้นจอที่เลือก</button>
-  <button id="preview">👁 ดูเฉพาะฉัน</button>
-  <button id="closeall">✖ ปิดของทุกคน</button>
+  <button id="preview">ดูเฉพาะฉัน</button>
+  <button id="closeall">ปิดของทุกคน</button>
 </footer>
 
 <script type="module" src="./sdk-boot.js"></script>
@@ -606,7 +606,7 @@ async function doPreview(cfg) {
   const rid = "pv" + Date.now();
   await o.broadcast.sendMessage(CH_SHOW, { ...cfg, rid }, { destination: "LOCAL" });
   const a = await waitAck(o, rid, 2500);
-  if (!a) { msg("ตัวรับคำสั่ง (background) ไม่ตอบ ลองกด 🔧 ตรวจระบบ", true); return; }
+  if (!a) { msg("ตัวรับคำสั่ง (background) ไม่ตอบ ลองกด ตรวจระบบ", true); return; }
   if (!a.opened) { msg("เปิดภาพไม่สำเร็จ: " + (a.why || ""), true); return; }
   await closePanelAuto();
 }
@@ -648,9 +648,9 @@ async function doSend(cfg, ts) {
     // ตัวรับคำสั่งไม่ตอบ: เปิดรูปที่เครื่องนี้เองให้ GM เห็นอย่างน้อย
     try { await o.modal.close(MODAL_ID); } catch (e) {}
     await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
-    msg("⚠ ตัวรับคำสั่งในห้องไม่ตอบ จึงเปิดรูปที่เครื่องนี้เอง ผู้เล่นคนอื่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
+    msg("ตัวรับคำสั่งในห้องไม่ตอบ จึงเปิดรูปที่เครื่องนี้เอง ผู้เล่นคนอื่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
   } else {
-    msg("⚠ ส่งแล้วแต่ไม่ได้รับการยืนยันจากตัวรับคำสั่ง ผู้เล่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
+    msg("ส่งแล้วแต่ไม่ได้รับการยืนยันจากตัวรับคำสั่ง ผู้เล่นอาจไม่เห็น → กด 'ตรวจระบบ'", true);
   }
 }
 $("send").onclick = async () => {
@@ -701,7 +701,7 @@ function renderCues() {
     const meta = document.createElement("div"); meta.className = "cmeta";
     const nm = document.createElement("div"); nm.className = "cname"; nm.textContent = c.name; nm.title = c.name;
     const sub = document.createElement("div"); sub.className = "csub";
-    sub.textContent = [lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "🔊" : "", c.t ? "👥" : ""].filter(Boolean).join(" · ");
+    sub.textContent = [lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "มีเสียง" : "", c.t ? "เฉพาะบางคน" : ""].filter(Boolean).join(" · ");
     meta.append(nm, sub);
     const act = document.createElement("div"); act.className = "cact";
     const mkb = (txt, title, fn, cls) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
@@ -712,17 +712,17 @@ function renderCues() {
         await doSend(cfg, toTs(c.t) || tstate);
       } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
     }, "go");
-    mkb("👁", "ดูเฉพาะฉัน", async () => {
+    mkb("ดู", "ดูเฉพาะฉัน", async () => {
       try { const cfg = sanitize(c.cfg); if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true); await doPreview(cfg); }
       catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
     });
     mkb("✎", "โหลดมาแก้ไข", () => loadCue(c));
     mkb("▲", "เลื่อนขึ้น", () => moveCue(i, -1));
     mkb("▼", "เลื่อนลง", () => moveCue(i, 1));
-    const del = mkb("🗑", "ลบ (กดสองครั้ง)", () => {
+    const del = mkb("ลบ", "ลบ (กดสองครั้ง)", () => {
       if (del.dataset.armed) { setCues(getCues().filter((x) => x.id !== c.id)); renderCues(); msg(`ลบฉาก "${c.name}" แล้ว`); return; }
       del.dataset.armed = "1"; del.textContent = "ลบ?";
-      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "🗑"; } }, 3000);
+      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบ"; } }, 3000);
     });
     row.append(img, meta, act);
     box.appendChild(row);
@@ -796,7 +796,7 @@ function renderCueNow() {
   const u = $("url").value.trim(), img = $("cueNowImg");
   if (/^https?:\/\//i.test(u)) { img.src = u; img.hidden = false; } else img.hidden = true;
   const parts = [lab("entrance", $("entrance").value), lab("filter", $("filter").value)];
-  if ($("sound").value !== "none") parts.push("🔊");
+  if ($("sound").value !== "none") parts.push("มีเสียง");
   $("cueNowTxt").textContent = u
     ? ($("caption").value.trim() || "(ไม่มีข้อความใต้รูป)") + " · " + parts.join(" · ")
     : 'ยังไม่ได้เลือกรูปในหน้า "ตั้งค่า"';
