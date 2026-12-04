@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.7.0";
+export const VERSION = "1.8.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -84,6 +84,31 @@ export const OPTIONS = {
     ["poison", "พิษเขียว"],
     ["vhs", "VHS แยกสี"],
     ["neon", "นีออน"],
+    ["shadow", "🕴️ เงาดำ (เห็นแต่เงา)"],
+    ["shadowReveal", "🕴️ เงาดำ → ค่อยๆ เผยโฉม"],
+  ],
+  captionFont: [
+    ["auto", "ตามธีม (ค่าเริ่มต้น)"],
+    ["mitr", "มิตร (หนา ตัวโต)"],
+    ["chonburi", "ชลบุรี (หนาคลาสสิก)"],
+    ["pridi", "ปริดี (มีหัว เรียบหรู)"],
+    ["sriracha", "ศรีราชา (ลายมือ)"],
+    ["itim", "อิติม (ลายมือกลม)"],
+    ["creepster", "Creepster (สยอง · อังกฤษ)"],
+    ["nosifer", "Nosifer (เลือดหยด · อังกฤษ)"],
+    ["specialelite", "Special Elite (พิมพ์ดีด · อังกฤษ)"],
+    ["cinzel", "Cinzel (โบราณ · อังกฤษ)"],
+    ["orbitron", "Orbitron (ไซเบอร์ · อังกฤษ)"],
+  ],
+  captionAnim: [
+    ["fade", "ค่อยๆ ปรากฏ"],
+    ["type", "พิมพ์ทีละตัวอักษร"],
+    ["rise", "ลอยขึ้น"],
+    ["blur", "เบลอแล้วชัด"],
+    ["zoom", "ซูมเข้า"],
+    ["slam", "กระแทกลงมา"],
+    ["glitch", "สัญญาณเพี้ยน"],
+    ["flicker", "ไฟกะพริบ"],
   ],
   particles: [
     ["none", "ไม่มี"],
@@ -135,6 +160,10 @@ export const OPTIONS = {
 export const DEFAULTS = {
   src: "",
   caption: "",
+  captionFont: "auto",
+  captionAnim: "fade",
+  captionColor: "auto",
+  captionSize: 100,
   entrance: "fade",
   loop: "none",
   filter: "none",
@@ -163,6 +192,7 @@ export const PRESETS = [
   { id: "ice", label: "❄️ น้ำแข็ง", cfg: { entrance: "zoom", loop: "float", filter: "ice", particles: "snow", backdrop: "cold", overlays: ["fog", "vignette"], duration: 7 } },
   { id: "poison", label: "☠️ พิษ/โรคระบาด", cfg: { entrance: "rise", loop: "sway", filter: "poison", particles: "spores", backdrop: "toxic", overlays: ["fog", "vignette", "noise"], duration: 7 } },
   { id: "mystery", label: "🕵️ ลึกลับ/นัวร์", cfg: { entrance: "fade", loop: "none", filter: "noir", particles: "rain", backdrop: "dim", overlays: ["vignette", "noise", "lightning"], duration: 7 } },
+  { id: "shadow", label: "🕴️ เงาดำ", cfg: { entrance: "fade", loop: "breathe", filter: "shadowReveal", particles: "none", backdrop: "cold", overlays: ["vignette", "fog"], duration: 9 } },
   { id: "cyber", label: "🤖 Glitch/ไซเบอร์", cfg: { entrance: "glitch", loop: "glitch", filter: "vhs", particles: "none", backdrop: "dim", overlays: ["scanlines", "noise", "flash"], duration: 6 } },
 ];
 
@@ -192,6 +222,10 @@ export function sanitize(c) {
     soundLoop: c.soundLoop === true,
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
+    captionFont: pick("captionFont", DEFAULTS.captionFont),
+    captionAnim: pick("captionAnim", DEFAULTS.captionAnim),
+    captionColor: typeof c.captionColor === "string" && /^#[0-9a-f]{6}$/i.test(c.captionColor) ? c.captionColor.toLowerCase() : "auto",
+    captionSize: clamp(Number(c.captionSize) || DEFAULTS.captionSize, 50, 220),
     entrance: pick("entrance", DEFAULTS.entrance),
     loop: pick("loop", DEFAULTS.loop),
     filter: pick("filter", DEFAULTS.filter),
@@ -216,4 +250,48 @@ export function overlayUrl(cfg) {
   const base = new URL("overlay.html", import.meta.url).href;
   const { targets, ...rest } = cfg; // รายชื่อผู้รับไม่จำเป็นต่อหน้าแสดงผล ตัดออกให้ลิงก์สั้นลง
   return base + "?d=" + encodeURIComponent(JSON.stringify(rest));
+}
+
+
+// ---------- ฟอนต์ข้อความ (โหลดจาก Google Fonts ตอนใช้) ----------
+export const CAPTION_FONTS = {
+  auto: { css: "", q: [] },
+  mitr: { css: "'Mitr', sans-serif", q: ["Mitr:wght@500"] },
+  chonburi: { css: "'Chonburi', serif", q: ["Chonburi"] },
+  pridi: { css: "'Pridi', serif", q: ["Pridi:wght@500"] },
+  sriracha: { css: "'Sriracha', cursive", q: ["Sriracha"] },
+  itim: { css: "'Itim', cursive", q: ["Itim"] },
+  creepster: { css: "'Creepster', 'Sriracha', cursive", q: ["Creepster", "Sriracha"] },
+  nosifer: { css: "'Nosifer', 'Sriracha', cursive", q: ["Nosifer", "Sriracha"] },
+  specialelite: { css: "'Special Elite', 'Sriracha', monospace", q: ["Special+Elite", "Sriracha"] },
+  cinzel: { css: "'Cinzel', 'Pridi', serif", q: ["Cinzel:wght@600", "Pridi:wght@500"] },
+  orbitron: { css: "'Orbitron', 'Mitr', sans-serif", q: ["Orbitron:wght@700", "Mitr:wght@500"] },
+};
+export function ensureFont(id) {
+  const f = CAPTION_FONTS[id];
+  if (!f || !f.q.length) return;
+  const href = "https://fonts.googleapis.com/css2?" + f.q.map((x) => "family=" + x).join("&") + "&display=swap";
+  if ([...document.querySelectorAll("link[data-capfont]")].some((l) => l.href === href)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = href; l.dataset.capfont = "1";
+  document.head.appendChild(l);
+}
+
+// ลิงก์แชร์ของบริการเก็บไฟล์ -> ลิงก์ไฟล์ตรง (เล่นเสียงได้)
+export function normSoundUrl(u) {
+  u = String(u || "").trim();
+  try {
+    const x = new URL(u);
+    if (/(^|\.)dropbox\.com$/.test(x.hostname)) { x.searchParams.delete("dl"); x.searchParams.set("raw", "1"); return x.href; }
+    if (x.hostname === "drive.google.com") {
+      const m = x.pathname.match(/\/file\/d\/([^/]+)/) || null;
+      const id = (m && m[1]) || x.searchParams.get("id");
+      if (id) return "https://drive.google.com/uc?export=download&id=" + id;
+    }
+    if (x.hostname === "github.com") {
+      const m = x.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+      if (m) return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3];
+    }
+  } catch (e) {}
+  return u;
 }

@@ -10,7 +10,7 @@
   #root { position: fixed; inset: 0; --size: 70; --flash: #fff; --cap: #fff; --edur: 1s;
     cursor: pointer; transition: opacity .6s; overflow: hidden; }
   #root.leaving { opacity: 0; }
-  #root.lite #pic { filter: none !important; }
+  #root.lite:not([data-filter^=shadow]) #pic { filter: none !important; }
   #root.lite #lightning, #root.lite #noise, #root.lite #fog, #root.lite #redpulse { display: none !important; }
   #root.lite.shaking { animation: none; }
   #root.lite #loop { animation: none !important; }
@@ -64,13 +64,37 @@
   [data-filter=holy]   #pic { filter: brightness(1.15) contrast(1.05) drop-shadow(0 0 30px rgba(255,240,170,.95)) drop-shadow(0 0 70px rgba(255,220,100,.6)); }
   [data-filter=poison] #pic { filter: saturate(1.4) hue-rotate(55deg) drop-shadow(0 0 30px rgba(80,255,60,.8)); }
   [data-filter=vhs]    #pic { filter: saturate(1.3) contrast(1.1) drop-shadow(4px 0 0 rgba(255,0,0,.55)) drop-shadow(-4px 0 0 rgba(0,255,255,.55)); }
+  [data-filter=shadow] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35)); }
+  [data-filter=shadowReveal] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35));
+    animation: unshade 3s ease-in-out calc(var(--edur) + 1.6s) forwards; }
+  @keyframes unshade { from { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35)); }
+                       to   { filter: brightness(1) drop-shadow(0 0 16px rgba(255,255,255,.08)) drop-shadow(0 0 40px rgba(180,200,255,.05)); } }
   [data-filter=neon]   #pic { filter: saturate(1.8) contrast(1.2) drop-shadow(0 0 20px #f0f) drop-shadow(0 0 40px #0ff); }
 
-  #caption { margin-top: 2vh; color: var(--cap); font-size: clamp(20px, 3.4vw, 46px); letter-spacing: .08em;
-    text-align: center; max-width: 90vw; opacity: 0;
+  #caption { margin-top: 2vh; color: var(--cap); font-size: calc(clamp(20px, 3.4vw, 46px) * var(--capscale, 1)); letter-spacing: .08em;
+    text-align: center; max-width: 90vw; opacity: 0; font-family: var(--capfont, inherit);
     text-shadow: 0 0 18px var(--cap), 0 2px 6px #000; }
   #caption:empty { display: none; }
+  #caption .rest { opacity: 0; }
   .go #caption { animation: fadein 1s calc(var(--edur) * .6) forwards; }
+  .go #caption.ca-type { animation: none; opacity: 1; }
+  .go #caption.ca-rise { animation: capRise 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--edur) * .6) both; }
+  .go #caption.ca-blur { animation: capBlur 1.4s ease-out calc(var(--edur) * .6) both; }
+  .go #caption.ca-zoom { animation: capZoom .9s cubic-bezier(.2,.8,.2,1) calc(var(--edur) * .6) both; }
+  .go #caption.ca-slam { animation: capSlam .5s cubic-bezier(.2,1.4,.4,1) calc(var(--edur) * .6) both; }
+  .go #caption.ca-glitch { animation: capGlitch 1.1s steps(1, end) calc(var(--edur) * .6) both; }
+  .go #caption.ca-flicker { animation: capFlicker 1.6s linear calc(var(--edur) * .6) both; }
+  @keyframes capRise { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: none; } }
+  @keyframes capBlur { from { opacity: 0; filter: blur(22px); letter-spacing: .4em; } to { opacity: 1; filter: blur(0); letter-spacing: .08em; } }
+  @keyframes capZoom { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: none; } }
+  @keyframes capSlam { 0% { opacity: 0; transform: scale(4) translateY(-30px); } 70% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+  @keyframes capGlitch {
+    0% { opacity: 0; } 10% { opacity: 1; transform: translateX(-8px); text-shadow: 6px 0 #f0f, -6px 0 #0ff; }
+    20% { transform: translateX(10px) skewX(12deg); } 30% { opacity: 0; } 40% { opacity: 1; transform: translateX(-4px); text-shadow: -5px 0 #f0f, 5px 0 #0ff; }
+    55% { transform: translateX(6px); } 70% { opacity: .4; transform: none; } 80% { opacity: 1; text-shadow: 3px 0 #f0f, -3px 0 #0ff; }
+    100% { opacity: 1; transform: none; } }
+  @keyframes capFlicker { 0% { opacity: 0; } 8% { opacity: 1; } 12% { opacity: .1; } 20% { opacity: .9; } 26% { opacity: 0; } 40% { opacity: 1; }
+    48% { opacity: .3; } 60% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 1; } }
 
   /* ---------- อนิเมชันตอนปรากฏ (ใช้กับ #enter) ---------- */
   @keyframes fadein { to { opacity: 1; } }
@@ -186,7 +210,7 @@
 </div>
 
 <script type="module">
-import { VERSION, sanitize } from "./common.js";
+import { VERSION, sanitize, CAPTION_FONTS, ensureFont } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -215,13 +239,37 @@ root.dataset.loop = cfg.loop;
 cfg.overlays.forEach((o) => root.classList.add("ov-" + o));
 root.style.setProperty("--edur", edur + "s");
 root.style.setProperty("--fdelay", edur * impact + "s");
-$("caption").textContent = cfg.caption;
+// ---------- สไตล์ข้อความ ----------
+const capEl = $("caption");
+if (cfg.captionFont !== "auto" && CAPTION_FONTS[cfg.captionFont]) { ensureFont(cfg.captionFont); capEl.style.setProperty("--capfont", CAPTION_FONTS[cfg.captionFont].css); }
+if (cfg.captionColor !== "auto") capEl.style.setProperty("--cap", cfg.captionColor);
+capEl.style.setProperty("--capscale", String(cfg.captionSize / 100));
+capEl.classList.add("ca-" + cfg.captionAnim);
+if (cfg.captionAnim === "type" && cfg.caption) {
+  // พิมพ์ทีละตัว (ส่วนที่ยังไม่พิมพ์ซ่อนไว้ เพื่อไม่ให้ข้อความขยับ)
+  const chars = [...cfg.caption];
+  const vis = document.createElement("span"), rest = document.createElement("span");
+  rest.className = "rest"; rest.textContent = cfg.caption;
+  capEl.append(vis, rest);
+  capEl.dataset.typing = "1";
+  window.__startTyping = () => {
+    const step = Math.max(35, Math.min(120, 2200 / chars.length));
+    let i = 0;
+    setTimeout(function tick() {
+      if (closing) return;
+      i++; vis.textContent = chars.slice(0, i).join(""); rest.textContent = chars.slice(i).join("");
+      if (i < chars.length) setTimeout(tick, step);
+    }, edur * 0.6 * 1000);
+  };
+} else {
+  capEl.textContent = cfg.caption;
+}
 
 // ---------- ปรับขนาดรูปให้พอดีกับ % ของหน้าจอ ----------
 function fit() {
   if (!pic.naturalWidth) return;
   const bw = innerWidth * cfg.size / 100;
-  const bh = innerHeight * cfg.size / 100 - (cfg.caption ? 60 : 0);
+  const bh = innerHeight * cfg.size / 100 - (cfg.caption ? 60 * cfg.captionSize / 100 : 0);
   const s = Math.min(bw / pic.naturalWidth, bh / pic.naturalHeight, 4);
   pic.style.width = Math.round(pic.naturalWidth * s) + "px";
   pic.style.height = Math.round(pic.naturalHeight * s) + "px";
@@ -486,6 +534,7 @@ function start() {
   playSound();
   enter.style.animation = `e-${cfg.entrance} ${edur}s ${EASE[cfg.entrance] || "cubic-bezier(.2,.8,.2,1)"} both`;
   root.classList.add("go");
+  if (window.__startTyping) window.__startTyping();
   if (T) { cv.style.cssText = ""; requestAnimationFrame(frame); }
   if (cfg.overlays.includes("shake")) {
     setTimeout(() => {
@@ -504,7 +553,7 @@ if (cfg.duration > 0) setTimeout(() => { if (!closing) close(false); else showSt
 setTimeout(() => { if (!started && !closing) showStuck(); }, 20000);
 pic.onerror = () => {
   if (failed || started) return; failed = true; clearTimeout(loadTimer);
-  $("caption").textContent = "โหลดรูปไม่สำเร็จ (ลิงก์ต้องเป็นรูปสาธารณะ)";
+  capEl.textContent = "โหลดรูปไม่สำเร็จ (ลิงก์ต้องเป็นรูปสาธารณะ)";
   root.classList.add("go");
   enter.style.animation = "e-fade .4s both";
   setTimeout(() => close(false), 3500);

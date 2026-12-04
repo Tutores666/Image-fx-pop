@@ -55,6 +55,8 @@
   #conn.ok { color: #8be0a4; } #conn.bad { color: #ff9aa9; }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
   code { background: #151829; padding: 0 4px; border-radius: 4px; }
+  #capStyle { margin-top: 8px; background: var(--card, #20203a); border-radius: 10px; padding: 8px 10px; }
+  #capPrev { margin: 8px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
   details > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
   details > summary.sm { font-weight: 400; font-size: 11px; color: var(--mut); }
   #cues { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
@@ -111,6 +113,23 @@
     </div>
   </div>
   <input type="text" id="caption" placeholder="ข้อความใต้รูป (ไม่บังคับ) เช่น &quot;ผีสาวปรากฏตัว!&quot;">
+  <details id="capStyle">
+    <summary>🔤 สไตล์ข้อความ (ฟอนต์ · สี · อนิเมชัน)</summary>
+    <div id="capPrev">ตัวอย่างข้อความ</div>
+    <div class="grid">
+      <label>ฟอนต์ <select id="captionFont"></select></label>
+      <label>อนิเมชันตอนปรากฏ <select id="captionAnim"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px;align-items:center">
+      <label class="chk"><input type="checkbox" id="capAuto"> สีตามธีม</label>
+      <input type="color" id="capColor" value="#ff4a4a" style="width:46px;height:30px;padding:0;border:0;background:none">
+      <button id="capReplay" style="margin-left:auto">▶ ดูอนิเมชัน</button>
+    </div>
+    <div class="slider">
+      <label><span>ขนาดข้อความ</span><span id="capSizeLabel"></span></label>
+      <input type="range" id="captionSize" min="50" max="220" step="10">
+    </div>
+  </details>
 
   <div id="recentWrap" hidden>
     <h2>รูปที่ใช้ล่าสุด (กดเพื่อเลือกใหม่)</h2>
@@ -144,11 +163,16 @@
     <h2>เสียงของฉัน</h2>
     <input type="text" id="soundUrl" placeholder="วางลิงก์ไฟล์เสียง .mp3 / .ogg / .wav (https://...)">
     <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
+      <button id="snAdd">➕ เก็บเข้าคลัง</button>
+      <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">🗑</button>
+    </div>
     <div class="row" style="margin-top:6px;align-items:center">
       <button id="soundTest">▶ ลองฟัง</button>
       <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
     </div>
-    <div class="hint" id="soundHint">ให้ผู้เล่นทุกคนได้ยิน ไฟล์ต้องอยู่บนเว็บ (https) วิธีง่ายสุด: ใส่ไฟล์ในโฟลเดอร์ <code>sounds/</code> บน GitHub แล้วเพิ่มชื่อใน <code>sounds/sounds.json</code> (ดูวิธีใน README)</div>
+    <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) แล้วกด "เก็บเข้าคลัง" จะเรียกใช้ซ้ำได้ทุกฉาก · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
   </div>
 
   <h2>เอฟเฟกต์เสริม</h2>
@@ -206,11 +230,11 @@
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
 import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, PANEL_ID, VERSION,
-  sanitize, overlayUrl, loadSdk, whenReady, sdkState } from "./common.js";
+  sanitize, overlayUrl, loadSdk, whenReady, sdkState, CAPTION_FONTS, ensureFont, normSoundUrl } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
-const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound"];
+const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim"];
 const errText = (e) => (e && e.message) || String(e);
 
 let OBR = null, myId = "", myRole = "", players = [];
@@ -281,7 +305,9 @@ function read() {
     size: $("size").value,
     duration: $("duration").value,
     volume: $("volume").value,
-    soundUrl: $("soundUrl").value.trim(),
+    captionColor: $("capAuto").checked ? "auto" : $("capColor").value,
+    captionSize: $("captionSize").value,
+    soundUrl: normSoundUrl($("soundUrl").value),
     soundLoop: $("soundLoop").checked,
     closable: $("closable").checked,
     overlays: [...document.querySelectorAll("#overlays input:checked")].map((i) => i.value),
@@ -301,13 +327,32 @@ function write(c) {
   $("soundLoop").checked = c.soundLoop;
   $("closable").checked = c.closable;
   $("caption").value = c.caption;
+  $("capAuto").checked = c.captionColor === "auto";
+  if (c.captionColor !== "auto") $("capColor").value = c.captionColor;
+  $("captionSize").value = c.captionSize;
   labels();
 }
+// ตัวอย่างข้อความในแผง (ฟอนต์/สี/ขนาด)
+function capPreview() {
+  const el = $("capPrev"), f = $("captionFont").value;
+  if (f !== "auto") ensureFont(f);
+  el.style.fontFamily = f !== "auto" && CAPTION_FONTS[f] ? CAPTION_FONTS[f].css : "";
+  const col = $("capAuto").checked ? "#ffffff" : $("capColor").value;
+  el.style.color = col;
+  el.style.textShadow = `0 0 14px ${col}, 0 2px 4px #000`;
+  el.style.fontSize = Math.round(22 * $("captionSize").value / 100) + "px";
+  el.textContent = $("caption").value.trim() || "ตัวอย่างข้อความ";
+}
+$("capReplay").onclick = async () => {
+  const cfg = checkedConfig(); if (cfg) { await doPreview({ ...cfg, caption: cfg.caption || "ตัวอย่างข้อความ" }); }
+};
 function labels() {
   $("sizeLabel").textContent = $("size").value + "%";
   const d = +$("duration").value;
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
+  $("capSizeLabel").textContent = $("captionSize").value + "%";
+  capPreview();
   $("customSound").hidden = $("sound").value !== "custom";
 }
 function save() {
@@ -711,27 +756,65 @@ $("diag").onclick = async () => {
 };
 
 // ---------- เสียงของฉัน ----------
+// คลังเสียง = เสียงที่ DM เก็บไว้เองในแผงนี้ (บันทึกในเบราว์เซอร์) + ไฟล์ในโฟลเดอร์ sounds/ บนเว็บ
+const MKEY = "imagefx.mysounds.v1";
+let repoSounds = [];
+const getMine = () => { try { const l = JSON.parse(localStorage.getItem(MKEY) || "[]"); return Array.isArray(l) ? l.filter((x) => x && x.url) : []; } catch (e) { return []; } };
+const setMine = (l) => { try { localStorage.setItem(MKEY, JSON.stringify(l.slice(0, 100))); } catch (e) {} };
+function renderLib(selected) {
+  const sel = $("soundLib");
+  sel.innerHTML = '<option value="">— เลือกจากคลังเสียงของฉัน —</option>';
+  const add = (label, list) => {
+    if (!list.length) return;
+    const g = document.createElement("optgroup"); g.label = label;
+    list.forEach((it) => { const o = document.createElement("option"); o.value = it.url; o.textContent = it.name; g.appendChild(o); });
+    sel.appendChild(g);
+  };
+  add("เสียงที่ฉันเก็บไว้", getMine().map((x) => ({ name: String(x.name || x.url).slice(0, 60), url: x.url })));
+  add("เสียงในโฟลเดอร์ sounds/", repoSounds);
+  if (selected) sel.value = selected;
+  if (sel.value !== selected) sel.value = "";
+}
 (async () => {
   try {
     const r = await fetch(new URL("sounds/sounds.json", import.meta.url), { cache: "no-store" });
-    if (!r.ok) return;
-    const list = await r.json();
-    if (!Array.isArray(list)) return;
-    list.slice(0, 100).forEach((it) => {
-      if (!it || !it.file) return;
-      const f = String(it.file);
-      const href = /^https?:\/\//i.test(f) ? f : new URL("sounds/" + f.replace(/^\/+/, ""), import.meta.url).href;
-      const o = document.createElement("option");
-      o.value = href; o.textContent = String(it.name || f).slice(0, 60);
-      $("soundLib").appendChild(o);
-    });
-    if (list.length) $("soundHint").textContent = "เลือกจากคลังเสียงของฉันด้านบน หรือวางลิงก์ไฟล์เสียงเอง (ไฟล์ต้องอยู่บนเว็บ https เพื่อให้ผู้เล่นทุกคนได้ยิน)";
+    if (r.ok) {
+      const list = await r.json();
+      if (Array.isArray(list)) repoSounds = list.slice(0, 100).filter((it) => it && it.file).map((it) => {
+        const f = String(it.file);
+        return { name: String(it.name || f).slice(0, 60), url: /^https?:\/\//i.test(f) ? f : new URL("sounds/" + f.replace(/^\/+/, ""), import.meta.url).href };
+      });
+    }
   } catch (e) {}
+  renderLib($("soundUrl").value.trim());
 })();
+renderLib("");
 $("soundLib").onchange = () => {
   if (!$("soundLib").value) return;
   $("soundUrl").value = $("soundLib").value;
+  const m = getMine().find((x) => x.url === $("soundLib").value);
+  $("snName").value = m ? m.name : "";
   save();
+};
+$("soundUrl").addEventListener("change", () => { $("soundUrl").value = normSoundUrl($("soundUrl").value); save(); });
+$("snAdd").onclick = () => {
+  const u = normSoundUrl($("soundUrl").value);
+  if (!/^https?:\/\//i.test(u)) return msg("วางลิงก์ไฟล์เสียง (https://...) ก่อน", true);
+  if (u.length > 1500) return msg("ลิงก์ยาวเกินไป (เกิน 1500 ตัวอักษร)", true);
+  const name = $("snName").value.trim().slice(0, 40) || decodeURIComponent((u.split("?")[0].split("/").pop() || "เสียงของฉัน")).slice(0, 40);
+  const l = getMine().filter((x) => x.url !== u && x.name !== name);
+  l.unshift({ name, url: u });
+  setMine(l); $("soundUrl").value = u; $("snName").value = name; renderLib(u);
+  msg("เก็บเสียง \"" + name + "\" ไว้ในคลังแล้ว");
+};
+$("snDel").onclick = () => {
+  const u = $("soundLib").value;
+  if (!u) return msg("เลือกเสียงในคลังที่จะลบก่อน", true);
+  const l = getMine();
+  if (!l.some((x) => x.url === u)) return msg("ลบได้เฉพาะเสียงที่เก็บไว้เอง (ไฟล์ใน sounds/ ลบที่ GitHub)", true);
+  setMine(l.filter((x) => x.url !== u));
+  $("soundUrl").value = ""; $("snName").value = ""; renderLib("");
+  msg("ลบเสียงออกจากคลังแล้ว"); save();
 };
 let testAudio = null;
 const resetTest = () => { testAudio = null; $("soundTest").textContent = "▶ ลองฟัง"; };
