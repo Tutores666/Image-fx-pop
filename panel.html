@@ -55,7 +55,6 @@
   #conn.ok { color: #8be0a4; } #conn.bad { color: #ff9aa9; }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
   code { background: #151829; padding: 0 4px; border-radius: 4px; }
-  #capStyle { margin-top: 8px; background: var(--card, #20203a); border-radius: 10px; padding: 8px 10px; }
   #capPrev { margin: 8px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
   details > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
   details > summary.sm { font-weight: 400; font-size: 11px; color: var(--mut); }
@@ -92,6 +91,39 @@
   footer #send { grid-column: 1 / 3; background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; padding: 10px; }
   footer #send:hover { filter: brightness(1.1); }
   #closeall { color: #ffb3bd; }
+
+  /* ---------- จัดหน้าใหม่: การ์ด + ส่วนพับได้ ---------- */
+  .card.hero { margin-top: 0; padding: 12px; }
+  .card.hero #caption { margin-top: 10px; }
+  .lbl { font-size: 11px; color: var(--mut); font-weight: 600; margin: 10px 0 6px; letter-spacing: .02em; }
+  .lbl .mut { font-weight: 400; opacity: .8; }
+  .fld { display: flex; flex-direction: column; gap: 3px; color: var(--mut); font-size: 11px; }
+  details.sec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; overflow: hidden; }
+  details.sec > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: 13px; user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::after { content: "▾"; color: var(--mut); font-size: 12px; margin-left: 2px; transition: transform .15s; flex: none; }
+  details.sec:not([open]) > summary::after { transform: rotate(-90deg); }
+  details.sec > summary:hover { background: rgba(255,255,255,.03); }
+  details.sec > summary .ico { width: 20px; text-align: center; flex: none; }
+  details.sec > summary .ttl { flex: none; }
+  details.sec > summary .info { flex: 1; min-width: 0; text-align: right; font-weight: 400; font-size: 11px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.sec[open] > summary { border-bottom: 1px solid var(--line); }
+  details.sec[open] > summary .info { visibility: hidden; }
+  details.sec > :not(summary) { margin-left: 12px; margin-right: 12px; }
+  details.sec > summary + * { margin-top: 12px; }
+  details.sec > :last-child { margin-bottom: 12px; }
+  details.sec .grid { margin-top: 12px; }
+  details.sec #tgt { background: transparent; border: 0; padding: 0; }
+  details.how { margin: 8px 12px 0 0 !important; }
+  details.how > summary { font-weight: 400; font-size: 11px; color: var(--mut); }
+  #presets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  #presets button { white-space: nowrap; flex: none; }
+  #capPrev { margin: 12px 12px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
+  #capColor { width: 46px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .sec .slider:first-child { margin-top: 0; }
+  main { scrollbar-width: thin; }
+  input[type=range] { height: 18px; }
+  input[type=checkbox] { accent-color: var(--acc); }
 </style>
 </head>
 <body>
@@ -105,24 +137,76 @@
 </header>
 <main>
 <section id="pageEdit">
-  <div class="row">
-    <img id="thumb" alt="" hidden>
-    <div class="col">
-      <button id="pick">📚 เลือกจากคลังรูปของ Owlbear</button>
-      <input type="text" id="url" placeholder="หรือวางลิงก์รูป https://...">
+  <!-- รูป + ข้อความ -->
+  <div class="card hero">
+    <div class="row">
+      <img id="thumb" alt="" hidden>
+      <div class="col">
+        <button id="pick">📚 เลือกจากคลังรูปของ Owlbear</button>
+        <input type="text" id="url" placeholder="หรือวางลิงก์รูป https://...">
+      </div>
+    </div>
+    <input type="text" id="caption" placeholder="ข้อความใต้รูป (ไม่บังคับ) เช่น &quot;ผีสาวปรากฏตัว!&quot;">
+    <div id="recentWrap" hidden>
+      <div class="lbl">รูปที่ใช้ล่าสุด</div>
+      <div id="recent"></div>
     </div>
   </div>
-  <input type="text" id="caption" placeholder="ข้อความใต้รูป (ไม่บังคับ) เช่น &quot;ผีสาวปรากฏตัว!&quot;">
-  <details id="capStyle">
-    <summary>🔤 สไตล์ข้อความ (ฟอนต์ · สี · อนิเมชัน)</summary>
+
+  <!-- ผู้รับ -->
+  <details class="sec" id="tgtBox">
+    <summary><span class="ico">👥</span><span class="ttl">ส่งให้</span><span class="info" id="tgtInfo">ทุกคน</span></summary>
+    <div id="tgt">
+      <div id="tgtbtns">
+        <button id="tAll">ทุกคน</button>
+        <button id="tPlayers">เฉพาะผู้เล่น (ไม่รวม GM)</button>
+        <button id="tNone">ล้าง</button>
+      </div>
+      <div id="targets"></div>
+      <div id="tsum"></div>
+    </div>
+  </details>
+
+  <!-- พรีเซ็ต -->
+  <div class="lbl" style="margin-top:12px">พรีเซ็ตตามธีมรูป <span class="mut">(กดแล้วปรับต่อได้)</span></div>
+  <div id="presets"></div>
+
+  <!-- อนิเมชัน -->
+  <details class="sec" data-sec="anim" open>
+    <summary><span class="ico">🎞️</span><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
+    <div class="grid">
+      <label>ตอนปรากฏ <select id="entrance"></select></label>
+      <label>วนต่อเนื่อง <select id="loop"></select></label>
+    </div>
+  </details>
+
+  <!-- ภาพและบรรยากาศ -->
+  <details class="sec" data-sec="look">
+    <summary><span class="ico">🎨</span><span class="ttl">ภาพและบรรยากาศ</span><span class="info" id="infoLook"></span></summary>
+    <div class="grid">
+      <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
+      <label>อนุภาค <select id="particles"></select></label>
+      <label style="grid-column:1/3">พื้นหลังหน้าจอ <select id="backdrop"></select></label>
+    </div>
+    <div class="lbl" style="margin-top:12px">เอฟเฟกต์เสริม</div>
+    <div id="overlays"></div>
+    <div class="slider">
+      <label><span>ขนาดรูป</span><span id="sizeLabel"></span></label>
+      <input type="range" id="size" min="20" max="100" step="5">
+    </div>
+  </details>
+
+  <!-- ข้อความ -->
+  <details class="sec" id="capStyle" data-sec="text">
+    <summary><span class="ico">🔤</span><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
     <div id="capPrev">ตัวอย่างข้อความ</div>
     <div class="grid">
       <label>ฟอนต์ <select id="captionFont"></select></label>
       <label>อนิเมชันตอนปรากฏ <select id="captionAnim"></select></label>
     </div>
-    <div class="row" style="margin-top:8px;align-items:center">
+    <div class="row" style="margin-top:10px;align-items:center">
       <label class="chk"><input type="checkbox" id="capAuto"> สีตามธีม</label>
-      <input type="color" id="capColor" value="#ff4a4a" style="width:46px;height:30px;padding:0;border:0;background:none">
+      <input type="color" id="capColor" value="#ff4a4a" title="เลือกสีข้อความ">
       <button id="capReplay" style="margin-left:auto">▶ ดูอนิเมชัน</button>
     </div>
     <div class="slider">
@@ -131,70 +215,51 @@
     </div>
   </details>
 
-  <div id="recentWrap" hidden>
-    <h2>รูปที่ใช้ล่าสุด (กดเพื่อเลือกใหม่)</h2>
-    <div id="recent"></div>
-  </div>
-
-  <h2>ส่งขึ้นจอใครบ้าง</h2>
-  <div id="tgt">
-    <div id="tgtbtns">
-      <button id="tAll">ทุกคน</button>
-      <button id="tPlayers">เฉพาะผู้เล่น (ไม่รวม GM)</button>
-      <button id="tNone">ล้าง</button>
+  <!-- เสียง -->
+  <details class="sec" data-sec="sound">
+    <summary><span class="ico">🔊</span><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
+    <label class="fld">เสียงประกอบ <select id="sound"></select></label>
+    <div class="slider">
+      <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
+      <input type="range" id="volume" min="0" max="100" step="5">
     </div>
-    <div id="targets"></div>
-    <div id="tsum"></div>
-  </div>
-
-  <h2>พรีเซ็ตตามธีมรูป (กดแล้วปรับต่อได้)</h2>
-  <div id="presets"></div>
-
-  <div class="grid">
-    <label>การปรากฏตัว <select id="entrance"></select></label>
-    <label>อนิเมชันต่อเนื่อง <select id="loop"></select></label>
-    <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
-    <label>อนุภาค <select id="particles"></select></label>
-    <label>พื้นหลังหน้าจอ <select id="backdrop"></select></label>
-    <label>เสียงประกอบ <select id="sound"></select></label>
-  </div>
-
-  <div id="customSound" hidden>
-    <h2>เสียงของฉัน</h2>
-    <input type="text" id="soundUrl" placeholder="วางลิงก์ไฟล์เสียง .mp3/.ogg/.wav หรือลิงก์ YouTube">
-    <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
-    <div class="row" style="margin-top:6px">
-      <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
-      <button id="snAdd">➕ เก็บเข้าคลัง</button>
-      <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">🗑</button>
+    <div id="customSound" hidden>
+      <div class="lbl" style="margin-top:12px">เสียงของฉัน</div>
+      <input type="text" id="soundUrl" placeholder="ลิงก์ไฟล์เสียง .mp3/.ogg/.wav หรือลิงก์ YouTube">
+      <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
+        <button id="snAdd" title="เก็บลิงก์นี้ไว้ในคลังเสียงของฉัน">➕ เก็บ</button>
+        <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">🗑</button>
+      </div>
+      <div class="row" style="margin-top:8px;align-items:center">
+        <button id="soundTest">▶ ลองฟัง</button>
+        <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
+      </div>
+      <details class="how">
+        <summary>วิธีใช้ลิงก์เสียง</summary>
+        <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) หรือลิงก์ YouTube แล้วกด "เก็บ" จะเรียกใช้ซ้ำได้ทุกฉาก · ลิงก์ YouTube ใส่เวลาเริ่มได้ เช่น ...?t=30 (ผู้เล่นต้องเปิด YouTube ได้ และวิดีโอต้องอนุญาตให้ฝัง; บางครั้ง YouTube อาจแทรกโฆษณา) · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
+      </details>
     </div>
-    <div class="row" style="margin-top:6px;align-items:center">
-      <button id="soundTest">▶ ลองฟัง</button>
-      <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
+  </details>
+
+  <!-- การแสดงผล -->
+  <details class="sec" data-sec="show">
+    <summary><span class="ico">⏱️</span><span class="ttl">การแสดงผล</span><span class="info" id="infoShow"></span></summary>
+    <div class="slider" style="margin-top:0">
+      <label><span>แสดงนาน (หลังอนิเมชันจบ)</span><span id="durLabel"></span></label>
+      <input type="range" id="duration" min="0" max="30" step="1">
     </div>
-    <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) หรือลิงก์ YouTube แล้วกด "เก็บเข้าคลัง" จะเรียกใช้ซ้ำได้ทุกฉาก · ลิงก์ YouTube ใส่เวลาเริ่มได้ เช่น ...?t=30 (ผู้เล่นต้องเปิด YouTube ได้ และวิดีโอต้องอนุญาตให้ฝัง; บางครั้ง YouTube อาจแทรกโฆษณา) · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
-  </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="closable"> ผู้เล่นคลิกปิดเองได้</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="autoClose"> ปิดแผงนี้อัตโนมัติหลังส่ง/ดู</label>
+  </details>
 
-  <h2>เอฟเฟกต์เสริม</h2>
-  <div id="overlays"></div>
-
-  <div class="slider">
-    <label><span>ขนาดรูป</span><span id="sizeLabel"></span></label>
-    <input type="range" id="size" min="20" max="100" step="5">
-  </div>
-  <div class="slider">
-    <label><span>แสดงนาน (หลังอนิเมชันจบ)</span><span id="durLabel"></span></label>
-    <input type="range" id="duration" min="0" max="30" step="1">
-  </div>
-  <div class="slider">
-    <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
-    <input type="range" id="volume" min="0" max="100" step="5">
-  </div>
-  <label class="chk" style="margin-top:8px"><input type="checkbox" id="closable"> ผู้เล่นคลิกปิดเองได้</label>
-  <label class="chk" style="margin-top:6px"><input type="checkbox" id="autoClose"> ปิดแผงนี้อัตโนมัติหลังส่ง/ดู</label>
-
-  <div class="tools"><button id="diag">🔧 ตรวจระบบ</button><span id="ver"></span></div>
-  <pre id="diagout"></pre>
+  <!-- ระบบ -->
+  <details class="sec" data-sec="sys">
+    <summary><span class="ico">🔧</span><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
+    <div class="tools"><button id="diag">ตรวจระบบ</button></div>
+    <pre id="diagout"></pre>
+  </details>
 </section>
 
 <section id="pageCues" hidden>
@@ -332,6 +397,17 @@ function write(c) {
   $("captionSize").value = c.captionSize;
   labels();
 }
+// สรุปค่าที่เลือกของแต่ละส่วน (แสดงตอนพับอยู่)
+const opt = (id) => { const s = $(id); const t = s.selectedOptions[0] ? s.selectedOptions[0].textContent : ""; return t.replace(/\s*\(.*$/, "").replace(/^\S*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, "").trim(); };
+function secInfo() {
+  $("infoAnim").textContent = opt("entrance") + (opt("loop") !== "ไม่มี" ? " · " + opt("loop") : "");
+  const nOv = document.querySelectorAll("#overlays input:checked").length;
+  $("infoLook").textContent = [opt("filter") !== "ไม่มี" ? opt("filter") : "", opt("particles") !== "ไม่มี" ? opt("particles") : "", nOv ? "เสริม " + nOv : ""].filter(Boolean).join(" · ") || "ธรรมดา";
+  $("infoText").textContent = $("caption").value.trim() ? opt("captionFont") + " · " + opt("captionAnim") : "ยังไม่มีข้อความ";
+  $("infoSound").textContent = $("sound").value === "none" ? "ไม่มีเสียง" : opt("sound") + " · " + $("volume").value + "%";
+  const d = +$("duration").value;
+  $("infoShow").textContent = (d === 0 ? "จนกว่าจะคลิก" : d + " วิ") + ($("closable").checked ? " · คลิกปิดได้" : "");
+}
 // ตัวอย่างข้อความในแผง (ฟอนต์/สี/ขนาด)
 function capPreview() {
   const el = $("capPrev"), f = $("captionFont").value;
@@ -352,7 +428,7 @@ function labels() {
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
   $("capSizeLabel").textContent = $("captionSize").value + "%";
-  capPreview();
+  capPreview(); secInfo();
   $("customSound").hidden = $("sound").value !== "custom";
 }
 function save() {
@@ -444,6 +520,7 @@ function summary() {
     ? "ตอนนี้ยังไม่มีผู้เล่นคนอื่นในห้อง"
     : t.targets === null ? `จะส่งให้ทุกคน (${total} คน)` : `จะส่งให้ ${t.count} จาก ${total} คน`;
   $("cueTgtText").textContent = $("tsum").textContent.replace(/^จะส่งให้/, "").trim() || "ทุกคน";
+  $("tgtInfo").textContent = $("cueTgtText").textContent;
 }
 $("tAll").onclick = () => { tstate = { off: [], self: true }; saveT(); renderTargets(); };
 $("tPlayers").onclick = () => {
@@ -451,6 +528,17 @@ $("tPlayers").onclick = () => {
   saveT(); renderTargets();
 };
 $("tNone").onclick = () => { tstate = { self: false, off: uniquePlayers().map((p) => p.id) }; saveT(); renderTargets(); };
+
+// ---------- จำส่วนที่เปิด/พับไว้ ----------
+const SKEY = "imagefx.sec.v1";
+(function () {
+  let st = {}; try { st = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) {}
+  document.querySelectorAll("details.sec[data-sec]").forEach((d) => {
+    const k = d.dataset.sec;
+    if (k in st) d.open = !!st[k];
+    d.addEventListener("toggle", () => { st[k] = d.open; try { localStorage.setItem(SKEY, JSON.stringify(st)); } catch (e) {} });
+  });
+})();
 
 // ---------- โหลดค่าที่เคยใช้ ----------
 try {
@@ -726,7 +814,7 @@ function setTab(t) {
 }
 $("tabEdit").onclick = () => setTab("edit");
 $("tabCues").onclick = () => setTab("cues");
-$("cueTgtGo").onclick = () => { setTab("edit"); $("tgt").scrollIntoView({ block: "center" }); };
+$("cueTgtGo").onclick = () => { setTab("edit"); $("tgtBox").open = true; $("tgt").scrollIntoView({ block: "center" }); };
 
 $("diag").onclick = async () => {
   const out = [];
