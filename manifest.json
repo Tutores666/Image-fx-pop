@@ -1,6 +1,6 @@
 {
   "name": "Image FX Reveal",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "manifest_version": 1,
   "description": "GM โชว์รูปเต็มจอให้ผู้เล่นที่เลือก พร้อมเอฟเฟกต์ อนิเมชัน และเสียงประกอบ",
   "author": "Your Name",
@@ -8,9 +8,9 @@
   "action": {
     "title": "Image FX",
     "icon": "/action-icon.svg",
-    "popover": "/launcher.html",
-    "width": 220,
-    "height": 80
+    "popover": "/panel.html",
+    "width": 380,
+    "height": 640
   },
   "background_url": "/background.html",
   "permissions": [

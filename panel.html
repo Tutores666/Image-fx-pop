@@ -205,7 +205,7 @@
 
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
-import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, PANEL_ID, VERSION,
+import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, PANEL_ID, VERSION,
   sanitize, overlayUrl, loadSdk, whenReady, sdkState } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -223,19 +223,26 @@ const sdkReady = (async () => {
   const o = await loadSdk();
   if (!o) { setConn("bad", "❌ โหลด Owlbear SDK ไม่สำเร็จ: " + (sdkState.errors.join(" | ") || "ไม่ทราบสาเหตุ")); return null; }
   if (!o.isAvailable) { setConn("bad", "❌ หน้านี้ไม่ได้ถูกเปิดภายใน Owlbear ให้เปิดจากไอคอนบนแถบเครื่องมือในห้อง"); return null; }
-  try { await whenReady(o); } catch (e) { setConn("bad", "❌ " + errText(e)); return null; }
+  try { await whenReady(o, 5000); }
+  catch (e) {
+    let n = 0; try { n = +sessionStorage.getItem("imagefx.pnreload") || 0; sessionStorage.setItem("imagefx.pnreload", String(n + 1)); } catch (e2) {}
+    if (n < 2) { setConn("bad", "⏳ กำลังเชื่อมต่อใหม่…"); setTimeout(() => location.reload(), 300); return null; }
+    setConn("bad", "❌ " + errText(e)); return null;
+  }
+  try { sessionStorage.removeItem("imagefx.pnreload"); } catch (e) {}
   OBR = o;
   try { myId = o.player.id || (await o.player.getId()); } catch (e) {}
   try { myRole = await o.player.getRole(); } catch (e) {}
   setConn("ok", "✅ เชื่อมต่อ Owlbear แล้ว · " + (myRole === "GM" ? "GM" : "ผู้เล่น"));
-  // เปิดผ่านแบบสำรอง (ป๊อปอัปไอคอน) : ขยายกรอบให้เต็ม และบอกสาเหตุ
-  const fb = new URLSearchParams(location.search).get("fb");
-  if (fb) {
-    let w = 380, h = 720;
+  // ปรับกรอบป๊อปอัปให้พอดีกับหน้าต่าง (จอเตี้ยจะไม่ถูกตัด)
+  (async () => {
+    let w = 380, h = 700;
     try { const vh = await o.viewport.getHeight(), vw = await o.viewport.getWidth(); h = Math.max(280, Math.min(720, vh - 80)); w = Math.max(280, Math.min(380, vw - 80)); } catch (e) {}
-    for (let i = 0; i < 3; i++) { try { await o.action.setWidth(w); await o.action.setHeight(h); } catch (e) {} await new Promise((r) => setTimeout(r, 400)); }
-    setConn("ok", "✅ เชื่อมต่อแล้ว (โหมดสำรอง: " + fb + ")");
-  }
+    try { await o.action.setWidth(w); await o.action.setHeight(h); } catch (e) {}
+  })();
+  // ผลเลือกรูปจากคลัง (background เป็นคนเปิดคลังให้)
+  try { o.broadcast.onMessage(CH_PICKED, (e) => applyPick(e && e.data)); } catch (e) {}
+  applyPendingPick();
   return o;
 })();
 
@@ -425,15 +432,29 @@ function checkedConfig() {
   return cfg;
 }
 
+// เลือกรูปจากคลัง: ให้ background เปิดคลังแทน (แผงนี้ปิดเองเมื่อคลิกที่อื่น จึงเปิดคลังเองไม่ได้)
+// ถ้าแผงถูกปิดไประหว่างเลือก ผลจะถูกเก็บไว้ แล้วใส่ให้ตอนเปิดแผงครั้งถัดไป
+const PKEY = "imagefx.pick.v1";
+function applyPick(r) {
+  if (!r) return;
+  if (r.ok && r.url) { $("url").value = r.url; thumb(); save(); msg("เลือกรูป: " + (r.name || "")); }
+  else if (r.why && r.why !== "cancel") msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + r.why + ")", true);
+}
+function applyPendingPick() {
+  try {
+    const r = JSON.parse(localStorage.getItem(PKEY) || "null");
+    localStorage.removeItem(PKEY);
+    if (r && Date.now() - r.t < 5 * 60 * 1000) applyPick(r);
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applyPendingPick(); });
 $("pick").onclick = async () => {
   try {
     const o = await sdkReady;
     if (!o) return msg("ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น ลองวางลิงก์รูปแทน", true);
-    const res = await o.assets.downloadImages(false);
-    if (res && res.length) {
-      $("url").value = res[0].image.url;
-      thumb(); save(); msg("เลือกรูป: " + (res[0].name || ""));
-    }
+    try { localStorage.removeItem(PKEY); } catch (e) {}
+    await o.broadcast.sendMessage(CH_PICK, {}, { destination: "LOCAL" });
+    msg("กำลังเปิดคลังรูป… (ถ้าแผงปิดไป ให้เปิดใหม่ รูปที่เลือกจะถูกใส่ให้)");
   } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + errText(e) + ")", true); }
 };
 
@@ -448,8 +469,12 @@ async function doPreview(cfg) {
   pushRecent(cfg);
   const o = await sdkReady;
   if (!o) { window.open(overlayUrl(cfg), "_blank"); return; } // ทดสอบนอก Owlbear
-  try { await o.modal.close(MODAL_ID); } catch (e) {}
-  await o.modal.open({ id: MODAL_ID, url: overlayUrl(cfg), fullScreen: true, hideBackdrop: true, hidePaper: true });
+  // ให้ background ของเครื่องนี้เปิดให้ (LOCAL = ส่งหาเครื่องตัวเองเท่านั้น)
+  const rid = "pv" + Date.now();
+  await o.broadcast.sendMessage(CH_SHOW, { ...cfg, rid }, { destination: "LOCAL" });
+  const a = await waitAck(o, rid, 2500);
+  if (!a) { msg("ตัวรับคำสั่ง (background) ไม่ตอบ ลองกด 🔧 ตรวจระบบ", true); return; }
+  if (!a.opened) { msg("เปิดภาพไม่สำเร็จ: " + (a.why || ""), true); return; }
   await closePanelAuto();
 }
 $("preview").onclick = async () => {

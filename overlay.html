@@ -185,9 +185,8 @@
   <div id="toast" hidden></div>
 </div>
 
-<script type="module" src="./sdk-boot.js"></script>
 <script type="module">
-import { CH_CLOSE, MODAL_ID, VERSION, sdkState, sanitize, loadSdk, whenReady } from "./common.js";
+import { VERSION, sanitize } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -197,19 +196,11 @@ let cfg;
 try { cfg = sanitize(JSON.parse(new URLSearchParams(location.search).get("d"))); }
 catch (e) { cfg = sanitize({}); }
 
-// โหลด SDK แบบไม่บล็อก: ภาพและอนิเมชันเริ่มเล่นทันที ไม่ต้องรอ SDK
-let OBR = null, role = "PLAYER";
-const sdkPromise = loadSdk().then((o) => (o && o.isAvailable ? o : null)).catch(() => null);
-sdkPromise.then((o) => {
-  if (!o) return;
-  OBR = o;
-  whenReady(o, 3500).then(() => o.player.getRole()).then((r) => (role = r)).catch(() => {
-    // SDK ไม่พร้อม (น่าจะพลาดสัญญาณเริ่มต้นจาก Owlbear): โหลดหน้าใหม่ 1 ครั้งเพื่อจับมือใหม่
-    const q = new URLSearchParams(location.search);
-    if (!q.get("r") && !closing) { q.set("r", "1"); location.replace(location.pathname + "?" + q.toString()); }
-  });
-});
-// background ตอบผลการปิดกลับมา (ไว้แสดงใน diagnostic)
+// หน้านี้ไม่ใช้ Owlbear SDK เลย: สั่งปิด/ปิดให้ทุกคน ฝากให้ background (same-origin) ทำผ่าน BroadcastChannel
+const role = new URLSearchParams(location.search).get("gm") === "1" ? "GM" : "PLAYER";
+const ctl = (() => { try { return new BroadcastChannel("imagefx-ctl"); } catch (e) { return null; } })();
+const sendCtl = (t) => { try { ctl && ctl.postMessage({ t, v: VERSION }); } catch (e) {} };
+const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
 // ---------- ตั้งค่าตาม config ----------
@@ -242,10 +233,7 @@ function close(fromClick) {
   if (closing) return;
   if (fromClick && !(cfg.closable || role === "GM")) return;
   // GM คลิกปิด = ปิดให้ทุกคน (ถ้าเป็นการโชว์ให้ทุกคน)
-  if (fromClick && role === "GM" && cfg.all && OBR) {
-    OBR.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" }).catch(() => {});
-    return;
-  }
+  if (fromClick && role === "GM" && cfg.all) { sendCtl("closeall"); return; }
   closing = true;
   root.classList.add("leaving");
   stopFx = true;
@@ -255,26 +243,17 @@ function close(fromClick) {
     forceClose();
   }, 700);
 }
-// ปิดโมดัลให้ได้แน่ๆ: ลองซ้ำ + ให้ background ปิดให้อีกทาง ถ้ายังค้างจะมีปุ่ม ✕ ให้กดเอง
+// ปิดให้ได้แน่ๆ: สั่ง background ซ้ำ ถ้ายังค้างจะมีปุ่ม ✕ ให้กดเอง
 let closeTries = 0;
-const dbg = {};
 function updDbg() {
   const d = $("stuckdbg"); if (!d) return;
-  d.textContent = "v" + VERSION + " | sdk:" + (OBR ? "ok" : "no " + (sdkState.errors.join(";") || "")) + " | img:" + (started ? "ok" : failed ? "err" : "wait") + " | ready:" + (dbg.ready || "-") + " | close:" + (dbg.close || "-") + " | bc:" + (dbg.bc || "-") + " | bg:" + (dbg.bg || "-") + " | r:" + (new URLSearchParams(location.search).get("r") || "0");
+  d.textContent = "v" + VERSION + " | img:" + (started ? "ok" : failed ? "err" : "wait") + " | tries:" + closeTries + " | bg:" + (dbg.bg || "ไม่ตอบ");
 }
 function forceClose() {
   closeTries++;
-  // ทางลัดที่ไม่พึ่ง SDK: ส่งให้ background (same-origin) ปิดโมดัลให้
-  try { const bc = new BroadcastChannel("imagefx-close"); bc.postMessage("close"); setTimeout(() => bc.close(), 500); } catch (e) {}
-  sdkPromise.then(async (o) => {
-    if (!o) { try { window.close(); } catch (e) {} return; }
-    try { await Promise.race([whenReady(o), new Promise((_, r) => setTimeout(() => r(new Error("whenReady timeout")), 4000))]); dbg.ready = "ok"; } catch (e) { dbg.ready = (e && e.message) || String(e); }
-    try { await o.modal.close(MODAL_ID); dbg.close = "ok"; } catch (e) { dbg.close = (e && e.message) || String(e); }
-    try { await o.broadcast.sendMessage(CH_CLOSE, {}, { destination: "LOCAL" }); } catch (e) { dbg.bc = (e && e.message) || String(e); }
-    updDbg();
-  });
+  sendCtl("close");
   if (closeTries < 4) setTimeout(forceClose, 1200);
-  else showStuck();
+  else { showStuck(); try { window.close(); } catch (e) {} }
 }
 function showStuck() {
   if ($("stuck")) return;

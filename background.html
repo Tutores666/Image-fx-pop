@@ -4,15 +4,25 @@
 <body>
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
-// หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง คอยฟังคำสั่งจาก GM แล้วเปิดรูปเต็มจอ
-// ถ้า GM เลือกผู้รับเฉพาะบางคน ข้อความจะถึงทุกเครื่อง แต่เครื่องที่ไม่อยู่ในรายชื่อจะไม่ทำอะไร
-import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
+// หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง เป็น "ศูนย์กลาง" ของ extension:
+//  - รับคำสั่งโชว์รูปจาก GM แล้วเปิด/ปิดโมดัลรูป (หน้ารูปและแผงไม่ต้องเรียก Owlbear เองเลย)
+//  - เปิดคลังรูปของ Owlbear ให้แผง (แผงเป็นป๊อปอัปที่ปิดเองเมื่อคลิกที่อื่น จึงเรียกคลังเองไม่ได้)
+import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
 
 (async () => {
   const OBR = await loadSdk();
   if (!OBR || !OBR.isAvailable) { console.warn("[ImageFX] background: ไม่พบ Owlbear SDK"); return; }
-  try { await whenReady(OBR); } catch (e) { console.warn("[ImageFX] background:", e.message); return; }
+  try { await whenReady(OBR, 5000); }
+  catch (e) {
+    // พลาดสัญญาณเริ่มต้น: โหลดหน้าใหม่ (จำกัด 3 ครั้ง)
+    let n = 0; try { n = +sessionStorage.getItem("imagefx.bgreload") || 0; sessionStorage.setItem("imagefx.bgreload", String(n + 1)); } catch (e2) {}
+    if (n < 3) location.reload();
+    return;
+  }
+  try { sessionStorage.removeItem("imagefx.bgreload"); } catch (e) {}
 
+  let myRole = "PLAYER";
+  try { myRole = await OBR.player.getRole(); } catch (e) {}
   const myId = async () => {
     if (OBR.player.id) return OBR.player.id;
     try { return await OBR.player.getId(); } catch (e) { return ""; }
@@ -23,7 +33,6 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
     OBR.broadcast.sendMessage(CH_PONG, { v: VERSION }, { destination: "LOCAL" }).catch(() => {});
   });
 
-  // ตอบกลับเครื่องเดียวกัน (LOCAL) ให้แผงควบคุมรู้ว่าตัวรับคำสั่งได้รับคำสั่งแล้ว
   let watchdog = 0, lastErr = "";
   const report = (m) => { try { const c = new BroadcastChannel("imagefx-closed"); c.postMessage(m); setTimeout(() => c.close(), 300); } catch (e) {} };
   const closeModal = async () => {
@@ -33,6 +42,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
     }
     report("fail:" + lastErr);
   };
+  // ตอบกลับเครื่องเดียวกัน (LOCAL) ให้แผงควบคุมรู้ว่าตัวรับคำสั่งได้รับคำสั่งแล้ว
   const ack = (rid, opened, why) => {
     if (!rid) return;
     OBR.broadcast.sendMessage(CH_ACK, { rid, opened, why: why || "" }, { destination: "LOCAL" }).catch(() => {});
@@ -51,13 +61,13 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
       await closeModal();
       await OBR.modal.open({
         id: MODAL_ID,
-        url: overlayUrl(cfg),
+        url: overlayUrl(cfg) + (myRole === "GM" ? "&gm=1" : ""),
         fullScreen: true,
         hideBackdrop: true,
         hidePaper: true,
       });
       ack(rid, true);
-      // เวรยาม: ถ้าหน้ารูปปิดตัวเองไม่ได้ (โหลดไม่ขึ้น/ค้าง) background จะปิดให้เมื่อครบเวลา
+      // เวรยาม: ถ้าหน้ารูปปิดตัวเองไม่ได้ background จะปิดให้เมื่อครบเวลา
       clearTimeout(watchdog);
       if (cfg.duration > 0) watchdog = setTimeout(closeModal, (cfg.duration + 14) * 1000);
       else if (!cfg.closable) watchdog = setTimeout(closeModal, 10 * 60 * 1000);
@@ -68,7 +78,30 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, MODAL_ID, VERSION, sanitiz
   });
 
   OBR.broadcast.onMessage(CH_CLOSE, () => closeModal());
-  try { new BroadcastChannel("imagefx-close").onmessage = () => closeModal(); } catch (e) {}
+
+  // คำสั่งจากหน้ารูป (ผ่าน BroadcastChannel ในเบราว์เซอร์เดียวกัน)
+  try {
+    new BroadcastChannel("imagefx-ctl").onmessage = (e) => {
+      const t = e && e.data && e.data.t;
+      if (t === "close") closeModal();
+      else if (t === "closeall") OBR.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" }).catch(() => closeModal());
+    };
+  } catch (e) {}
+
+  // เปิดคลังรูป Owlbear ให้แผง แล้วเก็บผลไว้ให้แผง (แผงอาจถูกปิดไปแล้วตอนเลือก)
+  let picking = false;
+  OBR.broadcast.onMessage(CH_PICK, async () => {
+    if (picking) return;
+    picking = true;
+    let out;
+    try {
+      const res = await OBR.assets.downloadImages(false);
+      out = res && res.length ? { ok: 1, url: res[0].image.url, name: res[0].name || "", t: Date.now() } : { ok: 0, why: "cancel", t: Date.now() };
+    } catch (e) { out = { ok: 0, why: (e && e.message) || String(e), t: Date.now() }; }
+    picking = false;
+    try { localStorage.setItem("imagefx.pick.v1", JSON.stringify(out)); } catch (e) {}
+    OBR.broadcast.sendMessage(CH_PICKED, out, { destination: "LOCAL" }).catch(() => {});
+  });
 })();
 </script>
 </body>
