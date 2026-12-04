@@ -161,7 +161,7 @@
 
   <div id="customSound" hidden>
     <h2>เสียงของฉัน</h2>
-    <input type="text" id="soundUrl" placeholder="วางลิงก์ไฟล์เสียง .mp3 / .ogg / .wav (https://...)">
+    <input type="text" id="soundUrl" placeholder="วางลิงก์ไฟล์เสียง .mp3/.ogg/.wav หรือลิงก์ YouTube">
     <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
     <div class="row" style="margin-top:6px">
       <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
@@ -172,7 +172,7 @@
       <button id="soundTest">▶ ลองฟัง</button>
       <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
     </div>
-    <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) แล้วกด "เก็บเข้าคลัง" จะเรียกใช้ซ้ำได้ทุกฉาก · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
+    <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) หรือลิงก์ YouTube แล้วกด "เก็บเข้าคลัง" จะเรียกใช้ซ้ำได้ทุกฉาก · ลิงก์ YouTube ใส่เวลาเริ่มได้ เช่น ...?t=30 (ผู้เล่นต้องเปิด YouTube ได้ และวิดีโอต้องอนุญาตให้ฝัง; บางครั้ง YouTube อาจแทรกโฆษณา) · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
   </div>
 
   <h2>เอฟเฟกต์เสริม</h2>
@@ -230,7 +230,7 @@
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
 import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, PANEL_ID, VERSION,
-  sanitize, overlayUrl, loadSdk, whenReady, sdkState, CAPTION_FONTS, ensureFont, normSoundUrl } from "./common.js";
+  sanitize, overlayUrl, loadSdk, whenReady, sdkState, CAPTION_FONTS, ensureFont, normSoundUrl, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
@@ -801,7 +801,8 @@ $("snAdd").onclick = () => {
   const u = normSoundUrl($("soundUrl").value);
   if (!/^https?:\/\//i.test(u)) return msg("วางลิงก์ไฟล์เสียง (https://...) ก่อน", true);
   if (u.length > 1500) return msg("ลิงก์ยาวเกินไป (เกิน 1500 ตัวอักษร)", true);
-  const name = $("snName").value.trim().slice(0, 40) || decodeURIComponent((u.split("?")[0].split("/").pop() || "เสียงของฉัน")).slice(0, 40);
+  const ytn = ytParse(u);
+  const name = $("snName").value.trim().slice(0, 40) || (ytn ? "YouTube " + ytn.id : "") || decodeURIComponent((u.split("?")[0].split("/").pop() || "เสียงของฉัน")).slice(0, 40);
   const l = getMine().filter((x) => x.url !== u && x.name !== name);
   l.unshift({ name, url: u });
   setMine(l); $("soundUrl").value = u; $("snName").value = name; renderLib(u);
@@ -816,12 +817,24 @@ $("snDel").onclick = () => {
   $("soundUrl").value = ""; $("snName").value = ""; renderLib("");
   msg("ลบเสียงออกจากคลังแล้ว"); save();
 };
-let testAudio = null;
-const resetTest = () => { testAudio = null; $("soundTest").textContent = "▶ ลองฟัง"; };
+let testAudio = null, testFrame = null;
+const resetTest = () => { testAudio = null; if (testFrame) { try { testFrame.remove(); } catch (e) {} testFrame = null; } $("soundTest").textContent = "▶ ลองฟัง"; };
 $("soundTest").onclick = () => {
-  if (testAudio) { testAudio.pause(); resetTest(); return; }
-  const u = $("soundUrl").value.trim();
+  if (testAudio || testFrame) { if (testAudio) testAudio.pause(); resetTest(); return; }
+  const u = normSoundUrl($("soundUrl").value);
   if (!/^https?:\/\//i.test(u)) return msg("ใส่ลิงก์ไฟล์เสียง (https://...) ก่อน", true);
+  const yt = ytParse(u);
+  if (yt) {
+    testFrame = ytMakeFrame(ytEmbedSrc(yt, false));
+    const vol = +$("volume").value;
+    let n = 0; const iv = setInterval(() => {
+      if (!testFrame) return clearInterval(iv);
+      ytCmd(testFrame, "setVolume", [vol]); ytCmd(testFrame, "unMute"); ytCmd(testFrame, "playVideo");
+      if (++n > 12) clearInterval(iv);
+    }, 600);
+    $("soundTest").textContent = "■ หยุด"; msg("กำลังโหลดเสียงจาก YouTube… (ถ้าไม่มีเสียง วิดีโออาจไม่อนุญาตให้ฝัง)");
+    return;
+  }
   const a = new Audio(u);
   a.volume = Math.min(1, Math.max(0, +$("volume").value / 100));
   a.onended = resetTest;

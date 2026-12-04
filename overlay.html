@@ -48,6 +48,35 @@
   #fog i:nth-child(2) { bottom: 12%; opacity: .7; animation-duration: 34s; animation-direction: alternate-reverse; }
   @keyframes fogMove { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
 
+
+  /* ---------- หมอกหนา/หมอกพื้น/หมอกตอนโผล่ ---------- */
+  #fogfront, #fogfloor, #fogbank { display: none; overflow: hidden; }
+  .ov-fogheavy #fogfront, .ov-fogfloor #fogfloor { display: block; }
+  #fogfront i, #fogfloor i, #fogbank i { position: absolute; display: block; border-radius: 50%; filter: blur(40px);
+    background: radial-gradient(ellipse at center, rgba(230,232,240,.5), transparent 68%); }
+  #fogfront i { width: 120%; height: 55%; left: -10%; }
+  #fogfront i:nth-child(1) { top: 5%;  opacity: .55; animation: fogA 19s linear infinite alternate; }
+  #fogfront i:nth-child(2) { top: 30%; opacity: .7;  animation: fogB 26s linear infinite alternate; }
+  #fogfront i:nth-child(3) { top: 52%; opacity: .6;  animation: fogA 31s linear infinite alternate-reverse; }
+  @keyframes fogA { from { transform: translateX(-18%) scale(1); } to { transform: translateX(18%) scale(1.15); } }
+  @keyframes fogB { from { transform: translateX(16%) scale(1.1); } to { transform: translateX(-20%) scale(.95); } }
+  #fogfloor i { width: 140%; height: 38%; left: -20%; bottom: -12%; opacity: .85; }
+  #fogfloor i:nth-child(1) { animation: fogA 24s linear infinite alternate; }
+  #fogfloor i:nth-child(2) { bottom: -4%; opacity: .7; height: 30%; animation: fogB 17s linear infinite alternate; }
+  [data-entrance=fogIn].go #fogbank { display: block; animation: bankFade 4s ease-in forwards; }
+  #fogbank i { width: 90%; height: 80%; opacity: .95; background: radial-gradient(ellipse at center, rgba(235,237,245,.95), rgba(235,237,245,.4) 45%, transparent 70%); }
+  #fogbank i:nth-child(1) { left: -25%; top: 10%; }
+  #fogbank i:nth-child(2) { left: 35%;  top: 5%; }
+  #fogbank i:nth-child(3) { left: 5%;   top: 40%; }
+  [data-entrance=fogIn].go #fogbank i:nth-child(1) { animation: bankL 4s ease-in forwards; }
+  [data-entrance=fogIn].go #fogbank i:nth-child(2) { animation: bankR 4s ease-in forwards; }
+  [data-entrance=fogIn].go #fogbank i:nth-child(3) { animation: bankD 4s ease-in forwards; }
+  @keyframes bankFade { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes bankL { to { transform: translateX(-70%); } }
+  @keyframes bankR { to { transform: translateX(70%); } }
+  @keyframes bankD { to { transform: translateY(60%) scale(1.3); } }
+  #root.lite #fogfront, #root.lite #fogfloor, #root.lite #fogbank { display: none !important; }
+
   /* ---------- รูป ---------- */
   #stage { display: flex; align-items: center; justify-content: center; }
   #enter { display: flex; flex-direction: column; align-items: center; opacity: 0; will-change: transform, opacity; }
@@ -126,6 +155,10 @@
   @keyframes e-flip { from { opacity: 0; transform: perspective(1000px) rotateY(90deg) scale(.6); }
                       to   { opacity: 1; transform: perspective(1000px) rotateY(0) scale(1); } }
   @keyframes e-spin { from { opacity: 0; transform: rotate(-540deg) scale(.1); } to { opacity: 1; transform: none; } }
+  @keyframes e-fogIn { 0% { opacity: 0; filter: blur(26px) brightness(.5); transform: scale(1.06); } 35% { opacity: .15; } 100% { opacity: 1; filter: blur(0) brightness(1); transform: none; } }
+  @keyframes e-creep { 0% { opacity: 0; filter: brightness(0); transform: scale(.62); } 60% { opacity: 1; filter: brightness(.45); } 100% { opacity: 1; filter: brightness(1); transform: scale(1); } }
+  @keyframes e-wipe { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(-300px -300px -300px -300px); } }
+  @keyframes e-iris { from { opacity: 1; clip-path: circle(0% at 50% 50%); } to { opacity: 1; clip-path: circle(160% at 50% 50%); } }
   @keyframes e-glitch {
     0%   { opacity: 0; }
     10%  { opacity: 1; transform: translate(-20px, 0) skewX(20deg); }
@@ -145,6 +178,10 @@
   [data-loop=tremble].go   #loop { animation: l-tremble .15s linear infinite; }
   [data-loop=flicker].go   #loop { animation: l-flicker 3.2s linear infinite; }
   [data-loop=sway].go      #loop { animation: l-sway 3s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  [data-loop=creepLoop].go #loop { animation: l-creep 25s linear forwards; }
+  [data-loop=eerie].go     #loop { animation: l-eerie 5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+  @keyframes l-creep { from { transform: scale(1); } to { transform: scale(1.22); } }
+  @keyframes l-eerie { 0% { transform: rotate(-1.6deg) translateX(-4px); opacity: 1; } 50% { opacity: .9; } 100% { transform: rotate(1.6deg) translateX(4px); opacity: 1; } }
   [data-loop=glitch].go    #loop { animation: l-glitch 2.4s steps(1, end) infinite; }
   @keyframes l-float { from { transform: translateY(0); } to { transform: translateY(-2.5vh); } }
   @keyframes l-breathe { from { transform: scale(1); } to { transform: scale(1.04); } }
@@ -195,9 +232,12 @@
 <div id="root">
   <div id="backdrop"></div>
   <div id="fog"><i></i><i></i></div>
+  <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
     <div id="enter"><div id="loop"><img id="pic" alt=""></div><div id="caption"></div></div>
   </div>
+  <div id="fogfront"><i></i><i></i><i></i></div>
+  <div id="fogfloor"><i></i><i></i></div>
   <canvas id="fx"></canvas>
   <div id="vignette"></div>
   <div id="redpulse"></div>
@@ -210,7 +250,7 @@
 </div>
 
 <script type="module">
-import { VERSION, sanitize, CAPTION_FONTS, ensureFont } from "./common.js";
+import { VERSION, sanitize, CAPTION_FONTS, ensureFont, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -228,7 +268,7 @@ const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
 // ---------- ตั้งค่าตาม config ----------
-const EDUR = { fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
+const EDUR = { fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
 const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear" };
 const edur = EDUR[cfg.entrance] || 1;
 const impact = cfg.entrance === "drop" ? .6 : cfg.entrance === "jumpscare" ? .1 : 0; // จังหวะกระแทกของอนิเมชัน
@@ -236,6 +276,7 @@ const impact = cfg.entrance === "drop" ? .6 : cfg.entrance === "jumpscare" ? .1 
 root.dataset.filter = cfg.filter;
 root.dataset.backdrop = cfg.backdrop;
 root.dataset.loop = cfg.loop;
+root.dataset.entrance = cfg.entrance;
 cfg.overlays.forEach((o) => root.classList.add("ov-" + o));
 root.style.setProperty("--edur", edur + "s");
 root.style.setProperty("--fdelay", edur * impact + "s");
@@ -467,6 +508,7 @@ function runSound() {
 function unlockAudio() {
   if (ac && ac.state !== "running") ac.resume().then(runSound).catch(() => {});
   if (audioEl && customPending) tryCustom();
+  if (window.__ytPending) window.__ytPending();
 }
 // ปุ่มให้แตะเมื่อเบราว์เซอร์ยังไม่อนุญาตให้เล่นเสียง
 function showPill() {
@@ -481,8 +523,48 @@ function toast(t) {
 
 // ---- เสียงที่ DM ใส่เอง (ไฟล์เสียงจากลิงก์) ----
 let audioEl = null, customPending = false;
+// ---- เสียงจาก YouTube: ฝังตัวเล่นของ YouTube ไว้นอกจอ ใช้เฉพาะเสียง ----
+let ytFrame = null, ytTimer = 0;
+function playYouTube(yt) {
+  setTimeout(() => {
+    if (closing) return;
+    ytFrame = ytMakeFrame(ytEmbedSrc(yt, cfg.soundLoop));
+    let tries = 0, playing = false;
+    const push = () => {
+      if (!ytFrame) return;
+      try { ytFrame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (e) {}
+      ytCmd(ytFrame, "setVolume", [cfg.volume]); ytCmd(ytFrame, "unMute"); ytCmd(ytFrame, "playVideo");
+      if (++tries > 14 && !playing) { clearInterval(ytTimer); showPill(); }
+    };
+    window.addEventListener("message", (e) => {
+      if (!ytFrame || e.source !== ytFrame.contentWindow) return;
+      let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (!d) return;
+      if (d.event === "onError" || (d.event === "infoDelivery" && d.info && d.info.errorCode)) {
+        if (role === "GM") toast("เล่นเสียงจาก YouTube ไม่ได้ (วิดีโอนี้อาจไม่อนุญาตให้ฝัง หรือถูกจำกัดอายุ/เป็นส่วนตัว)");
+      }
+      const st = d.event === "onStateChange" ? d.info : d.event === "infoDelivery" && d.info ? d.info.playerState : undefined;
+      if (st === 1) { playing = true; clearInterval(ytTimer); $("soundpill").hidden = true; ytCmd(ytFrame, "setVolume", [cfg.volume]); }
+    });
+    ytFrame.addEventListener("load", () => { push(); ytTimer = setInterval(push, 600); });
+    window.__ytPending = () => { if (!playing) { ytCmd(ytFrame, "unMute"); ytCmd(ytFrame, "playVideo"); } };
+  }, Math.round(edur * impact * 1000));
+}
+function stopYouTube() {
+  if (!ytFrame) return;
+  const f = ytFrame; clearInterval(ytTimer);
+  let v = cfg.volume;
+  const iv = setInterval(() => {
+    v = Math.max(0, v - 8); ytCmd(f, "setVolume", [v]);
+    if (v <= 0) { clearInterval(iv); ytCmd(f, "pauseVideo"); try { f.remove(); } catch (e) {} }
+  }, 50);
+  setTimeout(() => { try { f.remove(); } catch (e) {} }, 1800);
+  ytFrame = null;
+}
 function playCustom() {
   if (!cfg.soundUrl || cfg.volume <= 0) return;
+  const yt = ytParse(cfg.soundUrl);
+  if (yt) return playYouTube(yt);
   audioEl = new Audio();
   audioEl.preload = "auto";
   audioEl.loop = cfg.soundLoop;
@@ -514,6 +596,7 @@ function playSound() {
   setTimeout(() => { if (!soundDone && ac && ac.state !== "running") showPill(); }, 300);
 }
 function fadeAudio() {
+  stopYouTube();
   if (audioEl) {
     const a = audioEl;
     const iv = setInterval(() => {

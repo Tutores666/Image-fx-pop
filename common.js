@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.8.0";
+export const VERSION = "1.9.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -59,6 +59,10 @@ export const OPTIONS = {
     ["flip", "พลิกเข้ามา"],
     ["spin", "หมุนเข้ามา"],
     ["glitch", "กระตุกแบบ Glitch"],
+    ["fogIn", "🌫️ โผล่ออกจากหมอกหนา"],
+    ["creep", "🌑 คืบคลานเข้ามาจากความมืด (ช้า)"],
+    ["wipe", "เปิดม่านจากซ้ายไปขวา"],
+    ["iris", "วงกลมขยายจากกลางจอ"],
   ],
   loop: [
     ["none", "ไม่มี"],
@@ -70,6 +74,8 @@ export const OPTIONS = {
     ["flicker", "ไฟกะพริบ"],
     ["sway", "โยกเอน"],
     ["glitch", "Glitch เป็นช่วงๆ"],
+    ["creepLoop", "ค่อยๆ ขยับเข้าใกล้ (ช้ามาก)"],
+    ["eerie", "เอียงไปมาน่าขนลุก"],
   ],
   filter: [
     ["none", "ไม่มี"],
@@ -147,7 +153,9 @@ export const OPTIONS = {
   ],
   overlays: [
     ["vignette", "ขอบมืด"],
-    ["fog", "หมอกลอย"],
+    ["fog", "หมอกลอย (หลังรูป)"],
+    ["fogheavy", "🌫️ หมอกหนาลอยผ่านหน้ารูป"],
+    ["fogfloor", "🌫️ หมอกคลุมพื้นด้านล่าง"],
     ["scanlines", "เส้นสแกน"],
     ["noise", "สัญญาณรบกวน"],
     ["flash", "แฟลชตอนปรากฏ"],
@@ -295,3 +303,35 @@ export function normSoundUrl(u) {
   } catch (e) {}
   return u;
 }
+
+// ---------- ลิงก์ YouTube (เล่นเฉพาะเสียงผ่านตัวเล่นฝังของ YouTube) ----------
+export function ytParse(u) {
+  try {
+    const x = new URL(String(u || "").trim());
+    const h = x.hostname.replace(/^www\.|^m\.|^music\./, "");
+    let id = "";
+    if (h === "youtu.be") id = x.pathname.slice(1).split("/")[0];
+    else if (h === "youtube.com" || h === "youtube-nocookie.com") {
+      if (x.pathname === "/watch") id = x.searchParams.get("v") || "";
+      else { const m = x.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?]+)/); if (m) id = m[1]; }
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+    let t = x.searchParams.get("t") || x.searchParams.get("start") || "";
+    let start = 0;
+    const m = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    if (m && t) start = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+    return { id, start: Math.min(start, 86400) };
+  } catch (e) { return null; }
+}
+export function ytEmbedSrc(yt, loop) {
+  return "https://www.youtube.com/embed/" + yt.id + "?autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1" +
+    "&start=" + yt.start + (loop ? "&loop=1&playlist=" + yt.id : "") + "&origin=" + encodeURIComponent(location.origin);
+}
+export function ytMakeFrame(src) {
+  const f = document.createElement("iframe");
+  f.src = src; f.allow = "autoplay; encrypted-media"; f.title = "audio";
+  f.style.cssText = "position:fixed;left:-9999px;bottom:0;width:200px;height:113px;border:0;opacity:0;pointer-events:none";
+  document.body.appendChild(f);
+  return f;
+}
+export const ytCmd = (f, func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) {} };
