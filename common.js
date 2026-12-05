@@ -10,7 +10,7 @@ export const CH_PREWARM = EXT_ID + "/prewarm";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.10.1";
+export const VERSION = "1.10.2";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
