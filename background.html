@@ -120,6 +120,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PRE
         if (!me || !cfg.targets.includes(me)) return ack(rid, false, "not-target"); // ไม่ได้ถูกเลือกเป็นผู้รับ
       }
       await closeModal();
+      { const yp = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null; if (yp) ytEnsure(yp, cfg.soundLoop); } // เตรียมตัวเล่นก่อนเปิดหน้ารูป
       await OBR.modal.open({
         id: MODAL_ID,
         url: overlayUrl(cfg) + (myRole === "GM" ? "&gm=1" : ""),
@@ -128,7 +129,6 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PRE
         hidePaper: true,
       });
       ack(rid, true);
-      { const yp = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null; if (yp) ytEnsure(yp, cfg.soundLoop); }
       // เวรยาม: ถ้าหน้ารูปปิดตัวเองไม่ได้ background จะปิดให้เมื่อครบเวลา
       clearTimeout(watchdog);
       if (cfg.duration > 0) watchdog = setTimeout(closeModal, (cfg.duration + 14) * 1000);

@@ -264,7 +264,13 @@ catch (e) { cfg = sanitize({}); }
 const role = new URLSearchParams(location.search).get("gm") === "1" ? "GM" : "PLAYER";
 const ctl = (() => { try { return new BroadcastChannel("imagefx-ctl"); } catch (e) { return null; } })();
 const sendCtl = (t, extra) => { try { ctl && ctl.postMessage({ t, v: VERSION, ...(extra || {}) }); } catch (e) {} };
-try { new BroadcastChannel("imagefx-ytstate").onmessage = (e) => { if (e.data === "audible") $("soundpill").hidden = true; else if (e.data === "muted") showPill(); else if (e.data === "error" && role === "GM") toast("เล่นเสียงจาก YouTube ไม่ได้ (วิดีโอนี้อาจไม่อนุญาตให้ฝัง หรือถูกจำกัดอายุ/เป็นส่วนตัว)"); }; } catch (e) {}
+let ytWaiter = null, ytFiredAt = 0;
+try { new BroadcastChannel("imagefx-ytstate").onmessage = (e) => {
+  if (e.data === "audible") { $("soundpill").hidden = true; if (ytFiredAt) { try { localStorage.setItem("imagefx.ytlat", String(Math.min(1500, Date.now() - ytFiredAt))); } catch (x) {} } }
+  else if (e.data === "muted") showPill();
+  else if (e.data === "error" && role === "GM") toast("เล่นเสียงจาก YouTube ไม่ได้ (วิดีโอนี้อาจไม่อนุญาตให้ฝัง หรือถูกจำกัดอายุ/เป็นส่วนตัว)");
+  if (ytWaiter) ytWaiter();   // เสียงพร้อมแล้ว (หรือเล่นไม่ได้) -> ปล่อยภาพให้ขึ้นได้
+} } catch (e) {}
 const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
@@ -527,9 +533,14 @@ let audioEl = null, customPending = false;
 // ---- เสียงจาก YouTube: ฝังตัวเล่นของ YouTube ไว้นอกจอ ใช้เฉพาะเสียง ----
 let ytFrame = null, ytTimer = 0;
 // เสียง YouTube เล่นจากตัวเล่นที่ background เตรียมไว้ หน้านี้แค่สั่ง "เล่น" ตอนถึงจังหวะ
+// ซิงก์ภาพ-เสียง: ปกติ (ไม่มีจังหวะกระแทก) จะสั่งเสียงก่อน รอจนเสียงเข้าจริง แล้วค่อยปล่อยภาพ
+// แบบมีจังหวะกระแทก (drop/jumpscare) ภาพขึ้นก่อน แล้วสั่งเสียงล่วงหน้าตามดีเลย์ที่วัดได้ให้ไปตรงจังหวะ
+const ytMode = cfg.sound === "custom" && cfg.volume > 0 && !!ytParse(cfg.soundUrl);
+const ytLat = () => { try { return Math.min(1200, Math.max(0, +localStorage.getItem("imagefx.ytlat") || 400)); } catch (e) { return 400; } };
+const ytFire = () => { ytFiredAt = Date.now(); sendCtl("ytfire", { vol: cfg.volume }); };
 function playYouTube(yt) {
-  setTimeout(() => { if (!closing) sendCtl("ytfire", { vol: cfg.volume }); }, Math.round(edur * impact * 1000));
-  window.__ytPending = () => sendCtl("ytfire", { vol: cfg.volume });
+  if (impact > 0) setTimeout(() => { if (!closing) ytFire(); }, Math.max(0, Math.round(edur * impact * 1000 - ytLat())));
+  window.__ytPending = ytFire;
 }
 function stopYouTube() {}
 function playCustom() {
@@ -600,7 +611,15 @@ function start() {
 }
 
 let started = false, failed = false;
-pic.onload = () => { if (started || failed) return; started = true; clearTimeout(loadTimer); start(); };
+function startSynced() {
+  if (!ytMode || impact > 0) return start();
+  let done = false, cap = 0;
+  const go = () => { if (done) return; done = true; ytWaiter = null; clearTimeout(cap); start(); };
+  ytWaiter = go;
+  cap = setTimeout(go, 2800);   // เสียงไม่มา/ช้าเกินไป: ปล่อยภาพต่อ ไม่ให้ค้าง
+  ytFire();
+}
+pic.onload = () => { if (started || failed) return; started = true; clearTimeout(loadTimer); startSynced(); };
 const loadTimer = setTimeout(() => { if (!started) pic.onerror(); }, 15000);
 // ตัวกันค้าง: ถ้าเลยเวลาแสดง + 10 วิ แล้วยังไม่ปิด ให้บังคับปิด / โชว์ปุ่ม ✕
 if (cfg.duration > 0) setTimeout(() => { if (!closing) close(false); else showStuck(); }, (total() + 10) * 1000);
