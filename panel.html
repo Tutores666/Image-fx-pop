@@ -116,8 +116,11 @@
   details.sec #tgt { background: transparent; border: 0; padding: 0; }
   details.how { margin: 8px 12px 0 0 !important; }
   details.how > summary { font-weight: 400; font-size: 11px; color: var(--mut); }
-  #presets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-  #presets button { white-space: nowrap; flex: none; }
+  #presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #presets button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 600; min-width: 0; }
+  #presets button small { font-weight: 400; font-size: 10.5px; color: var(--mut); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #presets button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  #presets button.on small { color: rgba(255,255,255,.85); }
   #capPrev { margin: 12px 12px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
   #capColor { width: 46px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
   .sec .slider:first-child { margin-top: 0; }
@@ -129,7 +132,7 @@
 <body>
 <header>
   <div class="head"><h1>Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
-  <div id="conn">⏳ กำลังเชื่อมต่อ Owlbear...</div>
+  <div id="conn">กำลังเชื่อมต่อ Owlbear...</div>
   <div id="tabs">
     <button id="tabEdit" class="on">ตั้งค่า</button>
     <button id="tabCues">ฉากที่เซฟ <span id="cueCount"></span></button>
@@ -168,11 +171,14 @@
   </details>
 
   <!-- พรีเซ็ต -->
-  <div class="lbl" style="margin-top:12px">พรีเซ็ตตามธีมรูป <span class="mut">(กดแล้วปรับต่อได้)</span></div>
-  <div id="presets"></div>
+  <details class="sec" data-sec="presets" open>
+    <summary><span class="ttl">พรีเซ็ต</span><span class="info" id="infoPreset">ยังไม่ได้เลือก</span></summary>
+    <div class="hint" style="margin-bottom:8px">กดเพื่อตั้งอนิเมชัน ฟิลเตอร์ และเสียงให้เข้าธีม แล้วปรับต่อได้</div>
+    <div id="presets"></div>
+  </details>
 
   <!-- อนิเมชัน -->
-  <details class="sec" data-sec="anim" open>
+  <details class="sec" data-sec="anim">
     <summary><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
     <div class="grid">
       <label>ตอนปรากฏ <select id="entrance"></select></label>
@@ -207,7 +213,7 @@
     <div class="row" style="margin-top:10px;align-items:center">
       <label class="chk"><input type="checkbox" id="capAuto"> สีตามธีม</label>
       <input type="color" id="capColor" value="#ff4a4a" title="เลือกสีข้อความ">
-      <button id="capReplay" style="margin-left:auto">▶ ดูอนิเมชัน</button>
+      <button id="capReplay" style="margin-left:auto">ดูอนิเมชัน</button>
     </div>
     <div class="slider">
       <label><span>ขนาดข้อความ</span><span id="capSizeLabel"></span></label>
@@ -233,7 +239,7 @@
         <button id="snDel" title="ลบเสียงที่เลือกออกจากคลังของฉัน">ลบ</button>
       </div>
       <div class="row" style="margin-top:8px;align-items:center">
-        <button id="soundTest">▶ ลองฟัง</button>
+        <button id="soundTest">ลองฟัง</button>
         <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
       </div>
       <details class="how">
@@ -287,7 +293,7 @@
 </main>
 <div id="msg"></div>
 <footer>
-  <button id="send">▶ โชว์ขึ้นจอที่เลือก</button>
+  <button id="send">โชว์ขึ้นจอที่เลือก</button>
   <button id="preview">ดูเฉพาะฉัน</button>
   <button id="closeall">ปิดของทุกคน</button>
 </footer>
@@ -310,19 +316,19 @@ $("ver").textContent = "v" + VERSION;
 const setConn = (kind, text) => { $("conn").className = kind; $("conn").textContent = text; };
 const sdkReady = (async () => {
   const o = await loadSdk();
-  if (!o) { setConn("bad", "❌ โหลด Owlbear SDK ไม่สำเร็จ: " + (sdkState.errors.join(" | ") || "ไม่ทราบสาเหตุ")); return null; }
-  if (!o.isAvailable) { setConn("bad", "❌ หน้านี้ไม่ได้ถูกเปิดภายใน Owlbear ให้เปิดจากไอคอนบนแถบเครื่องมือในห้อง"); return null; }
+  if (!o) { setConn("bad", "โหลด Owlbear SDK ไม่สำเร็จ: " + (sdkState.errors.join(" | ") || "ไม่ทราบสาเหตุ")); return null; }
+  if (!o.isAvailable) { setConn("bad", "หน้านี้ไม่ได้ถูกเปิดภายใน Owlbear ให้เปิดจากไอคอนบนแถบเครื่องมือในห้อง"); return null; }
   try { await whenReady(o, 5000); }
   catch (e) {
     let n = 0; try { n = +sessionStorage.getItem("imagefx.pnreload") || 0; sessionStorage.setItem("imagefx.pnreload", String(n + 1)); } catch (e2) {}
-    if (n < 2) { setConn("bad", "⏳ กำลังเชื่อมต่อใหม่…"); setTimeout(() => location.reload(), 300); return null; }
-    setConn("bad", "❌ " + errText(e)); return null;
+    if (n < 2) { setConn("bad", "กำลังเชื่อมต่อใหม่…"); setTimeout(() => location.reload(), 300); return null; }
+    setConn("bad", "" + errText(e)); return null;
   }
   try { sessionStorage.removeItem("imagefx.pnreload"); } catch (e) {}
   OBR = o;
   try { myId = o.player.id || (await o.player.getId()); } catch (e) {}
   try { myRole = await o.player.getRole(); } catch (e) {}
-  setConn("ok", "✅ เชื่อมต่อ Owlbear แล้ว · " + (myRole === "GM" ? "GM" : "ผู้เล่น"));
+  setConn("ok", "เชื่อมต่อ Owlbear แล้ว · " + (myRole === "GM" ? "GM" : "ผู้เล่น"));
   // ปรับกรอบป๊อปอัปให้พอดีกับหน้าต่าง (จอเตี้ยจะไม่ถูกตัด)
   (async () => {
     let w = 380, h = 700;
@@ -355,10 +361,26 @@ OPTIONS.overlays.forEach(([v, t]) => {
   l.append(i, s);
   $("overlays").appendChild(l);
 });
-PRESETS.forEach((p) => {
-  const b = document.createElement("button"); b.textContent = p.label;
-  b.onclick = () => { write({ ...read(), ...p.cfg }); save(); msg(`ใช้พรีเซ็ต ${p.label}`); };
+const optLabel = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
+PRESETS.forEach((pr) => {
+  const b = document.createElement("button");
+  const nm = document.createElement("span"); nm.textContent = pr.label;
+  const sub = document.createElement("small");
+  sub.textContent = [optLabel("entrance", pr.cfg.entrance), pr.cfg.filter && pr.cfg.filter !== "none" ? optLabel("filter", pr.cfg.filter) : ""].filter(Boolean).join(" · ");
+  b.append(nm, sub); b.dataset.id = pr.id;
+  b.onclick = () => {
+    write({ ...read(), ...pr.cfg }); save();
+    document.querySelectorAll("#presets button").forEach((x) => x.classList.toggle("on", x === b));
+    $("infoPreset").textContent = pr.label;
+    msg(`ใช้พรีเซ็ต ${pr.label}`);
+  };
   $("presets").appendChild(b);
+});
+// ถ้าปรับค่าเองหลังเลือกพรีเซ็ต ให้เลิกไฮไลต์ (ค่าไม่ตรงพรีเซ็ตแล้ว)
+$("pageEdit").addEventListener("change", (e) => {
+  if (e.target.closest("#presets")) return;
+  document.querySelectorAll("#presets button.on").forEach((x) => x.classList.remove("on"));
+  $("infoPreset").textContent = "ปรับเอง";
 });
 
 function msg(t, bad) { $("msg").textContent = t || ""; $("msg").className = bad ? "bad" : ""; }
@@ -818,7 +840,7 @@ $("cueTgtGo").onclick = () => { setTab("edit"); $("tgtBox").open = true; $("tgt"
 
 $("diag").onclick = async () => {
   const out = [];
-  const add = (ok, t) => { out.push((ok ? "✅ " : "❌ ") + t); $("diagout").textContent = out.join("\n"); };
+  const add = (ok, t) => { out.push((ok ? "" : "") + t); $("diagout").textContent = out.join("\n"); };
   $("diagout").textContent = "กำลังตรวจ...";
   add(true, "แผงควบคุมเวอร์ชัน " + VERSION);
   const o = await sdkReady;
@@ -906,7 +928,7 @@ $("snDel").onclick = () => {
   msg("ลบเสียงออกจากคลังแล้ว"); save();
 };
 let testAudio = null, testFrame = null;
-const resetTest = () => { testAudio = null; if (testFrame) { try { testFrame.remove(); } catch (e) {} testFrame = null; } $("soundTest").textContent = "▶ ลองฟัง"; };
+const resetTest = () => { testAudio = null; if (testFrame) { try { testFrame.remove(); } catch (e) {} testFrame = null; } $("soundTest").textContent = "ลองฟัง"; };
 $("soundTest").onclick = () => {
   if (testAudio || testFrame) { if (testAudio) testAudio.pause(); resetTest(); return; }
   const u = normSoundUrl($("soundUrl").value);
@@ -920,7 +942,7 @@ $("soundTest").onclick = () => {
       ytCmd(testFrame, "setVolume", [vol]); ytCmd(testFrame, "unMute"); ytCmd(testFrame, "playVideo");
       if (++n > 12) clearInterval(iv);
     }, 600);
-    $("soundTest").textContent = "■ หยุด"; msg("กำลังโหลดเสียงจาก YouTube… (ถ้าไม่มีเสียง วิดีโออาจไม่อนุญาตให้ฝัง)");
+    $("soundTest").textContent = "หยุด"; msg("กำลังโหลดเสียงจาก YouTube… (ถ้าไม่มีเสียง วิดีโออาจไม่อนุญาตให้ฝัง)");
     return;
   }
   const a = new Audio(u);
@@ -928,7 +950,7 @@ $("soundTest").onclick = () => {
   a.onended = resetTest;
   a.onerror = () => { resetTest(); msg("เล่นไฟล์เสียงไม่ได้ ตรวจว่าเป็นลิงก์ไฟล์ mp3 / ogg / wav ตรงๆ", true); };
   testAudio = a;
-  a.play().then(() => { $("soundTest").textContent = "■ หยุด"; msg(""); }).catch(() => { resetTest(); msg("เล่นไฟล์เสียงไม่ได้ ตรวจลิงก์และชนิดไฟล์", true); });
+  a.play().then(() => { $("soundTest").textContent = "หยุด"; msg(""); }).catch(() => { resetTest(); msg("เล่นไฟล์เสียงไม่ได้ ตรวจลิงก์และชนิดไฟล์", true); });
 };
 
 // ---------- เมื่อ Owlbear พร้อม ----------
