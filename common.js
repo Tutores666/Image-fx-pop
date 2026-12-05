@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.9.4";
+export const VERSION = "1.9.5";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -190,18 +190,18 @@ export const DEFAULTS = {
 
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
 export const PRESETS = [
-  { id: "plain", label: "ธรรมดา", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["vignette"], duration: 6 } },
-  { id: "horror", label: "สยองขวัญ", cfg: { entrance: "rise", loop: "flicker", filter: "horror", particles: "ash", backdrop: "blood", overlays: ["vignette", "fog", "noise", "redpulse"], duration: 8 } },
-  { id: "jumpscare", label: "Jump Scare", cfg: { entrance: "jumpscare", loop: "tremble", filter: "blood", particles: "none", backdrop: "black", overlays: ["flash", "shake", "noise"], duration: 3 } },
-  { id: "ghost", label: "วิญญาณ", cfg: { entrance: "materialize", loop: "float", filter: "ghost", particles: "wisps", backdrop: "cold", overlays: ["fog", "vignette"], duration: 8 } },
-  { id: "demon", label: "ปีศาจ/ไฟ", cfg: { entrance: "drop", loop: "pulse", filter: "fire", particles: "embers", backdrop: "fire", overlays: ["shake", "flash", "vignette"], duration: 7 } },
-  { id: "boss", label: "บอสโผล่", cfg: { entrance: "zoom", loop: "heartbeat", filter: "blood", particles: "embers", backdrop: "black", overlays: ["shake", "flash", "vignette", "lightning"], duration: 8 } },
-  { id: "holy", label: "ศักดิ์สิทธิ์", cfg: { entrance: "fade", loop: "breathe", filter: "holy", particles: "sparkles", backdrop: "holy", overlays: ["vignette"], duration: 7 } },
-  { id: "ice", label: "น้ำแข็ง", cfg: { entrance: "zoom", loop: "float", filter: "ice", particles: "snow", backdrop: "cold", overlays: ["fog", "vignette"], duration: 7 } },
-  { id: "poison", label: "พิษ/โรคระบาด", cfg: { entrance: "rise", loop: "sway", filter: "poison", particles: "spores", backdrop: "toxic", overlays: ["fog", "vignette", "noise"], duration: 7 } },
-  { id: "mystery", label: "ลึกลับ/นัวร์", cfg: { entrance: "fade", loop: "none", filter: "noir", particles: "rain", backdrop: "dim", overlays: ["vignette", "noise", "lightning"], duration: 7 } },
-  { id: "shadow", label: "เงาดำ", cfg: { entrance: "fade", loop: "breathe", filter: "shadowReveal", particles: "none", backdrop: "cold", overlays: ["vignette", "fog"], duration: 9 } },
-  { id: "cyber", label: "Glitch/ไซเบอร์", cfg: { entrance: "glitch", loop: "glitch", filter: "vhs", particles: "none", backdrop: "dim", overlays: ["scanlines", "noise", "flash"], duration: 6 } },
+  { id: "plain", label: "🖼️ ธรรมดา", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["vignette"], duration: 6 } },
+  { id: "horror", label: "👻 สยองขวัญ", cfg: { entrance: "rise", loop: "flicker", filter: "horror", particles: "ash", backdrop: "blood", overlays: ["vignette", "fog", "noise", "redpulse"], duration: 8 } },
+  { id: "jumpscare", label: "😱 Jump Scare", cfg: { entrance: "jumpscare", loop: "tremble", filter: "blood", particles: "none", backdrop: "black", overlays: ["flash", "shake", "noise"], duration: 3 } },
+  { id: "ghost", label: "🌫️ วิญญาณ", cfg: { entrance: "materialize", loop: "float", filter: "ghost", particles: "wisps", backdrop: "cold", overlays: ["fog", "vignette"], duration: 8 } },
+  { id: "demon", label: "🔥 ปีศาจ/ไฟ", cfg: { entrance: "drop", loop: "pulse", filter: "fire", particles: "embers", backdrop: "fire", overlays: ["shake", "flash", "vignette"], duration: 7 } },
+  { id: "boss", label: "👑 บอสโผล่", cfg: { entrance: "zoom", loop: "heartbeat", filter: "blood", particles: "embers", backdrop: "black", overlays: ["shake", "flash", "vignette", "lightning"], duration: 8 } },
+  { id: "holy", label: "✨ ศักดิ์สิทธิ์", cfg: { entrance: "fade", loop: "breathe", filter: "holy", particles: "sparkles", backdrop: "holy", overlays: ["vignette"], duration: 7 } },
+  { id: "ice", label: "❄️ น้ำแข็ง", cfg: { entrance: "zoom", loop: "float", filter: "ice", particles: "snow", backdrop: "cold", overlays: ["fog", "vignette"], duration: 7 } },
+  { id: "poison", label: "☠️ พิษ/โรคระบาด", cfg: { entrance: "rise", loop: "sway", filter: "poison", particles: "spores", backdrop: "toxic", overlays: ["fog", "vignette", "noise"], duration: 7 } },
+  { id: "mystery", label: "🕵️ ลึกลับ/นัวร์", cfg: { entrance: "fade", loop: "none", filter: "noir", particles: "rain", backdrop: "dim", overlays: ["vignette", "noise", "lightning"], duration: 7 } },
+  { id: "shadow", label: "🕴️ เงาดำ", cfg: { entrance: "fade", loop: "breathe", filter: "shadowReveal", particles: "none", backdrop: "cold", overlays: ["vignette", "fog"], duration: 9 } },
+  { id: "cyber", label: "🤖 Glitch/ไซเบอร์", cfg: { entrance: "glitch", loop: "glitch", filter: "vhs", particles: "none", backdrop: "dim", overlays: ["scanlines", "noise", "flash"], duration: 6 } },
 ];
 
 // เสียงที่เข้ากับแต่ละพรีเซ็ต

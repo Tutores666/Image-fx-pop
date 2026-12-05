@@ -134,8 +134,8 @@
   <div class="head"><h1>Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
   <div id="conn">กำลังเชื่อมต่อ Owlbear...</div>
   <div id="tabs">
-    <button id="tabEdit" class="on">ตั้งค่า</button>
-    <button id="tabCues">ฉากที่เซฟ <span id="cueCount"></span></button>
+    <button id="tabEdit" class="on">🎬 ตั้งค่า</button>
+    <button id="tabCues">💾 ฉากที่เซฟ <span id="cueCount"></span></button>
   </div>
 </header>
 <main>
@@ -158,7 +158,7 @@
 
   <!-- ผู้รับ -->
   <details class="sec" id="tgtBox">
-    <summary><span class="ttl">ส่งให้</span><span class="info" id="tgtInfo">ทุกคน</span></summary>
+    <summary><span class="ico">👥</span><span class="ttl">ส่งให้</span><span class="info" id="tgtInfo">ทุกคน</span></summary>
     <div id="tgt">
       <div id="tgtbtns">
         <button id="tAll">ทุกคน</button>
@@ -172,14 +172,14 @@
 
   <!-- พรีเซ็ต -->
   <details class="sec" data-sec="presets" open>
-    <summary><span class="ttl">พรีเซ็ต</span><span class="info" id="infoPreset">ยังไม่ได้เลือก</span></summary>
+    <summary><span class="ico">🎭</span><span class="ttl">พรีเซ็ต</span><span class="info" id="infoPreset">ยังไม่ได้เลือก</span></summary>
     <div class="hint" style="margin-bottom:8px">กดเพื่อตั้งอนิเมชัน ฟิลเตอร์ และเสียงให้เข้าธีม แล้วปรับต่อได้</div>
     <div id="presets"></div>
   </details>
 
   <!-- อนิเมชัน -->
   <details class="sec" data-sec="anim">
-    <summary><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
+    <summary><span class="ico">🎞️</span><span class="ttl">อนิเมชัน</span><span class="info" id="infoAnim"></span></summary>
     <div class="grid">
       <label>ตอนปรากฏ <select id="entrance"></select></label>
       <label>วนต่อเนื่อง <select id="loop"></select></label>
@@ -188,7 +188,7 @@
 
   <!-- ภาพและบรรยากาศ -->
   <details class="sec" data-sec="look">
-    <summary><span class="ttl">ภาพและบรรยากาศ</span><span class="info" id="infoLook"></span></summary>
+    <summary><span class="ico">🎨</span><span class="ttl">ภาพและบรรยากาศ</span><span class="info" id="infoLook"></span></summary>
     <div class="grid">
       <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
       <label>อนุภาค <select id="particles"></select></label>
@@ -204,7 +204,7 @@
 
   <!-- ข้อความ -->
   <details class="sec" id="capStyle" data-sec="text">
-    <summary><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
+    <summary><span class="ico">🔤</span><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
     <div id="capPrev">ตัวอย่างข้อความ</div>
     <div class="grid">
       <label>ฟอนต์ <select id="captionFont"></select></label>
@@ -223,7 +223,7 @@
 
   <!-- เสียง -->
   <details class="sec" data-sec="sound">
-    <summary><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
+    <summary><span class="ico">🔊</span><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
     <label class="fld">เสียงประกอบ <select id="sound"></select></label>
     <div class="slider">
       <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
@@ -251,7 +251,7 @@
 
   <!-- การแสดงผล -->
   <details class="sec" data-sec="show">
-    <summary><span class="ttl">การแสดงผล</span><span class="info" id="infoShow"></span></summary>
+    <summary><span class="ico">⏱️</span><span class="ttl">การแสดงผล</span><span class="info" id="infoShow"></span></summary>
     <div class="slider" style="margin-top:0">
       <label><span>แสดงนาน (หลังอนิเมชันจบ)</span><span id="durLabel"></span></label>
       <input type="range" id="duration" min="0" max="30" step="1">
@@ -262,7 +262,7 @@
 
   <!-- ระบบ -->
   <details class="sec" data-sec="sys">
-    <summary><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
+    <summary><span class="ico">🔧</span><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
     <div class="tools"><button id="diag">ตรวจระบบ</button></div>
     <pre id="diagout"></pre>
   </details>
