@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.9.9";
+export const VERSION = "1.10.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -126,6 +126,9 @@ export const OPTIONS = {
     ["sparkles", "ประกายระยิบ"],
     ["wisps", "ลูกไฟวิญญาณ"],
     ["spores", "สปอร์พิษ"],
+    ["petals", "กลีบดอกไม้ร่วง"],
+    ["leaves", "ใบไม้ร่วง"],
+    ["dust", "ฝุ่นลอยในแสง"],
   ],
   backdrop: [
     ["none", "ไม่มี (โปร่งใส)"],
@@ -162,6 +165,17 @@ export const OPTIONS = {
     ["shake", "จอสั่น"],
     ["lightning", "ฟ้าแลบ"],
     ["redpulse", "ขอบแดงเต้นตามจังหวะ"],
+    ["glitchcam", "ภาพกระตุกแบบกล้องเสีย"],
+    ["cctv", "กล้องวงจรปิด"],
+    ["oldfilm", "ฟิล์มหนังเก่า"],
+    ["letterbox", "แถบดำแบบหนัง"],
+    ["godrays", "ลำแสงส่องลงมา"],
+    ["strobe", "ไฟกะพริบ"],
+  ],
+  soundSync: [
+    ["auto", "อัตโนมัติ (เสียงของฉันเริ่มทันที)"],
+    ["now", "เริ่มทันทีที่กดโชว์"],
+    ["impact", "เริ่มตรงจังหวะกระแทกของอนิเมชัน"],
   ],
 };
 
@@ -186,6 +200,7 @@ export const DEFAULTS = {
   volume: 70,
   soundUrl: "",
   soundLoop: false,
+  soundSync: "auto",
 };
 
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
@@ -228,6 +243,7 @@ export function sanitize(c) {
     sound,
     soundUrl,
     soundLoop: c.soundLoop === true,
+    soundSync: pick("soundSync", DEFAULTS.soundSync),
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
     captionFont: pick("captionFont", DEFAULTS.captionFont),

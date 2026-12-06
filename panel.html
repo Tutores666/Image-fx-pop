@@ -68,6 +68,28 @@
   .cact { display: flex; gap: 3px; flex: none; }
   .cact button { padding: 3px 6px; font-size: 12px; min-width: 26px; }
   .cact .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+  #cueChips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+  #cueChips button { padding: 3px 10px; font-size: 11px; border-radius: 12px; }
+  #cueChips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  #cueQ { flex: 1; min-width: 0; }
+  .cue { flex-wrap: wrap; }
+  .cue .ctop { display: flex; gap: 8px; align-items: center; width: 100%; }
+  .cue .cact2 { display: flex; gap: 4px; width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .cue .cact2 button, .cue .ctop button { padding: 3px 8px; font-size: 11px; }
+  .cue .star { background: none; border: 0; font-size: 18px; padding: 0 4px; color: #888; cursor: pointer; flex: none; }
+  .cue .star.on { color: #ffcc33; }
+  .cue .go { background: var(--acc); border-color: var(--acc); color: #fff; padding: 5px 12px; font-size: 13px; }
+  .cue .kbd { display: inline-block; min-width: 14px; text-align: center; font-size: 10px; background: #151829; border: 1px solid var(--line); border-radius: 4px; padding: 0 3px; margin-right: 4px; color: var(--txt); }
+  .cue .fold { font-size: 10px; background: #26305a; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
+  .cue.inq { border-color: var(--acc); }
+  #queueBar { background: var(--card); border: 1px solid var(--acc); border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 12px; }
+  #queueBar .qtop { display: flex; justify-content: space-between; }
+  #queueBar .qhint { color: var(--mut); font-size: 10.5px; }
+  #qList { margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
+  #qList div { display: flex; gap: 6px; align-items: center; }
+  #qList span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #qList button { padding: 0 6px; font-size: 11px; }
+  #qNext.go { background: var(--acc); border-color: var(--acc); color: #fff; }
   #cueJson { width: 100%; margin-top: 6px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: 11px/1.3 monospace; resize: vertical; }
   #tabs { display: flex; gap: 6px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   #tabs button { flex: 1; padding: 7px 8px; }
@@ -229,6 +251,7 @@
       <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
       <input type="range" id="volume" min="0" max="100" step="5">
     </div>
+    <label class="fld" style="margin-top:8px">เริ่มเสียงเมื่อ <select id="soundSync"></select></label>
     <div id="customSound" hidden>
       <div class="lbl" style="margin-top:12px">เสียงของฉัน</div>
       <input type="text" id="soundUrl" placeholder="ลิงก์ไฟล์เสียง .mp3/.ogg/.wav หรือลิงก์ YouTube">
@@ -276,12 +299,28 @@
       <input type="text" id="cueName" maxlength="40" placeholder="ชื่อฉาก เช่น ผีสาวห้องใต้ดิน">
       <button id="cueSave" style="white-space:nowrap">เซฟ</button>
     </div>
+    <div class="row" style="gap:6px;margin-top:6px">
+      <input type="text" id="cueFolder" list="cueFolders" maxlength="24" placeholder="โฟลเดอร์ (ไม่บังคับ) เช่น เซสชัน 3 / บอส">
+      <datalist id="cueFolders"></datalist>
+      <select id="cueKey" title="ปุ่มลัดบนคีย์บอร์ด" style="max-width:120px"><option value="">ไม่มีปุ่มลัด</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+    </div>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="cueT"> เก็บรายชื่อผู้รับไว้กับฉากด้วย</label>
   </div>
 
   <div class="tline">ปุ่ม ▶ จะส่งให้: <b id="cueTgtText"></b> <button id="cueTgtGo">เปลี่ยนผู้รับ</button></div>
+  <div id="queueBar" hidden>
+    <div class="qtop"><b>คิว <span id="qCount"></span></b><span class="qhint">กด N เพื่อส่งถัดไป</span></div>
+    <div id="qList"></div>
+    <div class="row" style="gap:6px;margin-top:6px"><button id="qNext" class="go">▶ ส่งถัดไป</button><button id="qClear">ล้างคิว</button></div>
+  </div>
   <h2>ฉากทั้งหมด</h2>
+  <div class="row" style="gap:6px;margin-bottom:6px">
+    <input type="text" id="cueQ" placeholder="ค้นหาชื่อฉาก / โฟลเดอร์">
+    <select id="cueSort" style="max-width:118px"><option value="manual">เรียงเอง</option><option value="recent">ใช้ล่าสุด</option><option value="new">เซฟล่าสุด</option><option value="name">ชื่อ ก-ฮ</option></select>
+  </div>
+  <div id="cueChips"></div>
   <div id="cues"></div>
+  <div class="hint">ปุ่มลัด: กดเลข 1-9 บนคีย์บอร์ดตอนเปิดแผงนี้อยู่เพื่อส่งฉากที่ตั้งปุ่มไว้ · ปุ่ม N ส่งฉากถัดไปในคิว</div>
 
   <details id="cueIO">
     <summary class="sm">สำรอง / นำเข้าฉากที่เซฟ</summary>
@@ -305,7 +344,7 @@ import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
-const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim"];
+const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim", "soundSync"];
 const errText = (e) => (e && e.message) || String(e);
 
 let OBR = null, myId = "", myRole = "", players = [];
@@ -706,51 +745,125 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const lab = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
 const toTs = (t) => (t ? { off: Array.isArray(t.off) ? t.off.filter((x) => typeof x === "string").slice(0, 60) : [], self: t.self !== false } : null);
 
+const cleanMeta = (o) => ({
+  folder: typeof o.folder === "string" ? o.folder.trim().slice(0, 24) : "",
+  fav: o.fav === true,
+  key: typeof o.key === "string" && /^[1-9]$/.test(o.key) ? o.key : "",
+});
+const FKEY = "imagefx.cuefilter.v1";
+let cueFilter = "all", cueSort = "manual", cueQuery = "", queue = [];
+try { const f = JSON.parse(localStorage.getItem(FKEY) || "{}"); if (typeof f.f === "string") cueFilter = f.f; if (["manual", "recent", "new", "name"].includes(f.s)) cueSort = f.s; } catch (e) {}
+const saveFilter = () => { try { localStorage.setItem(FKEY, JSON.stringify({ f: cueFilter, s: cueSort })); } catch (e) {} };
+$("cueSort").value = cueSort;
+
+async function fireCue(c) {
+  try {
+    const cfg = sanitize(c.cfg);
+    if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true);
+    await doSend(cfg, toTs(c.t) || tstate);
+    const l = getCues(), x = l.find((y) => y.id === c.id);
+    if (x) { x.used = Date.now(); setCues(l); }
+  } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
+}
+const cueById = (id) => getCues().find((c) => c.id === id);
+function renderQueue() {
+  const list = getCues();
+  queue = queue.filter((id) => list.some((c) => c.id === id));
+  $("queueBar").hidden = !queue.length;
+  $("qCount").textContent = queue.length ? `(${queue.length})` : "";
+  const box = $("qList"); box.innerHTML = "";
+  queue.forEach((id, i) => {
+    const c = list.find((x) => x.id === id);
+    const r = document.createElement("div");
+    const s = document.createElement("span"); s.textContent = `${i + 1}. ${c.name}`;
+    const b = document.createElement("button"); b.textContent = "✕"; b.title = "เอาออกจากคิว";
+    b.onclick = () => { queue.splice(i, 1); renderCues(); };
+    r.append(s, b); box.appendChild(r);
+  });
+}
+async function nextInQueue() {
+  const id = queue.shift();
+  if (!id) return msg("ไม่มีฉากในคิว");
+  const c = cueById(id);
+  renderCues();
+  if (c) await fireCue(c);
+}
+$("qNext").onclick = nextInQueue;
+$("qClear").onclick = () => { queue = []; renderCues(); };
+
 function renderCues() {
   const box = $("cues"); box.innerHTML = "";
-  const list = getCues();
-  $("cueCount").textContent = list.length ? `(${list.length})` : "";
-  if (!list.length) {
+  const all = getCues();
+  $("cueCount").textContent = all.length ? `(${all.length})` : "";
+  // ตัวกรองโฟลเดอร์
+  const folders = [...new Set(all.map((c) => c.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th"));
+  $("cueFolders").innerHTML = ""; folders.forEach((f) => { const o = document.createElement("option"); o.value = f; $("cueFolders").appendChild(o); });
+  const chips = [["all", "ทั้งหมด"], ["fav", "★ ที่ชอบ"], ...folders.map((f) => ["f:" + f, f])];
+  if (folders.length && all.some((c) => !c.folder)) chips.push(["none", "ไม่มีโฟลเดอร์"]);
+  if (!chips.some((c) => c[0] === cueFilter)) cueFilter = "all";
+  const cb = $("cueChips"); cb.innerHTML = "";
+  if (all.length && chips.length > 2 || all.some((c) => c.fav)) chips.forEach(([k, t]) => {
+    const b = document.createElement("button"); b.textContent = t; b.className = k === cueFilter ? "on" : "";
+    b.onclick = () => { cueFilter = k; saveFilter(); renderCues(); };
+    cb.appendChild(b);
+  });
+  else cueFilter = "all";
+  // กรอง + เรียง
+  const q = cueQuery.trim().toLowerCase();
+  let list = all.map((c, i) => ({ c, i })).filter(({ c }) =>
+    (cueFilter === "all" || (cueFilter === "fav" && c.fav) || (cueFilter === "none" && !c.folder) || cueFilter === "f:" + c.folder) &&
+    (!q || (c.name + " " + (c.folder || "")).toLowerCase().includes(q)));
+  if (cueSort === "recent") list.sort((a, b) => (b.c.used || 0) - (a.c.used || 0));
+  else if (cueSort === "new") list.sort((a, b) => (b.c.at || 0) - (a.c.at || 0));
+  else if (cueSort === "name") list.sort((a, b) => a.c.name.localeCompare(b.c.name, "th"));
+  if (cueSort !== "manual") list.sort((a, b) => (b.c.fav ? 1 : 0) - (a.c.fav ? 1 : 0) || 0); // ★ ขึ้นก่อน (sort เสถียร)
+  renderQueue();
+  if (!all.length) {
     const e = document.createElement("div"); e.className = "empty";
-    e.textContent = "ยังไม่มีฉากที่เซฟ ตั้งค่าด้านล่างให้พอใจ ใส่ชื่อ แล้วกด 'เซฟ' จะเรียกใช้ซ้ำได้ด้วยการกดปุ่มเดียว";
-    box.appendChild(e);
-    return;
+    e.textContent = "ยังไม่มีฉากที่เซฟ ตั้งค่าในหน้า \"ตั้งค่า\" ให้พอใจ ใส่ชื่อ แล้วกด 'เซฟ' จะเรียกใช้ซ้ำได้ด้วยการกดปุ่มเดียว";
+    box.appendChild(e); return;
   }
-  list.forEach((c, i) => {
-    const row = document.createElement("div"); row.className = "cue";
+  if (!list.length) {
+    const e = document.createElement("div"); e.className = "empty"; e.textContent = "ไม่พบฉากที่ตรงกับตัวกรอง"; box.appendChild(e); return;
+  }
+  const canMove = cueSort === "manual" && cueFilter === "all" && !q;
+  list.forEach(({ c, i }) => {
+    const row = document.createElement("div"); row.className = "cue" + (queue.includes(c.id) ? " inq" : "");
+    const top = document.createElement("div"); top.className = "ctop";
     const img = document.createElement("img"); img.className = "cthumb"; img.alt = ""; img.loading = "lazy";
     if (/^https?:\/\//i.test(c.cfg.src || "")) img.src = c.cfg.src;
     img.onerror = () => (img.style.visibility = "hidden");
     const meta = document.createElement("div"); meta.className = "cmeta";
     const nm = document.createElement("div"); nm.className = "cname"; nm.textContent = c.name; nm.title = c.name;
     const sub = document.createElement("div"); sub.className = "csub";
-    sub.textContent = [lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "มีเสียง" : "", c.t ? "เฉพาะบางคน" : ""].filter(Boolean).join(" · ");
+    if (c.key) { const k = document.createElement("span"); k.className = "kbd"; k.textContent = c.key; k.title = "ปุ่มลัด"; sub.appendChild(k); }
+    if (c.folder) { const f = document.createElement("span"); f.className = "fold"; f.textContent = c.folder; sub.appendChild(f); }
+    sub.appendChild(document.createTextNode([lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "มีเสียง" : "", c.t ? "เฉพาะบางคน" : ""].filter(Boolean).join(" · ")));
     meta.append(nm, sub);
-    const act = document.createElement("div"); act.className = "cact";
-    const mkb = (txt, title, fn, cls) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
-    mkb("▶", "ส่งฉากนี้เลย", async () => {
-      try {
-        const cfg = sanitize(c.cfg);
-        if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true);
-        await doSend(cfg, toTs(c.t) || tstate);
-      } catch (e) { msg("ส่งไม่สำเร็จ: " + errText(e), true); }
-    }, "go");
+    const star = document.createElement("button"); star.className = "star" + (c.fav ? " on" : ""); star.textContent = c.fav ? "★" : "☆"; star.title = "ที่ชอบ";
+    star.onclick = () => { const l = getCues(), x = l.find((y) => y.id === c.id); if (x) { x.fav = !x.fav; if (setCues(l)) renderCues(); } };
+    const go = document.createElement("button"); go.className = "go"; go.textContent = "▶"; go.title = "ส่งฉากนี้เลย"; go.onclick = () => fireCue(c);
+    top.append(img, meta, star, go);
+    const act = document.createElement("div"); act.className = "cact2";
+    const mkb = (txt, title, fn) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; b.onclick = fn; act.appendChild(b); return b; };
+    mkb(queue.includes(c.id) ? "อยู่ในคิว" : "+ คิว", "ต่อท้ายคิว", () => { queue.push(c.id); renderCues(); msg(`เพิ่ม "${c.name}" เข้าคิว กด N หรือปุ่มส่งถัดไป`); });
     mkb("ดู", "ดูเฉพาะฉัน", async () => {
       try { const cfg = sanitize(c.cfg); if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true); await doPreview(cfg); }
       catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
     });
-    mkb("✎", "โหลดมาแก้ไข", () => loadCue(c));
-    mkb("▲", "เลื่อนขึ้น", () => moveCue(i, -1));
-    mkb("▼", "เลื่อนลง", () => moveCue(i, 1));
+    mkb("✎ แก้", "โหลดมาแก้ไข (แก้ชื่อ โฟลเดอร์ ปุ่มลัดได้ด้วย)", () => loadCue(c));
+    if (canMove) { mkb("▲", "เลื่อนขึ้น", () => moveCue(i, -1)); mkb("▼", "เลื่อนลง", () => moveCue(i, 1)); }
     const del = mkb("ลบ", "ลบ (กดสองครั้ง)", () => {
       if (del.dataset.armed) { setCues(getCues().filter((x) => x.id !== c.id)); renderCues(); msg(`ลบฉาก "${c.name}" แล้ว`); return; }
       del.dataset.armed = "1"; del.textContent = "ลบ?";
       setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบ"; } }, 3000);
     });
-    row.append(img, meta, act);
+    row.append(top, act);
     box.appendChild(row);
   });
 }
+$("cueQ").addEventListener("input", () => { cueQuery = $("cueQ").value; renderCues(); });
+$("cueSort").onchange = () => { cueSort = $("cueSort").value; saveFilter(); renderCues(); };
 function moveCue(i, d) {
   const list = getCues(), j = i + d;
   if (j < 0 || j >= list.length) return;
@@ -761,12 +874,13 @@ function loadCue(c) {
   write(c.cfg);
   $("url").value = c.cfg.src || ""; thumb();
   $("cueName").value = c.name;
+  $("cueFolder").value = c.folder || ""; $("cueKey").value = c.key || "";
   const ts = toTs(c.t);
   if (ts) { tstate = ts; saveT(); renderTargets(); }
   $("cueT").checked = !!ts;
   save();
   setTab("edit");
-  msg(`โหลดฉาก "${c.name}" ไปที่หน้า "ตั้งค่า" แล้ว แก้ได้เลย แล้วกลับมาเซฟด้วยชื่อเดิมเพื่ออัปเดต`);
+  msg(`โหลดฉาก "${c.name}" ไปที่หน้า "ตั้งค่า" แล้ว แก้ได้เลย แล้วกลับมาเซฟด้วยชื่อเดิมเพื่ออัปเดต (หน้าเซฟมีช่องโฟลเดอร์/ปุ่มลัดด้วย)`);
 }
 function saveCue() {
   const name = $("cueName").value.trim().slice(0, 40);
@@ -774,19 +888,22 @@ function saveCue() {
   const cfg = read();
   if (!cfg.src) return msg($("url").value.trim() ? "ลิงก์รูปไม่ถูกต้อง เซฟไม่ได้" : "ใส่รูปก่อนจึงจะเซฟฉากได้", true);
   const { all, targets, rid, ...keep } = cfg;
-  const cue = { id: newId(), name, cfg: keep, t: $("cueT").checked ? { off: [...tstate.off], self: tstate.self } : null, at: Date.now() };
+  const meta = cleanMeta({ folder: $("cueFolder").value, key: $("cueKey").value });
+  const cue = { id: newId(), name, cfg: keep, t: $("cueT").checked ? { off: [...tstate.off], self: tstate.self } : null, at: Date.now(), ...meta, fav: false };
   const list = getCues();
   const i = list.findIndex((c) => c.name === name);
-  if (i >= 0) { cue.id = list[i].id; list[i] = cue; }
+  if (i >= 0) { cue.id = list[i].id; cue.fav = !!list[i].fav; cue.used = list[i].used; list[i] = cue; }
   else if (list.length >= MAXCUES) return msg(`เซฟได้สูงสุด ${MAXCUES} ฉาก ลบอันเก่าก่อน`, true);
   else list.push(cue);
-  if (setCues(list)) { renderCues(); msg(i >= 0 ? `อัปเดตฉาก "${name}" แล้ว` : `เซฟฉาก "${name}" แล้ว`); }
+  let note = "";
+  if (cue.key) list.forEach((c) => { if (c !== cue && c.key === cue.key) { c.key = ""; note = ` (ปุ่มลัด ${cue.key} ย้ายมาฉากนี้)`; } });
+  if (setCues(list)) { renderCues(); msg((i >= 0 ? `อัปเดตฉาก "${name}" แล้ว` : `เซฟฉาก "${name}" แล้ว`) + note); }
 }
 $("cueSave").onclick = saveCue;
 $("cueName").addEventListener("keydown", (e) => { if (e.key === "Enter") saveCue(); });
 $("cueExport").onclick = () => {
   const ta = $("cueJson");
-  ta.value = JSON.stringify({ app: "imagefx", v: 1, cues: getCues() });
+  ta.value = JSON.stringify({ app: "imagefx", v: 2, cues: getCues() });
   ta.focus(); ta.select();
   let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
   msg(ok ? "คัดลอกข้อมูลสำรองแล้ว วางเก็บไว้ที่ไหนก็ได้" : "เลือกข้อความแล้ว กด Ctrl+C เพื่อคัดลอก");
@@ -803,7 +920,7 @@ $("cueImport").onclick = () => {
     const cfg = sanitize(it.cfg);
     if (!cfg.src) continue;
     const { all, targets, rid, ...keep } = cfg;
-    const cue = { id: newId(), name: it.name.trim().slice(0, 40), cfg: keep, t: toTs(it.t), at: Date.now() };
+    const cue = { id: newId(), name: it.name.trim().slice(0, 40), cfg: keep, t: toTs(it.t), at: Date.now(), ...cleanMeta(it) };
     const i = list.findIndex((c) => c.name === cue.name);
     if (i >= 0) { cue.id = list[i].id; list[i] = cue; updated++; }
     else if (list.length < MAXCUES) { list.push(cue); added++; }
@@ -811,6 +928,13 @@ $("cueImport").onclick = () => {
   if (!added && !updated) return msg("ไม่พบฉากที่นำเข้าได้ในข้อความนี้", true);
   if (setCues(list)) { renderCues(); msg(`นำเข้าแล้ว: เพิ่ม ${added} · อัปเดต ${updated}`); }
 };
+// ปุ่มลัด: เลข 1-9 ส่งฉากที่ตั้งไว้, N ส่งฉากถัดไปในคิว (เฉพาะตอนอยู่หน้าฉากที่เซฟ และไม่ได้พิมพ์อยู่)
+document.addEventListener("keydown", (e) => {
+  if (document.body.dataset.tab !== "cues" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+  if (/^[1-9]$/.test(e.key)) { const c = getCues().find((x) => x.key === e.key); if (c) { e.preventDefault(); fireCue(c); } }
+  else if (e.key === "n" || e.key === "N") { if (queue.length) { e.preventDefault(); nextInQueue(); } }
+});
 renderCues();
 
 // ---------- สลับหน้า (ตั้งค่า / ฉากที่เซฟ) ----------
