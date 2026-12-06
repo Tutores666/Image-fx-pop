@@ -564,7 +564,7 @@ function playYouTube(yt) {
     };
     const iv = setInterval(fire, 150); fire();
     window.__ytPending = () => { if (ytFrame) { ytCmd(ytFrame, "unMute"); ytCmd(ytFrame, "setVolume", [cfg.volume]); ytCmd(ytFrame, "playVideo"); } };
-  }, Math.round(edur * impact * 1000));
+  }, 0); // เสียงที่ผู้ใช้ใส่เองเล่นทันทีที่กดโชว์ ไม่รออนิเมชัน
 }
 // เริ่มโหลดตัวเล่น YouTube ทันทีที่หน้าเปิด (ขนานไปกับการโหลดรูป)
 if (_yt0) { try { ytPreload(_yt0); } catch (e) {} }
@@ -592,7 +592,7 @@ function playCustom() {
     if (role === "GM") toast("โหลดไฟล์เสียงไม่สำเร็จ ตรวจลิงก์ (ต้องเป็นลิงก์ไฟล์ mp3 / ogg / wav ตรงๆ)");
   };
   audioEl.src = cfg.soundUrl;
-  setTimeout(tryCustom, Math.round(edur * impact * 1000)); // เล่นตรงจังหวะกระแทกของอนิเมชัน
+  tryCustom(); // เล่นทันทีที่กดโชว์ ไม่รออนิเมชัน
 }
 function tryCustom() {
   if (!audioEl || closing) return;
