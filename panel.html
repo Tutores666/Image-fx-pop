@@ -52,10 +52,6 @@
   .head h1 { margin: 0; }
   #x { padding: 2px 9px; font-size: 14px; line-height: 1.2; }
   #conn { font-size: 11px; margin: 0 0 8px; color: var(--mut); word-break: break-word; }
-  #audioBar { display:flex; align-items:center; gap:8px; margin:0 0 8px; padding:7px 9px; border-radius:8px; background:#3a2d12; border:1px solid #c9922b; color:#ffd98a; font-size:12px; }
-  #audioBar[hidden] { display:none; }
-  #audioBar span { flex:1; }
-  #audioBar button { padding:5px 12px; border-radius:6px; border:0; background:#e0a73a; color:#241a05; font-weight:700; cursor:pointer; }
   #conn.ok { color: #8be0a4; } #conn.bad { color: #ff9aa9; }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
   code { background: #151829; padding: 0 4px; border-radius: 4px; }
@@ -137,7 +133,6 @@
 <header>
   <div class="head"><h1>Image FX</h1><button id="x" title="ปิดแผง">✕</button></div>
   <div id="conn">กำลังเชื่อมต่อ Owlbear...</div>
-  <div id="audioBar" hidden><span id="audioTxt">เบราว์เซอร์ยังไม่อนุญาตเสียง กดเพื่อเปิดไว้ก่อน เสียง YouTube จะได้ขึ้นทันที</span><button id="audioBtn" type="button">เปิดเสียง</button></div>
   <div id="tabs">
     <button id="tabEdit" class="on">🎬 ตั้งค่า</button>
     <button id="tabCues">💾 ฉากที่เซฟ <span id="cueCount"></span></button>
@@ -355,19 +350,6 @@ async function closePanel() {
 }
 $("x").onclick = closePanel;
 
-// เบราว์เซอร์อนุญาตเสียงหลังผู้ใช้กดอะไรสักอย่างในหน้า Owlbear เท่านั้น: กดครั้งเดียวต่อคน ก่อนโชว์
-const audioOn = () => !(navigator.userActivation && !navigator.userActivation.hasBeenActive);
-function checkAudio() { $("audioBar").hidden = audioOn(); }
-$("audioBtn").onclick = async () => {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) { const ac = new AC(); await ac.resume(); const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); setTimeout(() => ac.close().catch(() => {}), 300); }
-  } catch (e) {}
-  $("audioTxt").textContent = "เปิดเสียงแล้ว เสียงจะเล่นทันทีเมื่อโชว์";
-  setTimeout(checkAudio, 2500);
-};
-document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("#audioBar")) return; setTimeout(checkAudio, 50); }, true);
-checkAudio();
 
 // ---------- สร้าง UI ----------
 SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
