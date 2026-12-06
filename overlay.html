@@ -250,7 +250,7 @@
 </div>
 
 <script type="module">
-import { VERSION, sanitize, CAPTION_FONTS, ensureFont, ytParse } from "./common.js";
+import { VERSION, sanitize, CAPTION_FONTS, ensureFont, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root"), pic = $("pic"), enter = $("enter"), cv = $("fx");
@@ -263,14 +263,7 @@ catch (e) { cfg = sanitize({}); }
 // หน้านี้ไม่ใช้ Owlbear SDK เลย: สั่งปิด/ปิดให้ทุกคน ฝากให้ background (same-origin) ทำผ่าน BroadcastChannel
 const role = new URLSearchParams(location.search).get("gm") === "1" ? "GM" : "PLAYER";
 const ctl = (() => { try { return new BroadcastChannel("imagefx-ctl"); } catch (e) { return null; } })();
-const sendCtl = (t, extra) => { try { ctl && ctl.postMessage({ t, v: VERSION, ...(extra || {}) }); } catch (e) {} };
-let ytWaiter = null, ytFiredAt = 0;
-try { new BroadcastChannel("imagefx-ytstate").onmessage = (e) => {
-  if (e.data === "audible") { $("soundpill").hidden = true; if (ytFiredAt) { try { localStorage.setItem("imagefx.ytlat", String(Math.min(1500, Date.now() - ytFiredAt))); } catch (x) {} } }
-  else if (e.data === "muted") showPill();
-  else if (e.data === "error" && role === "GM") toast("เล่นเสียงจาก YouTube ไม่ได้ (วิดีโอนี้อาจไม่อนุญาตให้ฝัง หรือถูกจำกัดอายุ/เป็นส่วนตัว)");
-  if (ytWaiter) ytWaiter();   // เสียงพร้อมแล้ว (หรือเล่นไม่ได้) -> ปล่อยภาพให้ขึ้นได้
-} } catch (e) {}
+const sendCtl = (t) => { try { ctl && ctl.postMessage({ t, v: VERSION }); } catch (e) {} };
 const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
@@ -278,6 +271,7 @@ try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = Strin
 const EDUR = { fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
 const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear" };
 const edur = EDUR[cfg.entrance] || 1;
+const _yt0 = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null;
 const impact = cfg.entrance === "drop" ? .6 : cfg.entrance === "jumpscare" ? .1 : 0; // จังหวะกระแทกของอนิเมชัน
 
 root.dataset.filter = cfg.filter;
@@ -532,16 +526,59 @@ function toast(t) {
 let audioEl = null, customPending = false;
 // ---- เสียงจาก YouTube: ฝังตัวเล่นของ YouTube ไว้นอกจอ ใช้เฉพาะเสียง ----
 let ytFrame = null, ytTimer = 0;
-// เสียง YouTube เล่นจากตัวเล่นที่ background เตรียมไว้ หน้านี้แค่สั่ง "เล่น" ตอนถึงจังหวะ
-// เสียง YouTube: ไม่มีจังหวะกระแทก = สั่งพร้อมภาพ / มีจังหวะกระแทก (drop/jumpscare) = สั่งล่วงหน้าตามดีเลย์ที่วัดได้ให้ไปตรงจังหวะ
-const ytMode = cfg.sound === "custom" && cfg.volume > 0 && !!ytParse(cfg.soundUrl);
-const ytLat = () => { try { return Math.min(1200, Math.max(0, +localStorage.getItem("imagefx.ytlat") || 400)); } catch (e) { return 400; } };
-const ytFire = () => { ytFiredAt = Date.now(); sendCtl("ytfire", { vol: cfg.volume }); };
-function playYouTube(yt) {
-  if (impact > 0) setTimeout(() => { if (!closing) ytFire(); }, Math.max(0, Math.round(edur * impact * 1000 - ytLat())));
-  window.__ytPending = ytFire;
+// เตรียมตัวเล่นไว้ล่วงหน้า (เล่นแบบปิดเสียงแล้วหยุดรอที่จุดเริ่ม) พอถึงจังหวะ แค่เปิดเสียง+เล่น จึงแทบไม่มีดีเลย์
+let ytPrepared = false, ytFired = false, ytPlaying = false, ytMuted = true, ytStart = 0;
+function ytPreload(yt) {
+  ytStart = yt.start;
+  const url = ytEmbedSrc(yt, cfg.soundLoop).replace("autoplay=1", "autoplay=1&mute=1");
+  ytFrame = ytMakeFrame(url);
+  const hello = () => { try { ytFrame && ytFrame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (e) {} };
+  window.addEventListener("message", (e) => {
+    if (!ytFrame || e.source !== ytFrame.contentWindow) return;
+    let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (!d) return;
+    if (d.event === "onError" || (d.event === "infoDelivery" && d.info && d.info.errorCode)) {
+      if (role === "GM") toast("เล่นเสียงจาก YouTube ไม่ได้ (วิดีโอนี้อาจไม่อนุญาตให้ฝัง หรือถูกจำกัดอายุ/เป็นส่วนตัว)");
+    }
+    if (d.event === "infoDelivery" && d.info && typeof d.info.muted === "boolean") ytMuted = d.info.muted;
+    const st = d.event === "onStateChange" ? d.info : d.event === "infoDelivery" && d.info ? d.info.playerState : undefined;
+    if (st === 1) {
+      ytPlaying = true;
+      if (!ytFired && !ytPrepared) { ytPrepared = true; ytCmd(ytFrame, "pauseVideo"); ytCmd(ytFrame, "seekTo", [ytStart, true]); ytPlaying = false; }
+    }
+  });
+  ytFrame.addEventListener("load", () => { hello(); ytTimer = setInterval(() => { hello(); if (ytPrepared || ytFired) clearInterval(ytTimer); }, 250); });
 }
-function stopYouTube() {}
+function playYouTube(yt) {
+  setTimeout(() => {
+    if (closing || !ytFrame) return;
+    ytFired = true;
+    let tries = 0, t0 = Date.now();
+    const fire = () => {
+      if (!ytFrame || closing) return clearInterval(iv);
+      ytCmd(ytFrame, "setVolume", [cfg.volume]); ytCmd(ytFrame, "unMute"); ytCmd(ytFrame, "playVideo");
+      tries++;
+      if (ytPlaying && !ytMuted) { clearInterval(iv); $("soundpill").hidden = true; }
+      else if (Date.now() - t0 > 3000 && ytPlaying && ytMuted) { clearInterval(iv); showPill(); }   // เสียงถูกบล็อก: ให้แตะเพื่อเปิด
+      else if (tries > 50) { clearInterval(iv); showPill(); }
+    };
+    const iv = setInterval(fire, 150); fire();
+    window.__ytPending = () => { if (ytFrame) { ytCmd(ytFrame, "unMute"); ytCmd(ytFrame, "setVolume", [cfg.volume]); ytCmd(ytFrame, "playVideo"); } };
+  }, Math.round(edur * impact * 1000));
+}
+// เริ่มโหลดตัวเล่น YouTube ทันทีที่หน้าเปิด (ขนานไปกับการโหลดรูป)
+if (_yt0) { try { ytPreload(_yt0); } catch (e) {} }
+function stopYouTube() {
+  if (!ytFrame) return;
+  const f = ytFrame; clearInterval(ytTimer);
+  let v = cfg.volume;
+  const iv = setInterval(() => {
+    v = Math.max(0, v - 8); ytCmd(f, "setVolume", [v]);
+    if (v <= 0) { clearInterval(iv); ytCmd(f, "pauseVideo"); try { f.remove(); } catch (e) {} }
+  }, 50);
+  setTimeout(() => { try { f.remove(); } catch (e) {} }, 1800);
+  ytFrame = null;
+}
 function playCustom() {
   if (!cfg.soundUrl || cfg.volume <= 0) return;
   const yt = ytParse(cfg.soundUrl);
@@ -610,12 +647,7 @@ function start() {
 }
 
 let started = false, failed = false;
-function startSynced() {
-  // ภาพขึ้นทันทีเหมือนเดิม (ไม่รอเสียง) แบบไม่มีจังหวะกระแทกสั่งเสียงพร้อมกันเลย เพราะตัวเล่นถูกเตรียมไว้แล้ว
-  if (ytMode && impact === 0) ytFire();
-  start();
-}
-pic.onload = () => { if (started || failed) return; started = true; clearTimeout(loadTimer); startSynced(); };
+pic.onload = () => { if (started || failed) return; started = true; clearTimeout(loadTimer); start(); };
 const loadTimer = setTimeout(() => { if (!started) pic.onerror(); }, 15000);
 // ตัวกันค้าง: ถ้าเลยเวลาแสดง + 10 วิ แล้วยังไม่ปิด ให้บังคับปิด / โชว์ปุ่ม ✕
 if (cfg.duration > 0) setTimeout(() => { if (!closing) close(false); else showStuck(); }, (total() + 10) * 1000);

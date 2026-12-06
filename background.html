@@ -7,7 +7,7 @@
 // หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง เป็น "ศูนย์กลาง" ของ extension:
 //  - รับคำสั่งโชว์รูปจาก GM แล้วเปิด/ปิดโมดัลรูป (หน้ารูปและแผงไม่ต้องเรียก Owlbear เองเลย)
 //  - เปิดคลังรูปของ Owlbear ให้แผง (แผงเป็นป๊อปอัปที่ปิดเองเมื่อคลิกที่อื่น จึงเรียกคลังเองไม่ได้)
-import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PREWARM, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
+import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
 
 (async () => {
   const OBR = await loadSdk();
@@ -33,71 +33,10 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PRE
     OBR.broadcast.sendMessage(CH_PONG, { v: VERSION }, { destination: "LOCAL" }).catch(() => {});
   });
 
-
-  // ---------- เสียง YouTube: ตัวเล่นอยู่ที่ background เตรียมไว้ล่วงหน้า (ปิดเสียง หยุดรอที่จุดเริ่ม) ----------
-  // GM เลือกลิงก์ YouTube ในแผง -> ส่ง CH_PREWARM ให้เครื่องผู้รับ -> โหลดรอไว้ ตอนโชว์แค่เปิดเสียง+เล่น
-  const yt = { id: "", start: 0, loop: false, frame: null, prepared: false, fired: false, playing: false, muted: true, timer: 0, fireTimer: 0, idle: 0, token: 0 };
-  const ytBC = (() => { try { return new BroadcastChannel("imagefx-ytstate"); } catch (e) { return null; } })();
-  const ytSay = (s) => { try { ytBC && ytBC.postMessage(s); } catch (e) {} };
-  function ytDispose() {
-    clearInterval(yt.timer); clearInterval(yt.fireTimer); clearTimeout(yt.idle);
-    if (yt.frame) { try { yt.frame.remove(); } catch (e) {} }
-    Object.assign(yt, { id: "", frame: null, prepared: false, fired: false, playing: false, muted: true });
-  }
-  function ytEnsure(p, loop) {
-    clearTimeout(yt.idle);
-    yt.idle = setTimeout(ytDispose, 10 * 60 * 1000); // ไม่ได้ใช้เกิน 10 นาที ปล่อยทิ้ง
-    if (yt.frame && yt.id === p.id && yt.start === p.start && yt.loop === !!loop) return;
-    ytDispose();
-    yt.id = p.id; yt.start = p.start; yt.loop = !!loop;
-    yt.idle = setTimeout(ytDispose, 10 * 60 * 1000);
-    yt.frame = ytMakeFrame(ytEmbedSrc(p, loop).replace("autoplay=1", "autoplay=1&mute=1"));
-    const f = yt.frame;
-    const hello = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (e) {} };
-    f.addEventListener("load", () => { hello(); yt.timer = setInterval(() => { hello(); if (yt.prepared) clearInterval(yt.timer); }, 250); });
-  }
-  window.addEventListener("message", (e) => {
-    if (!yt.frame || e.source !== yt.frame.contentWindow) return;
-    let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
-    if (!d) return;
-    if (d.event === "onError" || (d.event === "infoDelivery" && d.info && d.info.errorCode)) ytSay("error");
-    if (d.event === "infoDelivery" && d.info && typeof d.info.muted === "boolean") yt.muted = d.info.muted;
-    const st = d.event === "onStateChange" ? d.info : d.event === "infoDelivery" && d.info ? d.info.playerState : undefined;
-    if (st === 1) {
-      yt.playing = true;
-      if (!yt.fired && !yt.prepared) { yt.prepared = true; yt.playing = false; ytCmd(yt.frame, "pauseVideo"); ytCmd(yt.frame, "seekTo", [yt.start, true]); }
-    } else if (st === 2 || st === 0) yt.playing = false;
-  });
-  function ytFire(vol) {
-    if (!yt.frame) return;
-    yt.fired = true; yt.token++;
-    clearInterval(yt.fireTimer);
-    const t0 = Date.now(); let tries = 0;
-    const go = () => {
-      if (!yt.frame || !yt.fired) return clearInterval(yt.fireTimer);
-      ytCmd(yt.frame, "setVolume", [vol]); ytCmd(yt.frame, "unMute"); ytCmd(yt.frame, "playVideo");
-      tries++;
-      if (yt.playing && !yt.muted) { clearInterval(yt.fireTimer); ytSay("audible"); }
-      else if ((Date.now() - t0 > 3000 && yt.playing && yt.muted) || tries > 50) { clearInterval(yt.fireTimer); ytSay("muted"); }
-    };
-    yt.fireTimer = setInterval(go, 150); go();
-  }
-  function ytStop() {
-    if (!yt.frame || !yt.fired) return;
-    yt.fired = false; clearInterval(yt.fireTimer);
-    const tok = ++yt.token, f = yt.frame; let v = 60;
-    const iv = setInterval(() => {
-      if (tok !== yt.token || !yt.frame) return clearInterval(iv);          // มีการสั่งเล่นใหม่แล้ว
-      v = Math.max(0, v - 10); ytCmd(f, "setVolume", [v]);
-      if (v <= 0) { clearInterval(iv); ytCmd(f, "pauseVideo"); ytCmd(f, "seekTo", [yt.start, true]); ytCmd(f, "mute"); yt.playing = false; yt.muted = true; yt.prepared = true; }
-    }, 40);
-  }
-
   let watchdog = 0, lastErr = "";
   const report = (m) => { try { const c = new BroadcastChannel("imagefx-closed"); c.postMessage(m); setTimeout(() => c.close(), 300); } catch (e) {} };
   const closeModal = async () => {
     clearTimeout(watchdog);
-    ytStop();
     for (let i = 0; i < 3; i++) {
       try { await OBR.modal.close(MODAL_ID); report("ok"); return; } catch (e) { lastErr = (e && e.message) || String(e); await new Promise((r) => setTimeout(r, 400)); }
     }
@@ -120,7 +59,6 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PRE
         if (!me || !cfg.targets.includes(me)) return ack(rid, false, "not-target"); // ไม่ได้ถูกเลือกเป็นผู้รับ
       }
       await closeModal();
-      { const yp = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null; if (yp) ytEnsure(yp, cfg.soundLoop); } // เตรียมตัวเล่นก่อนเปิดหน้ารูป
       await OBR.modal.open({
         id: MODAL_ID,
         url: overlayUrl(cfg) + (myRole === "GM" ? "&gm=1" : ""),
@@ -141,26 +79,11 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_PRE
 
   OBR.broadcast.onMessage(CH_CLOSE, () => closeModal());
 
-  // GM เลือกเสียง YouTube ในแผง: เตรียมตัวเล่นรอไว้ก่อน (เฉพาะเครื่องที่เป็นผู้รับ)
-  OBR.broadcast.onMessage(CH_PREWARM, async (event) => {
-    try {
-      const d = event.data || {};
-      const p = ytParse(String(d.soundUrl || ""));
-      if (!p) return;
-      if (Array.isArray(d.targets)) {
-        const me = await myId();
-        if (!me || !d.targets.includes(me)) return;
-      }
-      ytEnsure(p, !!d.loop);
-    } catch (e) {}
-  });
-
   // คำสั่งจากหน้ารูป (ผ่าน BroadcastChannel ในเบราว์เซอร์เดียวกัน)
   try {
     new BroadcastChannel("imagefx-ctl").onmessage = (e) => {
       const t = e && e.data && e.data.t;
       if (t === "close") closeModal();
-      else if (t === "ytfire") ytFire(Math.max(0, Math.min(100, +e.data.vol || 70)));
       else if (t === "closeall") OBR.broadcast.sendMessage(CH_CLOSE, {}, { destination: "ALL" }).catch(() => closeModal());
     };
   } catch (e) {}
