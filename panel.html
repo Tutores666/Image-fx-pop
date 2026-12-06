@@ -68,6 +68,11 @@
   .cact { display: flex; gap: 3px; flex: none; }
   .cact button { padding: 3px 6px; font-size: 12px; min-width: 26px; }
   .cact .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .fhead { width: 100%; text-align: left; margin: 6px 0 0; padding: 6px 10px; font-size: 12px; font-weight: 600; background: #26305a; border: 1px solid var(--line); }
+  .mvsel { width: auto; max-width: 150px; padding: 3px 4px; font-size: 11px; margin-right: auto; }
+  .mvnew { margin-right: auto; font-size: 11px; padding: 3px 6px; }
+  #folderTools input { flex: 1; min-width: 0; }
+  #folderTools button { padding: 4px 8px; font-size: 11px; white-space: nowrap; }
   #cueChips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
   #cueChips button { padding: 3px 10px; font-size: 11px; border-radius: 12px; }
   #cueChips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
@@ -141,6 +146,8 @@
   #presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #presets button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 600; min-width: 0; }
   #presets button small { font-weight: 400; font-size: 10.5px; color: var(--mut); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcat { grid-column: 1 / -1; font-size: 11px; color: var(--mut); margin-top: 6px; letter-spacing: .04em; }
+  .pcat:first-child { margin-top: 0; }
   #presets button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
   #presets button.on small { color: rgba(255,255,255,.85); }
   #capPrev { margin: 12px 12px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
@@ -319,6 +326,7 @@
     <select id="cueSort" style="max-width:118px"><option value="manual">เรียงเอง</option><option value="recent">ใช้ล่าสุด</option><option value="new">เซฟล่าสุด</option><option value="name">ชื่อ ก-ฮ</option></select>
   </div>
   <div id="cueChips"></div>
+  <div id="folderTools" class="row" hidden style="gap:6px;margin:-2px 0 8px"></div>
   <div id="cues"></div>
   <div class="hint">ปุ่มลัด: กดเลข 1-9 บนคีย์บอร์ดตอนเปิดแผงนี้อยู่เพื่อส่งฉากที่ตั้งปุ่มไว้ · ปุ่ม N ส่งฉากถัดไปในคิว</div>
 
@@ -402,7 +410,8 @@ OPTIONS.overlays.forEach(([v, t]) => {
   $("overlays").appendChild(l);
 });
 const optLabel = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
-PRESETS.forEach((pr) => {
+let lastCat = "";
+PRESETS.slice().sort((a, b) => 0).forEach((pr) => {
   const b = document.createElement("button");
   const nm = document.createElement("span"); nm.textContent = pr.label;
   const sub = document.createElement("small");
@@ -416,6 +425,16 @@ PRESETS.forEach((pr) => {
   };
   $("presets").appendChild(b);
 });
+// จัดกลุ่มพรีเซ็ตตามหมวด (เรียงตามลำดับที่พบครั้งแรก)
+(() => {
+  const box = $("presets"), btns = [...box.querySelectorAll("button")], cats = [];
+  btns.forEach((b) => { const c = (PRESETS.find((x) => x.id === b.dataset.id) || {}).cat || "อื่นๆ"; if (!cats.includes(c)) cats.push(c); });
+  box.innerHTML = "";
+  cats.forEach((cat) => {
+    const h = document.createElement("div"); h.className = "pcat"; h.textContent = cat; box.appendChild(h);
+    btns.filter((b) => ((PRESETS.find((x) => x.id === b.dataset.id) || {}).cat || "อื่นๆ") === cat).forEach((b) => box.appendChild(b));
+  });
+})();
 // ถ้าปรับค่าเองหลังเลือกพรีเซ็ต ให้เลิกไฮไลต์ (ค่าไม่ตรงพรีเซ็ตแล้ว)
 $("pageEdit").addEventListener("change", (e) => {
   if (e.target.closest("#presets")) return;
@@ -826,8 +845,8 @@ function renderCues() {
   if (!list.length) {
     const e = document.createElement("div"); e.className = "empty"; e.textContent = "ไม่พบฉากที่ตรงกับตัวกรอง"; box.appendChild(e); return;
   }
-  const canMove = cueSort === "manual" && cueFilter === "all" && !q;
-  list.forEach(({ c, i }) => {
+  const canMove = cueSort === "manual" && (cueFilter === "all" || cueFilter.startsWith("f:")) && !q;
+  const buildRow = ({ c, i }) => {
     const row = document.createElement("div"); row.className = "cue" + (queue.includes(c.id) ? " inq" : "");
     const top = document.createElement("div"); top.className = "ctop";
     const img = document.createElement("img"); img.className = "cthumb"; img.alt = ""; img.loading = "lazy";
@@ -858,14 +877,75 @@ function renderCues() {
       del.dataset.armed = "1"; del.textContent = "ลบ?";
       setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบ"; } }, 3000);
     });
+    // ย้ายโฟลเดอร์ได้ทันทีจากแถวนี้
+    const mv = document.createElement("select"); mv.className = "mvsel"; mv.title = "ย้ายไปโฟลเดอร์";
+    const addOpt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; mv.appendChild(o); };
+    addOpt("__", "📁 " + (c.folder || "ไม่มีโฟลเดอร์"));
+    if (c.folder) addOpt("", "↳ ไม่มีโฟลเดอร์");
+    folders.filter((f) => f !== c.folder).forEach((f) => addOpt("f:" + f, "↳ " + f));
+    addOpt("+", "＋ โฟลเดอร์ใหม่…");
+    mv.onchange = () => {
+      const v = mv.value;
+      if (v === "__") return;
+      if (v === "+") { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.placeholder = "ชื่อโฟลเดอร์ใหม่ แล้วกด Enter"; inp.className = "mvnew";
+        inp.onkeydown = (e) => { if (e.key === "Enter") setFolder(c.id, inp.value); else if (e.key === "Escape") renderCues(); };
+        inp.onblur = () => { if (inp.value.trim()) setFolder(c.id, inp.value); else renderCues(); };
+        mv.replaceWith(inp); inp.focus(); return; }
+      setFolder(c.id, v.startsWith("f:") ? v.slice(2) : "");
+    };
+    act.prepend(mv);
     row.append(top, act);
-    box.appendChild(row);
-  });
+    return row;
+  };
+  const sameFolder = (a, b) => (a.c.folder || "") === (b.c.folder || "");
+  const grouped = cueFilter === "all" && !q && folders.length > 0;
+  if (!grouped) {
+    list.forEach((it) => box.appendChild(buildRow(it)));
+  } else {
+    let collapsed = []; try { collapsed = JSON.parse(localStorage.getItem("imagefx.cuefold.v1") || "[]"); } catch (e) {}
+    [...folders, ""].forEach((f) => {
+      const items = list.filter((it) => (it.c.folder || "") === f);
+      if (!items.length) return;
+      const closed = collapsed.includes(f);
+      const h = document.createElement("button"); h.className = "fhead"; h.type = "button";
+      h.textContent = `${closed ? "▸" : "▾"} ${f || "ไม่มีโฟลเดอร์"} (${items.length})`;
+      h.onclick = () => { const s = new Set(collapsed); s.has(f) ? s.delete(f) : s.add(f); try { localStorage.setItem("imagefx.cuefold.v1", JSON.stringify([...s])); } catch (e) {} renderCues(); };
+      box.appendChild(h);
+      if (!closed) items.forEach((it) => box.appendChild(buildRow(it)));
+    });
+  }
+  // เครื่องมือจัดการโฟลเดอร์ที่กำลังเปิดดู
+  const ft = $("folderTools"); ft.innerHTML = ""; ft.hidden = !cueFilter.startsWith("f:");
+  if (!ft.hidden) {
+    const name = cueFilter.slice(2);
+    const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.value = name; inp.title = "ชื่อโฟลเดอร์";
+    const ren = document.createElement("button"); ren.textContent = "เปลี่ยนชื่อ";
+    ren.onclick = () => renameFolder(name, inp.value);
+    const del = document.createElement("button"); del.textContent = "ลบโฟลเดอร์";
+    del.title = "ลบเฉพาะโฟลเดอร์ ฉากข้างในไม่หาย (กดสองครั้ง)";
+    del.onclick = () => {
+      if (del.dataset.armed) { renameFolder(name, ""); cueFilter = "all"; saveFilter(); renderCues(); return; }
+      del.dataset.armed = "1"; del.textContent = "ลบ? (ฉากไม่หาย)";
+      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบโฟลเดอร์"; } }, 3000);
+    };
+    ft.append(inp, ren, del);
+  }
+}
+function setFolder(id, folder) {
+  const l = getCues(), x = l.find((y) => y.id === id); if (!x) return;
+  x.folder = String(folder || "").trim().slice(0, 24);
+  if (setCues(l)) { renderCues(); msg(x.folder ? `ย้ายไปโฟลเดอร์ "${x.folder}" แล้ว` : "เอาออกจากโฟลเดอร์แล้ว"); }
+}
+function renameFolder(from, to) {
+  to = String(to || "").trim().slice(0, 24);
+  const l = getCues(); l.forEach((c) => { if (c.folder === from) c.folder = to; });
+  if (setCues(l)) { if (cueFilter === "f:" + from) cueFilter = to ? "f:" + to : "all"; saveFilter(); renderCues(); msg(to ? `เปลี่ยนชื่อโฟลเดอร์เป็น "${to}" แล้ว` : `ลบโฟลเดอร์ "${from}" แล้ว (ฉากยังอยู่)`); }
 }
 $("cueQ").addEventListener("input", () => { cueQuery = $("cueQ").value; renderCues(); });
 $("cueSort").onchange = () => { cueSort = $("cueSort").value; saveFilter(); renderCues(); };
 function moveCue(i, d) {
-  const list = getCues(), j = i + d;
+  const list = getCues(); let j = i + d;
+  while (j >= 0 && j < list.length && (list[j].folder || "") !== (list[i].folder || "")) j += d; // ข้ามฉากต่างโฟลเดอร์
   if (j < 0 || j >= list.length) return;
   [list[i], list[j]] = [list[j], list[i]];
   if (setCues(list)) renderCues();
