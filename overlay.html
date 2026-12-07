@@ -255,24 +255,18 @@
   @keyframes e-vortex { 0% { opacity: 0; transform: rotate(-900deg) scale(.02); filter: blur(14px) hue-rotate(90deg); }
                         55% { opacity: 1; filter: blur(5px) hue-rotate(30deg); }
                         100% { opacity: 1; transform: none; filter: blur(0) hue-rotate(0); } }
-  @keyframes e-portal { 0% { opacity: 1; transform: scale(.5); clip-path: circle(0% at 50% 50%); filter: brightness(3); }
-                        35% { opacity: 1; clip-path: circle(0% at 50% 50%); }
-                        100% { opacity: 1; transform: none; clip-path: circle(150% at 50% 50%); filter: brightness(1); } }
+  @keyframes e-portal { 0%, 22% { opacity: 1; transform: scale(.7); clip-path: circle(0% at 50% 50%); filter: brightness(2.6) saturate(1.6); }
+                        62% { opacity: 1; clip-path: circle(68% at 50% 50%); filter: brightness(1.5) saturate(1.2); }
+                        100% { opacity: 1; transform: none; clip-path: circle(150% at 50% 50%); filter: brightness(1) saturate(1); } }
   @keyframes e-shatter { from { opacity: 1; } to { opacity: 1; } }
   @keyframes x-blackhole { 0% { opacity: 1; transform: none; filter: none; } 60% { opacity: 1; filter: brightness(.35) blur(2px); }
                            100% { opacity: 0; transform: scale(0) rotate(540deg); filter: brightness(0) blur(8px); } }
   @keyframes x-vortex { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: rotate(900deg) scale(.02); filter: blur(10px) hue-rotate(120deg); } }
   @keyframes x-warp { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.25); filter: blur(18px) saturate(2); } }
-  #portalring, #hole, #spiral { display: none; position: absolute; pointer-events: none; }
-  .ov-spiral #spiral { display: block; inset: -20%; opacity: .5; mix-blend-mode: screen;
-    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(160,110,255,.55) 0deg 12deg, transparent 12deg 30deg);
-    -webkit-mask-image: radial-gradient(circle, transparent 5%, #000 30%, transparent 75%); mask-image: radial-gradient(circle, transparent 5%, #000 30%, transparent 75%);
-    animation: spiralspin 14s linear infinite; }
-  @keyframes spiralspin { to { transform: rotate(360deg) scale(1.15); } }
-  #root #portalring { left: 50%; top: 50%; width: min(78vmin, 640px); height: min(78vmin, 640px); margin: calc(min(78vmin, 640px) / -2) 0 0 calc(min(78vmin, 640px) / -2); border-radius: 50%;
-    border: 6px solid rgba(190,150,255,.95); box-shadow: 0 0 40px 10px rgba(150,90,255,.8), inset 0 0 50px 8px rgba(150,90,255,.7); opacity: 0; }
-  .go[data-entrance=portal] #portalring { display: block; animation: ringin 2.2s ease-out forwards; }
-  @keyframes ringin { 0% { opacity: 0; transform: scale(0) rotate(0); } 30% { opacity: 1; transform: scale(1) rotate(120deg); } 75% { opacity: 1; transform: scale(1.05) rotate(240deg); } 100% { opacity: 0; transform: scale(1.35) rotate(300deg); } }
+  #hole { display: none; position: absolute; pointer-events: none; }
+  #spiralcv, #portalcv { display: none; mix-blend-mode: screen; }
+  .ov-spiral #spiralcv { display: block; opacity: .9; }
+  #portalcv.on { display: block; }
   #root #hole { left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #000; box-shadow: 0 0 60px 30px #000, 0 0 0 4px rgba(150,90,255,.7); z-index: 8; }
   .exiting-blackhole #hole { display: block; animation: holegrow 1s ease-in forwards; }
   @keyframes holegrow { 0% { transform: scale(0); } 70% { transform: scale(18); } 100% { transform: scale(60); } }
@@ -282,7 +276,7 @@
   @keyframes echoA { from { opacity: .15; transform: translate(-14px, -6px) scale(1.02); } to { opacity: .45; transform: translate(18px, 8px) scale(1.06); } }
   @keyframes echoB { from { opacity: .15; transform: translate(14px, 6px) scale(1.01); } to { opacity: .4; transform: translate(-18px, -8px) scale(1.05); } }
   #loop { position: relative; }
-  #root.lite #spiral, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
+  #root.lite #spiralcv, #root.lite #portalcv, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
     background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
     padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
@@ -304,6 +298,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="warpF" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence id="warpT" type="fractalNoise" baseFrequency="0.01 0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap id="warpD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="root">
   <div id="backdrop"></div>
+  <canvas id="spiralcv"></canvas>
   <div id="fog"><i></i><i></i></div>
   <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
@@ -311,9 +306,8 @@
   </div>
   <div id="fogfront"><i></i><i></i><i></i></div>
   <div id="fogfloor"><i></i><i></i></div>
-  <div id="spiral"></div>
   <canvas id="fx"></canvas>
-  <div id="portalring"></div>
+  <canvas id="portalcv"></canvas>
   <div id="hole"></div>
   <div id="vignette"></div>
   <div id="redpulse"></div>
@@ -349,7 +343,7 @@ const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
 // ---------- ตั้งค่าตาม config ----------
-const EDUR = { warp: 2.2, ripple: 2.6, vortex: 1.9, portal: 2.2, shatter: 1.7, fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
+const EDUR = { warp: 2.2, ripple: 2.6, vortex: 1.9, portal: 2.8, shatter: 2.0, fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
 const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear" };
 const edur = EDUR[cfg.entrance] || 1;
 const _yt0 = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null;
@@ -418,33 +412,191 @@ function warpAnim(kind, dur, outward) {
     if (p < 1) requestAnimationFrame(tick); else if (!outward) loopEl.style.filter = "";
   })(performance.now());
 }
+// ---------- วังวนมิติด้านหลัง (canvas: ดาว/อนุภาคไหลเป็นแขนก้นหอย) ----------
+function startSpiral() {
+  const cv = $("spiralcv"); if (!cv || root.classList.contains("lite")) return;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  const ARMS = 5, N = 520, stars = [];
+  for (let i = 0; i < N; i++) stars.push({ arm: i % ARMS, t: Math.random(), off: (Math.random() - .5) * .55, hue: 200 + Math.random() * 100, sz: .7 + Math.random() * 1.7, sp: .6 + Math.random() * .8 });
+  const t0 = performance.now();
+  (function frame(now) {
+    if (stopFx) return;
+    const tm = (now - t0) / 1000, cx = W / 2, cy = H / 2, R = Math.hypot(W, H) * .5;
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .45);
+    g.addColorStop(0, "rgba(200,150,255,.16)"); g.addColorStop(.35, "rgba(110,70,230,.07)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      let tt = (s.t - tm * .045 * s.sp) % 1; if (tt < 0) tt += 1;      // ไหลเข้าหาศูนย์กลาง
+      const r = 14 + tt * tt * R * .98;
+      const ang = s.arm * Math.PI * 2 / ARMS + tt * 5.4 + tm * .3 * (1 + (1 - tt) * 2.4) + s.off * (.4 + tt);
+      const al = Math.min(1, (1 - tt) * 2.4) * Math.min(1, tt * 7) * .95, sz = s.sz * (1 + (1 - tt) * 1.6);
+      ctx.fillStyle = `hsla(${s.hue},95%,${62 + (1 - tt) * 28}%,${al})`;
+      ctx.fillRect(cx + Math.cos(ang) * r - sz / 2, cy + Math.sin(ang) * r * .9 - sz / 2, sz, sz);
+    }
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
+
+// ---------- ประตูมิติ (canvas: วงแหวนพลังงานสั่นไหว + วังวนภายใน + คลื่นกระแทก) ----------
+function startPortal(dur) {
+  const cv = $("portalcv"); if (!cv || root.classList.contains("lite")) return;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv.classList.add("on");
+  const pr = pic.getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+  const R0 = Math.max(150, Math.max(pic.offsetWidth, pic.offsetHeight) * .6);
+  const sparks = Array.from({ length: 200 }, () => ({ a: Math.random() * 6.283, sp: (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * 1.6), rj: Math.random() * 26, sz: .8 + Math.random() * 2.2, ph: Math.random() * 6.283, fly: Math.random() < .25 }));
+  const swirl = Array.from({ length: 260 }, (_, i) => ({ arm: i % 4, t: Math.random(), h: 250 + Math.random() * 70, sz: .8 + Math.random() * 1.8 }));
+  const ease = (x) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2); // easeOutBack
+  const t0 = performance.now(), D = dur * 1000;
+  (function frame(now) {
+    const el = now - t0, p = Math.min(1, el / D), tm = el / 1000;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    const open = ease(Math.min(1, p / .42)), R = R0 * open;
+    const fade = p > .78 ? Math.max(0, 1 - (p - .78) / .22) : 1;
+    const reveal = Math.max(0, Math.min(1, (p - .22) / .45));
+    // ภายในประตู: ความมืดม่วง + วังวน (จางลงเมื่อภาพโผล่)
+    if (R > 4) {
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+      ctx.globalCompositeOperation = "source-over";
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      g.addColorStop(0, `rgba(10,0,25,${.95 * (1 - reveal)})`); g.addColorStop(.7, `rgba(45,10,95,${.85 * (1 - reveal)})`); g.addColorStop(1, `rgba(120,70,255,${.55 * (1 - reveal * .5)})`);
+      ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.globalCompositeOperation = "lighter";
+      for (const s of swirl) {
+        let tt = (s.t - tm * .22) % 1; if (tt < 0) tt += 1;
+        const r = tt * tt * R, a = s.arm * 1.5708 + tt * 6 + tm * 1.6 * (1 + (1 - tt) * 2);
+        ctx.fillStyle = `hsla(${s.h},95%,${65 + (1 - tt) * 25}%,${Math.min(1, (1 - tt) * 2) * .85 * (1 - reveal * .6)})`;
+        ctx.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s.sz * 1.6, s.sz * 1.6);
+      }
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "lighter";
+    // วงแหวน: เส้นหลายชั้น ขอบสั่นแบบพลังงาน
+    if (R > 4) {
+      const pts = 140;
+      for (const [lw, col, blur] of [[16, `rgba(110,60,255,${.28 * fade})`, 36], [6, `rgba(180,140,255,${.8 * fade})`, 22], [2, `rgba(255,255,255,${.95 * fade})`, 8]]) {
+        ctx.beginPath(); ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.shadowColor = "rgba(150,90,255,.95)"; ctx.shadowBlur = blur;
+        for (let i = 0; i <= pts; i++) {
+          const a = i / pts * 6.2832, w = 1 + .02 * Math.sin(a * 5 + tm * 7) + .012 * Math.sin(a * 11 - tm * 11) + .008 * Math.sin(a * 23 + tm * 17);
+          const x = cx + Math.cos(a) * R * w, y = cy + Math.sin(a) * R * w;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      for (const s of sparks) {                                         // ประกายวนรอบวง + บางส่วนกระเด็นออก
+        const ph = (tm * .9 + s.ph) % 1, rr = s.fly ? R + s.rj + ph * 90 : R + Math.sin(tm * 3 + s.ph) * s.rj * .5;
+        const a = s.a + tm * s.sp, al = (s.fly ? 1 - ph : .85) * fade;
+        ctx.fillStyle = `rgba(${s.fly ? "255,230,255" : "200,170,255"},${al})`;
+        ctx.fillRect(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, s.sz, s.sz);
+      }
+    }
+    // คลื่นกระแทก + แฟลชตอนวงเปิดเต็ม
+    if (p > .3 && p < .75) {
+      const q = (p - .3) / .45;
+      ctx.beginPath(); ctx.lineWidth = 3 + 10 * (1 - q); ctx.strokeStyle = `rgba(210,180,255,${.7 * (1 - q)})`; ctx.arc(cx, cy, R0 * (1 + q * 1.5), 0, 6.283); ctx.stroke();
+      if (q < .25) { ctx.fillStyle = `rgba(230,210,255,${.28 * (1 - q / .25)})`; ctx.fillRect(0, 0, W, H); }
+    }
+    if (p < 1) requestAnimationFrame(frame); else cv.classList.remove("on");
+  })(performance.now());
+}
+
+// ---------- เศษภาพ (shard สามเหลี่ยมแบบกระจกแตก) ----------
+function makeShards(w, h) {
+  const COLS = 7, ROWS = 6, V = [];
+  for (let r = 0; r <= ROWS; r++) { V[r] = []; for (let c = 0; c <= COLS; c++) {
+    const edge = r === 0 || r === ROWS || c === 0 || c === COLS;
+    V[r][c] = [c / COLS * w + (c && c < COLS ? (Math.random() - .5) * .7 * w / COLS : 0), r / ROWS * h + (r && r < ROWS ? (Math.random() - .5) * .7 * h / ROWS : 0)]; } }
+  const tris = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = V[r][c], b = V[r][c + 1], d = V[r + 1][c], e = V[r + 1][c + 1];
+    if (Math.random() < .5) { tris.push([a, b, d]); tris.push([b, e, d]); } else { tris.push([a, b, e]); tris.push([a, e, d]); }
+  }
+  return tris;
+}
+function buildShardLayer(w, h) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;pointer-events:none;perspective:900px;`;
+  const flt = getComputedStyle(pic).filter;
+  const inner = document.createElement("div"); inner.style.cssText = `position:absolute;inset:0;transform-style:preserve-3d;${flt && flt !== "none" ? "filter:" + flt + ";" : ""}`;
+  wrap.appendChild(inner);
+  const tris = makeShards(w, h), shards = [];
+  for (const t of tris) {
+    const cxs = (t[0][0] + t[1][0] + t[2][0]) / 3, cys = (t[0][1] + t[1][1] + t[2][1]) / 3;
+    const d = document.createElement("div");
+    d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;background:url("${pic.src}") 0 0 / ${w}px ${h}px no-repeat;clip-path:polygon(${t.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(",")});transform-origin:${cxs.toFixed(1)}px ${cys.toFixed(1)}px;backface-visibility:visible;`;
+    inner.appendChild(d); shards.push({ d, cx: cxs - w / 2, cy: cys - h / 2 });
+  }
+  // เส้นรอยร้าวสีขาว
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;opacity:0;";
+  const path = document.createElementNS(NS, "path");
+  const onEdge = (p, q) => (p[0] === q[0] && (p[0] === 0 || p[0] === w)) || (p[1] === q[1] && (p[1] === 0 || p[1] === h));
+  let dd = "";
+  for (const t of tris) for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3]; if (!onEdge(p, q)) dd += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }
+  path.setAttribute("d", dd);
+  path.setAttribute("fill", "none"); path.setAttribute("stroke", "rgba(255,255,255,.9)"); path.setAttribute("stroke-width", "1.2");
+  svg.appendChild(path); wrap.appendChild(svg);
+  return { wrap, inner, shards, svg };
+}
 function shatterIn(dur) {
   if (root.classList.contains("lite")) return;
   const w = pic.offsetWidth, h = pic.offsetHeight; if (!w || !h) return;
-  const COLS = 6, ROWS = 5, wrap = document.createElement("div");
-  wrap.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;pointer-events:none;`;
-  const flt = getComputedStyle(pic).filter;
+  const L = buildShardLayer(w, h);
   pic.style.visibility = "hidden";
-  const pieces = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const d = document.createElement("div"), pw = w / COLS, ph = h / ROWS;
-    d.style.cssText = `position:absolute;left:${c * pw}px;top:${r * ph}px;width:${pw + 1}px;height:${ph + 1}px;background:url("${pic.src}") ${-c * pw}px ${-r * ph}px / ${w}px ${h}px no-repeat;${flt && flt !== "none" ? "filter:" + flt + ";" : ""}`;
-    wrap.appendChild(d); pieces.push(d);
-  }
-  loopEl.appendChild(wrap);
+  loopEl.appendChild(L.wrap);
+  const far = Math.max(w, h), D = dur * 1000;
   let done = 0;
-  pieces.forEach((d) => {
-    const a = d.animate([
-      { opacity: 0, transform: `translate(${(Math.random() - .5) * w * 1.4}px, ${(Math.random() - .5) * h * 1.4}px) rotate(${(Math.random() - .5) * 360}deg) scale(${.3 + Math.random() * .6})` },
+  L.shards.forEach((s) => {
+    const m = Math.hypot(s.cx, s.cy) || 1, push = far * (.7 + Math.random() * .9);
+    const sx = s.cx / m * push + (Math.random() - .5) * far * .5, sy = s.cy / m * push + (Math.random() - .5) * far * .5;
+    const dly = Math.random() * D * .32, dd = D * (.55 + Math.random() * .13);
+    const a = s.d.animate([
+      { opacity: 0, transform: `translate3d(${sx}px,${sy}px,${(Math.random() - .3) * 700}px) rotateX(${(Math.random() - .5) * 420}deg) rotateY(${(Math.random() - .5) * 420}deg) rotateZ(${(Math.random() - .5) * 300}deg) scale(${.4 + Math.random() * .5})` },
+      { opacity: 1, offset: .25 },
       { opacity: 1, transform: "none" },
-    ], { duration: dur * 1000 * (.7 + Math.random() * .3), delay: Math.random() * dur * 250, easing: "cubic-bezier(.2,.9,.25,1)", fill: "both" });
-    a.onfinish = () => { if (++done === pieces.length) { pic.style.visibility = ""; wrap.remove(); } };
+    ], { duration: dd, delay: dly, easing: "cubic-bezier(.13,.9,.25,1)", fill: "both" });
+    a.onfinish = () => { if (++done === L.shards.length) glint(); };
   });
-  setTimeout(() => { pic.style.visibility = ""; wrap.remove(); }, dur * 1000 + 600);
+  function glint() {
+    L.svg.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 650, easing: "ease-out", fill: "forwards" });
+    L.inner.animate([{ filter: (L.inner.style.filter || "") + " brightness(2.6)" }, { filter: L.inner.style.filter || "none" }], { duration: 420, easing: "ease-out" });
+    setTimeout(() => { pic.style.visibility = ""; L.wrap.remove(); }, 640);
+  }
+  setTimeout(() => { pic.style.visibility = ""; L.wrap.remove(); }, D + 1800); // กันค้าง
 }
+// ภาพแตกกระจายตอนปิด: รอยร้าวแฟลช แล้วเศษหล่นพร้อมหมุน
+function shatterOut(dur) {
+  const w = pic.offsetWidth, h = pic.offsetHeight; if (!w || !h) return false;
+  const L = buildShardLayer(w, h);
+  loopEl.appendChild(L.wrap);
+  pic.style.visibility = "hidden";
+  const D = dur * 1000;
+  L.svg.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .9, offset: .45 }, { opacity: 0 }], { duration: D * .6, fill: "forwards" });
+  L.inner.animate([{ filter: (L.inner.style.filter || "") + " brightness(2.4)" }, { filter: L.inner.style.filter || "none" }], { duration: 260 });
+  L.shards.forEach((s) => {
+    const m = Math.hypot(s.cx, s.cy) || 1, fall = innerHeight * (.7 + Math.random() * .6);
+    s.d.animate([
+      { transform: "none", opacity: 1 },
+      { transform: "none", opacity: 1, offset: .3 },
+      { opacity: 1, offset: .75 },
+      { opacity: 0, transform: `translate3d(${s.cx / m * far(w, h) * .35 + (Math.random() - .5) * 140}px,${fall}px,${(Math.random() - .3) * 500}px) rotateX(${(Math.random() - .5) * 540}deg) rotateY(${(Math.random() - .5) * 540}deg) rotateZ(${(Math.random() - .5) * 360}deg) scale(${.5 + Math.random() * .4})` },
+    ], { duration: D * (.7 + Math.random() * .3), delay: D * .25 * Math.random(), easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" });
+  });
+  return true;
+}
+const far = (w, h) => Math.max(w, h);
 function exitFxRun() {
   const fx = cfg.exitFx;
   if (!fx || fx === "fade") return 0;
+  if (fx === "shatter") { const ok = shatterOut(1.7); if (ok) { const cap = $("caption"); if (cap) cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }); return 1.7; } return 0; }
   const dur = fx === "blackhole" ? 1.1 : 1;
   enter.style.animation = `x-${fx} ${dur}s ease-in forwards`;
   if (fx === "blackhole") root.classList.add("exiting-blackhole");
@@ -777,6 +929,8 @@ function start() {
   root.classList.add("go");
   if (cfg.entrance === "warp" || cfg.entrance === "ripple") warpAnim(cfg.entrance, edur, false);
   if (cfg.entrance === "shatter") shatterIn(edur);
+  if (cfg.entrance === "portal") startPortal(edur);
+  if (cfg.overlays.includes("spiral")) startSpiral();
   if (window.__startTyping) window.__startTyping();
   if (T) { cv.style.cssText = ""; requestAnimationFrame(frame); }
   if (cfg.overlays.includes("shake")) {

@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.13.0";
+export const VERSION = "1.13.1";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -74,6 +74,7 @@ export const OPTIONS = {
     ["blackhole", "หลุมดำกลืนภาพ"],
     ["vortex", "วังวนดูดหาย"],
     ["warp", "บิดเบือนแล้วสลาย"],
+    ["shatter", "ภาพแตกกระจายเหมือนกระจก"],
   ],
   loop: [
     ["none", "ไม่มี"],
@@ -255,7 +256,7 @@ export const PRESETS = [
   { id: "dimrift", cat: "มิติ / วาร์ป", label: "🌀 รอยแยกมิติ", cfg: { entrance: "warp", exitFx: "warp", loop: "eerie", filter: "neon", particles: "sparkles", backdrop: "purple", overlays: ["spiral", "echo", "vignette"], duration: 8, sound: "whoosh" } },
   { id: "portalopen", cat: "มิติ / วาร์ป", label: "🚪 ประตูมิติ", cfg: { entrance: "portal", exitFx: "vortex", loop: "breathe", filter: "holy", particles: "wisps", backdrop: "purple", overlays: ["spiral", "flash", "vignette"], duration: 8, sound: "whoosh" } },
   { id: "blackhole", cat: "มิติ / วาร์ป", label: "🕳️ หลุมดำ", cfg: { entrance: "vortex", exitFx: "blackhole", loop: "pulse", filter: "noir", particles: "ash", backdrop: "black", overlays: ["spiral", "vignette", "shake"], duration: 7, sound: "drone" } },
-  { id: "shatterfx", cat: "มิติ / วาร์ป", label: "💎 ภาพแตกรวมร่าง", cfg: { entrance: "shatter", exitFx: "warp", loop: "none", filter: "ice", particles: "sparkles", backdrop: "cold", overlays: ["flash", "vignette"], duration: 7, sound: "impact" } },
+  { id: "shatterfx", cat: "มิติ / วาร์ป", label: "💎 ภาพแตกรวมร่าง", cfg: { entrance: "shatter", exitFx: "shatter", loop: "none", filter: "ice", particles: "sparkles", backdrop: "cold", overlays: ["flash", "vignette"], duration: 7, sound: "impact" } },
   { id: "underwater", cat: "มิติ / วาร์ป", label: "🌊 ใต้น้ำ/ภาพเหลว", cfg: { entrance: "ripple", exitFx: "warp", loop: "sway", filter: "ice", particles: "bubbles", backdrop: "cold", overlays: ["echo", "vignette"], duration: 8, sound: "wind" } },
   { id: "devoured", cat: "มิติ / วาร์ป", label: "👁️ ถูกกลืน", cfg: { entrance: "creep", exitFx: "blackhole", loop: "creepLoop", filter: "horror", particles: "none", backdrop: "black", overlays: ["spiral", "fogheavy", "redpulse"], duration: 8, sound: "heartbeat" } },
   { id: "realityglitch", cat: "มิติ / วาร์ป", label: "📺 ความจริงพัง", cfg: { entrance: "ripple", exitFx: "warp", loop: "glitch", filter: "vhs", particles: "none", backdrop: "black", overlays: ["glitchcam", "echo", "scanlines"], duration: 6, sound: "glitch" } },
