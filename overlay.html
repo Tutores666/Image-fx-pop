@@ -41,8 +41,8 @@
   /* ---------- หมอก ---------- */
   #fog { display: none; }
   .ov-fog #fog { display: block; }
-  #fog i { position: absolute; left: -50%; width: 200%; height: 60%; filter: blur(30px);
-    background: radial-gradient(ellipse at center, rgba(225,225,235,.24), transparent 65%);
+  #fog i { position: absolute; left: -50%; width: 200%; height: 68%; filter: blur(34px);
+    background: radial-gradient(ellipse at center, rgba(225,225,235,.4), rgba(225,225,235,.12) 45%, transparent 70%);
     animation: fogMove 22s linear infinite alternate; }
   #fog i:nth-child(1) { bottom: -10%; }
   #fog i:nth-child(2) { bottom: 12%; opacity: .7; animation-duration: 34s; animation-direction: alternate-reverse; }
@@ -128,7 +128,7 @@
   /* ---------- อนิเมชันตอนปรากฏ (ใช้กับ #enter) ---------- */
   @keyframes fadein { to { opacity: 1; } }
   @keyframes e-fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes e-zoom { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+  @keyframes e-zoom { 0% { opacity: 0; transform: scale(.2); filter: blur(10px); } 60% { opacity: 1; transform: scale(1.08); filter: blur(0); } 80% { transform: scale(.98); } 100% { opacity: 1; transform: scale(1); } }
   @keyframes e-jumpscare {
     0%   { opacity: 0; transform: scale(.1); }
     12%  { opacity: 1; transform: scale(1.55); }
@@ -141,9 +141,9 @@
                       to   { opacity: 1; transform: none; filter: blur(0); } }
   @keyframes e-materialize { from { opacity: 0; transform: scale(1.1); filter: blur(30px) brightness(3); }
                              to   { opacity: 1; transform: none; filter: blur(0) brightness(1); } }
-  @keyframes e-slideLeft  { from { opacity: 0; transform: translateX(-120vw); } to { opacity: 1; transform: none; } }
-  @keyframes e-slideRight { from { opacity: 0; transform: translateX(120vw); }  to { opacity: 1; transform: none; } }
-  @keyframes e-slideUp    { from { opacity: 0; transform: translateY(110vh); }  to { opacity: 1; transform: none; } }
+  @keyframes e-slideLeft  { 0% { opacity: 0; transform: translateX(-120vw) skewX(18deg); filter: blur(10px); } 70% { opacity: 1; transform: translateX(2vw) skewX(-3deg); filter: blur(0); } 100% { opacity: 1; transform: none; } }
+  @keyframes e-slideRight { 0% { opacity: 0; transform: translateX(120vw) skewX(-18deg); filter: blur(10px); } 70% { opacity: 1; transform: translateX(-2vw) skewX(3deg); filter: blur(0); } 100% { opacity: 1; transform: none; } }
+  @keyframes e-slideUp    { 0% { opacity: 0; transform: translateY(110vh) scaleY(1.2); filter: blur(10px); } 70% { opacity: 1; transform: translateY(-2vh); filter: blur(0); } 100% { opacity: 1; transform: none; } }
   @keyframes e-drop {
     0%   { opacity: 1; transform: translateY(-110vh); animation-timing-function: cubic-bezier(.5,0,1,.6); }
     60%  { opacity: 1; transform: translateY(0);      animation-timing-function: ease-out; }
@@ -209,8 +209,7 @@
   @keyframes noiseMove { 0% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); } 60% { transform: translate(-4%,-3%); } 80% { transform: translate(7%,6%); } 100% { transform: translate(0,0); } }
   .ov-flash.go #flashlayer { display: block; background: var(--flash); opacity: 0; animation: flash .75s ease-out var(--fdelay, 0s) both; }
   @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
-  .ov-lightning.go #lightning { display: block; background: #dce6ff; opacity: 0; animation: lightning 7s linear 1.2s infinite; }
-  @keyframes lightning { 0%,100% { opacity: 0; } 3% { opacity: .8; } 4% { opacity: 0; } 5% { opacity: .5; } 6.5% { opacity: 0; } }
+  .ov-lightning #lightning { display: block; background: #dce6ff; opacity: 0; }
 
   /* ---------- เอฟเฟกต์เสริมชุดใหม่ ---------- */
   #strobe, #rays, #film, #cctv, #bars { display: none; }
@@ -249,6 +248,31 @@
   }
   #root.lite #cctv .rec::before, #root.lite.ov-glitchcam #stage { animation: none !important; }
 
+
+  /* ---------- บรรยากาศตามฟิลเตอร์ (อยู่หลังภาพ) ---------- */
+  #atmo { opacity: 0; transition: opacity 1.4s ease-out .2s; }
+  .go #atmo { opacity: 1; }
+  [data-filter=fire] #atmo { background: radial-gradient(ellipse 90% 55% at 50% 108%, rgba(255,120,20,.7), rgba(255,60,0,.25) 45%, transparent 70%), radial-gradient(ellipse at 50% 55%, rgba(255,90,10,.18), transparent 60%); animation: atmoFire 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  @keyframes atmoFire { from { transform: scaleY(.93); filter: brightness(.9); } 50% { filter: brightness(1.15); } to { transform: scaleY(1.06); filter: brightness(1); } }
+  [data-filter=ice] #atmo { background: radial-gradient(ellipse at center, transparent 42%, rgba(160,225,255,.28) 78%, rgba(235,250,255,.5) 100%), radial-gradient(circle at 50% 45%, rgba(120,200,255,.2), transparent 55%); animation: atmoPulse 5s ease-in-out infinite alternate; }
+  [data-filter=holy] #atmo { background: radial-gradient(circle at 50% 44%, rgba(255,240,170,.62), rgba(255,215,110,.2) 38%, transparent 62%); animation: atmoPulse 3.4s ease-in-out infinite alternate; }
+  [data-filter=poison] #atmo { background: radial-gradient(ellipse 100% 50% at 50% 105%, rgba(110,255,60,.38), transparent 70%), radial-gradient(ellipse at center, transparent 50%, rgba(20,80,0,.45) 100%); animation: atmoPulse 4s ease-in-out infinite alternate; }
+  [data-filter=ghost] #atmo { background: radial-gradient(circle at 50% 46%, rgba(170,225,255,.34), transparent 58%); animation: atmoFlick 3s steps(1) infinite; }
+  [data-filter=blood] #atmo, [data-filter=horror] #atmo { background: radial-gradient(ellipse at center, transparent 48%, rgba(120,0,0,.42) 85%, rgba(60,0,0,.7) 100%); animation: atmoPulse 2.4s ease-in-out infinite alternate; }
+  [data-filter=neon] #atmo { background: radial-gradient(circle at 18% 55%, rgba(255,40,200,.38), transparent 45%), radial-gradient(circle at 82% 45%, rgba(40,220,255,.36), transparent 45%); animation: atmoPulse 2.6s ease-in-out infinite alternate; }
+  [data-filter=noir] #atmo { background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.7) 100%); }
+  [data-filter=sepia] #atmo { background: radial-gradient(ellipse at center, rgba(255,200,120,.12), rgba(60,30,0,.5) 100%); }
+  @keyframes atmoPulse { from { opacity: .65; } to { opacity: 1; } }
+  @keyframes atmoFlick { 0%, 100% { opacity: 1; } 18% { opacity: .5; } 20% { opacity: 1; } 62% { opacity: .65; } 64% { opacity: 1; } }
+  #root.lite #atmo { animation: none !important; }
+  /* ---------- แรงกระแทก ---------- */
+  #shock { display: none; }
+  #root.shockgo #shock { display: block; background: radial-gradient(circle at 50% 56%, transparent 0 28%, rgba(255,255,255,.55) 30%, rgba(255,255,255,.12) 38%, transparent 44%); animation: shockring .75s cubic-bezier(.1,.7,.3,1) both; }
+  @keyframes shockring { from { transform: scale(.25); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+  #bolt { display: none; mix-blend-mode: screen; }
+  .ov-lightning #bolt { display: block; }
+  #root.lite #bolt { display: none; }
+
   /* ---------- เอฟเฟกต์มิติ ---------- */
   @keyframes e-warp { from { opacity: 0; transform: scale(1.08); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
   @keyframes e-ripple { from { opacity: 0; transform: scale(.96); } 20% { opacity: 1; } to { opacity: 1; transform: none; } }
@@ -271,10 +295,10 @@
   .exiting-blackhole #hole { display: block; animation: holegrow 1s ease-in forwards; }
   @keyframes holegrow { 0% { transform: scale(0); } 70% { transform: scale(18); } 100% { transform: scale(60); } }
   #echoA, #echoB { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .0; }
-  .ov-echo.go #echoA { animation: echoA 2.4s ease-in-out infinite alternate; filter: hue-rotate(80deg) saturate(2); }
-  .ov-echo.go #echoB { animation: echoB 3.1s ease-in-out infinite alternate; filter: hue-rotate(-80deg) saturate(2); }
-  @keyframes echoA { from { opacity: .15; transform: translate(-14px, -6px) scale(1.02); } to { opacity: .45; transform: translate(18px, 8px) scale(1.06); } }
-  @keyframes echoB { from { opacity: .15; transform: translate(14px, 6px) scale(1.01); } to { opacity: .4; transform: translate(-18px, -8px) scale(1.05); } }
+  .ov-echo.go #echoA { animation: echoA 2.4s ease-in-out infinite alternate; filter: hue-rotate(60deg) saturate(1.6) brightness(1.2); }
+  .ov-echo.go #echoB { animation: echoB 3.1s ease-in-out infinite alternate; filter: hue-rotate(-60deg) saturate(1.6) brightness(1.2); }
+  @keyframes echoA { from { opacity: .12; transform: translate(-8px, -3px) scale(1.01); } to { opacity: .4; transform: translate(12px, 5px) scale(1.04); } }
+  @keyframes echoB { from { opacity: .12; transform: translate(8px, 3px) scale(1.0); } to { opacity: .36; transform: translate(-12px, -5px) scale(1.035); } }
   #loop { position: relative; }
   #root.lite #spiralcv, #root.lite #portalcv, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
@@ -299,6 +323,7 @@
 <div id="root">
   <div id="backdrop"></div>
   <canvas id="spiralcv"></canvas>
+  <div id="atmo"></div>
   <div id="fog"><i></i><i></i></div>
   <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
@@ -315,6 +340,8 @@
   <div id="noise"></div>
   <div id="flashlayer"></div>
   <div id="lightning"></div>
+  <canvas id="bolt"></canvas>
+  <div id="shock"></div>
   <div id="strobe"></div>
   <div id="rays"></div>
   <div id="film"></div>
@@ -604,6 +631,42 @@ function exitFxRun() {
   return dur;
 }
 
+
+// ---------- ฟ้าผ่าแบบมีสายฟ้าแตกกิ่ง ----------
+function startLightning() {
+  const cv = $("bolt"); if (!cv || root.classList.contains("lite")) return;
+  const ctx = cv.getContext("2d"), W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const flashEl = $("lightning");
+  const seg = (x1, y1, x2, y2, off, out) => {
+    if (off < 3) { out.push([x1, y1, x2, y2]); return; }
+    const mx = (x1 + x2) / 2 + (Math.random() - .5) * off, my = (y1 + y2) / 2 + (Math.random() - .5) * off * .3;
+    seg(x1, y1, mx, my, off / 2, out); seg(mx, my, x2, y2, off / 2, out);
+  };
+  function strike() {
+    if (stopFx) return;
+    const x0 = W * (.15 + Math.random() * .7), x1 = x0 + (Math.random() - .5) * W * .25, y1 = H * (.55 + Math.random() * .35);
+    const main = []; seg(x0, -10, x1, y1, W * .18, main);
+    const branches = [];
+    for (let i = 0; i < 3; i++) { const s = main[Math.floor(Math.random() * main.length * .8)]; if (!s) continue; const b = []; seg(s[2], s[3], s[2] + (Math.random() - .5) * W * .3, s[3] + H * (.15 + Math.random() * .25), W * .1, b); branches.push(b); }
+    const flick = [0, 70, 130, 210];
+    flick.forEach((t, k) => setTimeout(() => {
+      ctx.clearRect(0, 0, W, H);
+      if (k === 1 || k === 3) { return; }
+      const draw = (segs, w, a) => {
+        ctx.lineCap = "round"; ctx.shadowColor = "rgba(150,190,255,1)"; ctx.shadowBlur = 24;
+        ctx.strokeStyle = `rgba(160,200,255,${a * .55})`; ctx.lineWidth = w * 4; ctx.beginPath(); segs.forEach((s) => { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }); ctx.stroke();
+        ctx.shadowBlur = 8; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = w; ctx.beginPath(); segs.forEach((s) => { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }); ctx.stroke();
+      };
+      draw(main, 2.4, 1); branches.forEach((b) => draw(b, 1.2, .8));
+      flashEl.animate([{ opacity: k ? .35 : .75 }, { opacity: 0 }], { duration: k ? 160 : 260, easing: "ease-out" });
+    }, t));
+    setTimeout(() => ctx.clearRect(0, 0, W, H), 420);
+    setTimeout(strike, 4500 + Math.random() * 5500);
+  }
+  setTimeout(strike, 1200);
+}
+
 // ---------- ปิดโมดัล ----------
 let closing = false;
 function close(fromClick) {
@@ -659,10 +722,10 @@ addEventListener("resize", resize);
 resize();
 
 const TYPES = {
-  embers:   { n: 70,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.3, .3), vy: -rnd(.8, 2.4), r: rnd(1, 3), life: rnd(200, 460), c: pick(["255,140,30", "255,190,70", "255,80,20"]), sway: rnd(.2, .9), a: .9 }) },
-  snow:     { n: 120, mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.2, .2), vy: rnd(.6, 1.8), r: rnd(1, 3.5), life: 1500, c: "255,255,255", sway: rnd(.3, 1), a: .85 }) },
-  blood:    { n: 70,  mode: "streak", make: () => ({ x: rnd(0, W), y: -20, vx: 0, vy: rnd(5, 11), r: rnd(1.5, 3), len: rnd(1.2, 2.2), life: 600, c: "170,0,0", a: .85 }) },
-  rain:     { n: 170, mode: "streak", make: () => ({ x: rnd(0, W + 200), y: -30, vx: -2.5, vy: rnd(14, 22), r: 1, len: 1.2, life: 300, c: "170,200,255", a: .45 }) },
+  embers:   { n: 95,  mode: "ember",  add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.5, .5), vy: -rnd(.9, 2.8), r: rnd(1.4, 4.2), life: rnd(220, 520), c: "255,140,30", sway: rnd(.5, 1.6), a: 1, fl: rnd(.1, .35) }) },
+  snow:     { n: 150, mode: "flake",  make: () => { const z = Math.random(); return { x: rnd(0, W), y: -10, vx: rnd(-.5, .1) - z * .3, vy: .5 + z * 2.1, r: 1 + z * 3.6, life: 1600, c: "255,255,255", sway: rnd(.4, 1.2) + z, a: .45 + z * .5, z }; } },
+  blood:    { n: 60,  mode: "drop",   make: () => ({ x: rnd(0, W), y: -30, vx: 0, vy: rnd(5, 11), r: rnd(1.8, 3.4), len: rnd(2.5, 5), life: 700, c: "150,0,10", a: .9 }) },
+  rain:     { n: 260, mode: "streak", splash: true, make: () => ({ x: rnd(0, W + 300), y: -30, vx: -3.4, vy: rnd(16, 26), r: rnd(.7, 1.5), len: rnd(1, 1.8), life: 400, c: "175,205,255", a: rnd(.3, .65), ground: H - rnd(0, H * .14) }) },
   ash:      { n: 90,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.8, -.1), vy: rnd(.3, 1), r: rnd(1, 2.6), life: 1200, c: "190,190,190", sway: rnd(.3, 1), a: .6 }) },
   sparkles: { n: 55,  mode: "spark",  add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: rnd(-.15, .15), r: rnd(1.5, 4), life: rnd(70, 150), c: pick(["255,235,150", "255,255,255", "255,210,90"]), a: 1 }) },
   wisps:    { n: 26,  mode: "orb",    add: true,  make: () => ({ x: rnd(0, W), y: H + 30, vx: rnd(-.2, .2), vy: -rnd(.3, .9), r: rnd(8, 22), life: rnd(400, 800), c: pick(["150,210,255", "210,235,255", "170,190,255"]), sway: rnd(.4, 1.2), a: .35 }) },
@@ -674,7 +737,7 @@ const TYPES = {
 };
 
 const T = TYPES[cfg.particles];
-let parts = [];
+let parts = [], splashes = [];
 function spawn(initial) {
   const p = T.make();
   p.age = 0; p.seed = Math.random() * 100;
@@ -695,9 +758,25 @@ function frame() {
     p.age++;
     p.x += p.vx + Math.sin(p.age * .03 + p.seed) * (p.sway || 0) * .5;
     p.y += p.vy;
+    if (T.splash && p.ground && p.y > p.ground) { splashes.push({ x: p.x, y: p.y, t: 0 }); if (splashes.length > 140) splashes.shift(); parts[i] = p = spawn(false); }
     if (p.age > p.life || p.y > H + 40 || p.y < -60 || p.x < -60 || p.x > W + 60) { parts[i] = p = spawn(false); }
     let a = p.a * Math.max(0, Math.min(1, p.age / 40, (p.life - p.age) / 40));
-    if (T.mode === "dot") {
+    if (T.mode === "ember") {
+      const k = Math.min(1, p.age / p.life), fl = .65 + .35 * Math.sin(p.age * (.3 + p.fl) + p.seed);
+      const g = Math.round(200 - k * 150), bb = Math.round(90 - k * 80), r = p.r * (1.15 - k * .55);
+      const al = a * fl * (1 - k * .45);
+      const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5);
+      gr.addColorStop(0, `rgba(255,${g + 40},${bb + 60},${al})`); gr.addColorStop(.25, `rgba(255,${g},${bb},${al * .55})`); gr.addColorStop(1, `rgba(255,${Math.max(30, g - 80)},0,0)`);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r * 5, 0, 6.283); ctx.fill();
+    } else if (T.mode === "flake") {
+      if (p.r > 2.4) { const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.6); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.5, `rgba(255,255,255,${a * .6})`); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.6, 0, 6.283); ctx.fill(); }
+      else { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    } else if (T.mode === "drop") {
+      ctx.strokeStyle = `rgba(${p.c},${a * .7})`; ctx.lineWidth = p.r * .8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - p.vy * p.len); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.25, 0, 6.283); ctx.fill();
+      ctx.fillStyle = `rgba(255,170,170,${a * .55})`; ctx.beginPath(); ctx.arc(p.x - p.r * .4, p.y - p.r * .4, p.r * .38, 0, 6.283); ctx.fill();
+    } else if (T.mode === "dot") {
       ctx.fillStyle = `rgba(${p.c},${a})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       if (T.add) { ctx.fillStyle = `rgba(${p.c},${a * .18})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.283); ctx.fill(); }
@@ -713,6 +792,15 @@ function frame() {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2);
       g.addColorStop(0, `rgba(${p.c},${a})`); g.addColorStop(1, `rgba(${p.c},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2, 0, 6.283); ctx.fill();
+    }
+  }
+  if (T.splash) {                                                   // ระลอกฝนกระทบพื้น
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i]; s.t++;
+      if (s.t > 14) { splashes.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(190,215,255,${.45 * (1 - s.t / 14)})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, 2 + s.t * .9, (2 + s.t * .9) * .35, 0, 0, 6.283); ctx.stroke();
     }
   }
   requestAnimationFrame(frame);
@@ -931,6 +1019,8 @@ function start() {
   if (cfg.entrance === "shatter") shatterIn(edur);
   if (cfg.entrance === "portal") startPortal(edur);
   if (cfg.overlays.includes("spiral")) startSpiral();
+  if (cfg.overlays.includes("lightning")) startLightning();
+  if (impact > 0) setTimeout(() => root.classList.add("shockgo"), Math.round(edur * impact * 1000));
   if (window.__startTyping) window.__startTyping();
   if (T) { cv.style.cssText = ""; requestAnimationFrame(frame); }
   if (cfg.overlays.includes("shake")) {
