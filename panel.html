@@ -238,6 +238,7 @@
     <div class="grid">
       <label>ตอนปรากฏ <select id="entrance"></select></label>
       <label>วนต่อเนื่อง <select id="loop"></select></label>
+      <label>ตอนปิดภาพ <select id="exitFx"></select></label>
     </div>
   </details>
 
@@ -379,7 +380,7 @@ import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
-const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim", "soundSync"];
+const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim", "soundSync", "exitFx"];
 const errText = (e) => (e && e.message) || String(e);
 
 let OBR = null, myId = "", myRole = "", players = [];

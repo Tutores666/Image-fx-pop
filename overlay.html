@@ -248,6 +248,41 @@
     95% { transform: translate(8px, 2px) skewX(5deg); filter: contrast(1.6) drop-shadow(4px 0 0 rgba(0,255,255,.8)); }
   }
   #root.lite #cctv .rec::before, #root.lite.ov-glitchcam #stage { animation: none !important; }
+
+  /* ---------- เอฟเฟกต์มิติ ---------- */
+  @keyframes e-warp { from { opacity: 0; transform: scale(1.08); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes e-ripple { from { opacity: 0; transform: scale(.96); } 20% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes e-vortex { 0% { opacity: 0; transform: rotate(-900deg) scale(.02); filter: blur(14px) hue-rotate(90deg); }
+                        55% { opacity: 1; filter: blur(5px) hue-rotate(30deg); }
+                        100% { opacity: 1; transform: none; filter: blur(0) hue-rotate(0); } }
+  @keyframes e-portal { 0% { opacity: 1; transform: scale(.5); clip-path: circle(0% at 50% 50%); filter: brightness(3); }
+                        35% { opacity: 1; clip-path: circle(0% at 50% 50%); }
+                        100% { opacity: 1; transform: none; clip-path: circle(150% at 50% 50%); filter: brightness(1); } }
+  @keyframes e-shatter { from { opacity: 1; } to { opacity: 1; } }
+  @keyframes x-blackhole { 0% { opacity: 1; transform: none; filter: none; } 60% { opacity: 1; filter: brightness(.35) blur(2px); }
+                           100% { opacity: 0; transform: scale(0) rotate(540deg); filter: brightness(0) blur(8px); } }
+  @keyframes x-vortex { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: rotate(900deg) scale(.02); filter: blur(10px) hue-rotate(120deg); } }
+  @keyframes x-warp { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.25); filter: blur(18px) saturate(2); } }
+  #portalring, #hole, #spiral { display: none; position: absolute; pointer-events: none; }
+  .ov-spiral #spiral { display: block; inset: -20%; opacity: .5; mix-blend-mode: screen;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(160,110,255,.55) 0deg 12deg, transparent 12deg 30deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 5%, #000 30%, transparent 75%); mask-image: radial-gradient(circle, transparent 5%, #000 30%, transparent 75%);
+    animation: spiralspin 14s linear infinite; }
+  @keyframes spiralspin { to { transform: rotate(360deg) scale(1.15); } }
+  #root #portalring { left: 50%; top: 50%; width: min(78vmin, 640px); height: min(78vmin, 640px); margin: calc(min(78vmin, 640px) / -2) 0 0 calc(min(78vmin, 640px) / -2); border-radius: 50%;
+    border: 6px solid rgba(190,150,255,.95); box-shadow: 0 0 40px 10px rgba(150,90,255,.8), inset 0 0 50px 8px rgba(150,90,255,.7); opacity: 0; }
+  .go[data-entrance=portal] #portalring { display: block; animation: ringin 2.2s ease-out forwards; }
+  @keyframes ringin { 0% { opacity: 0; transform: scale(0) rotate(0); } 30% { opacity: 1; transform: scale(1) rotate(120deg); } 75% { opacity: 1; transform: scale(1.05) rotate(240deg); } 100% { opacity: 0; transform: scale(1.35) rotate(300deg); } }
+  #root #hole { left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #000; box-shadow: 0 0 60px 30px #000, 0 0 0 4px rgba(150,90,255,.7); z-index: 8; }
+  .exiting-blackhole #hole { display: block; animation: holegrow 1s ease-in forwards; }
+  @keyframes holegrow { 0% { transform: scale(0); } 70% { transform: scale(18); } 100% { transform: scale(60); } }
+  #echoA, #echoB { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .0; }
+  .ov-echo.go #echoA { animation: echoA 2.4s ease-in-out infinite alternate; filter: hue-rotate(80deg) saturate(2); }
+  .ov-echo.go #echoB { animation: echoB 3.1s ease-in-out infinite alternate; filter: hue-rotate(-80deg) saturate(2); }
+  @keyframes echoA { from { opacity: .15; transform: translate(-14px, -6px) scale(1.02); } to { opacity: .45; transform: translate(18px, 8px) scale(1.06); } }
+  @keyframes echoB { from { opacity: .15; transform: translate(14px, 6px) scale(1.01); } to { opacity: .4; transform: translate(-18px, -8px) scale(1.05); } }
+  #loop { position: relative; }
+  #root.lite #spiral, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
     background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
     padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
@@ -266,16 +301,20 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="warpF" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence id="warpT" type="fractalNoise" baseFrequency="0.01 0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap id="warpD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="root">
   <div id="backdrop"></div>
   <div id="fog"><i></i><i></i></div>
   <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
-    <div id="enter"><div id="loop"><img id="pic" alt=""></div><div id="caption"></div></div>
+    <div id="enter"><div id="loop"><img id="echoA" alt=""><img id="echoB" alt=""><img id="pic" alt=""></div><div id="caption"></div></div>
   </div>
   <div id="fogfront"><i></i><i></i><i></i></div>
   <div id="fogfloor"><i></i><i></i></div>
+  <div id="spiral"></div>
   <canvas id="fx"></canvas>
+  <div id="portalring"></div>
+  <div id="hole"></div>
   <div id="vignette"></div>
   <div id="redpulse"></div>
   <div id="scan"></div>
@@ -310,7 +349,7 @@ const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
 // ---------- ตั้งค่าตาม config ----------
-const EDUR = { fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
+const EDUR = { warp: 2.2, ripple: 2.6, vortex: 1.9, portal: 2.2, shatter: 1.7, fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
 const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear" };
 const edur = EDUR[cfg.entrance] || 1;
 const _yt0 = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null;
@@ -362,6 +401,57 @@ function fit() {
   pic.style.height = Math.round(pic.naturalHeight * s) + "px";
 }
 
+
+// ---------- เอฟเฟกต์มิติ ----------
+function warpAnim(kind, dur, outward) {
+  const lite = root.classList.contains("lite");
+  const T = document.getElementById("warpT"), D = document.getElementById("warpD");
+  if (lite || !T || !D) return;
+  const maxS = kind === "ripple" ? 110 : 160, bf = kind === "ripple" ? [0.004, 0.012] : [0.012, 0.03];
+  loopEl.style.filter = "url(#warpF)";
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / (dur * 1000)), k = outward ? p : 1 - p;
+    const wob = Math.sin(p * 18) * .004;
+    T.setAttribute("baseFrequency", (bf[0] + wob).toFixed(4) + " " + (bf[1] + wob).toFixed(4));
+    D.setAttribute("scale", (maxS * k * k).toFixed(1));
+    if (p < 1) requestAnimationFrame(tick); else if (!outward) loopEl.style.filter = "";
+  })(performance.now());
+}
+function shatterIn(dur) {
+  if (root.classList.contains("lite")) return;
+  const w = pic.offsetWidth, h = pic.offsetHeight; if (!w || !h) return;
+  const COLS = 6, ROWS = 5, wrap = document.createElement("div");
+  wrap.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;pointer-events:none;`;
+  const flt = getComputedStyle(pic).filter;
+  pic.style.visibility = "hidden";
+  const pieces = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const d = document.createElement("div"), pw = w / COLS, ph = h / ROWS;
+    d.style.cssText = `position:absolute;left:${c * pw}px;top:${r * ph}px;width:${pw + 1}px;height:${ph + 1}px;background:url("${pic.src}") ${-c * pw}px ${-r * ph}px / ${w}px ${h}px no-repeat;${flt && flt !== "none" ? "filter:" + flt + ";" : ""}`;
+    wrap.appendChild(d); pieces.push(d);
+  }
+  loopEl.appendChild(wrap);
+  let done = 0;
+  pieces.forEach((d) => {
+    const a = d.animate([
+      { opacity: 0, transform: `translate(${(Math.random() - .5) * w * 1.4}px, ${(Math.random() - .5) * h * 1.4}px) rotate(${(Math.random() - .5) * 360}deg) scale(${.3 + Math.random() * .6})` },
+      { opacity: 1, transform: "none" },
+    ], { duration: dur * 1000 * (.7 + Math.random() * .3), delay: Math.random() * dur * 250, easing: "cubic-bezier(.2,.9,.25,1)", fill: "both" });
+    a.onfinish = () => { if (++done === pieces.length) { pic.style.visibility = ""; wrap.remove(); } };
+  });
+  setTimeout(() => { pic.style.visibility = ""; wrap.remove(); }, dur * 1000 + 600);
+}
+function exitFxRun() {
+  const fx = cfg.exitFx;
+  if (!fx || fx === "fade") return 0;
+  const dur = fx === "blackhole" ? 1.1 : 1;
+  enter.style.animation = `x-${fx} ${dur}s ease-in forwards`;
+  if (fx === "blackhole") root.classList.add("exiting-blackhole");
+  if (fx === "warp") warpAnim("warp", dur, true);
+  return dur;
+}
+
 // ---------- ปิดโมดัล ----------
 let closing = false;
 function close(fromClick) {
@@ -370,13 +460,14 @@ function close(fromClick) {
   // GM คลิกปิด = ปิดให้ทุกคน (ถ้าเป็นการโชว์ให้ทุกคน)
   if (fromClick && role === "GM" && cfg.all) { sendCtl("closeall"); return; }
   closing = true;
-  root.classList.add("leaving");
+  const xd = exitFxRun();
+  setTimeout(() => root.classList.add("leaving"), xd ? Math.round(xd * 800) : 0);
   stopFx = true;
   fadeAudio();
   setTimeout(() => {
     try { if (ac) ac.close(); } catch (e) {}
     forceClose();
-  }, 700);
+  }, 700 + Math.round(xd * 1000));
 }
 // ปิดให้ได้แน่ๆ: สั่ง background ซ้ำ ถ้ายังค้างจะมีปุ่ม ✕ ให้กดเอง
 let closeTries = 0;
@@ -423,6 +514,7 @@ const TYPES = {
   ash:      { n: 90,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.8, -.1), vy: rnd(.3, 1), r: rnd(1, 2.6), life: 1200, c: "190,190,190", sway: rnd(.3, 1), a: .6 }) },
   sparkles: { n: 55,  mode: "spark",  add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: rnd(-.15, .15), r: rnd(1.5, 4), life: rnd(70, 150), c: pick(["255,235,150", "255,255,255", "255,210,90"]), a: 1 }) },
   wisps:    { n: 26,  mode: "orb",    add: true,  make: () => ({ x: rnd(0, W), y: H + 30, vx: rnd(-.2, .2), vy: -rnd(.3, .9), r: rnd(8, 22), life: rnd(400, 800), c: pick(["150,210,255", "210,235,255", "170,190,255"]), sway: rnd(.4, 1.2), a: .35 }) },
+  bubbles:  { n: 40,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.2, .2), vy: -rnd(.6, 1.6), r: rnd(3, 9), life: rnd(300, 600), c: "190,230,255", sway: rnd(.6, 1.6), a: .45 }) },
   petals:   { n: 55,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.4, .4), vy: rnd(.7, 1.6), r: rnd(3, 6), life: 1500, c: pick(["255,170,200", "255,205,220", "250,140,180"]), sway: rnd(.8, 2), a: .8 }) },
   leaves:   { n: 45,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.5, .2), vy: rnd(.8, 1.9), r: rnd(3, 6), life: 1500, c: pick(["200,110,30", "170,80,20", "220,160,40", "130,70,20"]), sway: rnd(1, 2.4), a: .85 }) },
   dust:     { n: 70,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.15, .15), vy: rnd(-.2, .15), r: rnd(.8, 2.2), life: rnd(200, 500), c: "255,240,200", sway: rnd(.2, .6), a: .55 }) },
@@ -683,6 +775,8 @@ function start() {
   playSound();
   enter.style.animation = `e-${cfg.entrance} ${edur}s ${EASE[cfg.entrance] || "cubic-bezier(.2,.8,.2,1)"} both`;
   root.classList.add("go");
+  if (cfg.entrance === "warp" || cfg.entrance === "ripple") warpAnim(cfg.entrance, edur, false);
+  if (cfg.entrance === "shatter") shatterIn(edur);
   if (window.__startTyping) window.__startTyping();
   if (T) { cv.style.cssText = ""; requestAnimationFrame(frame); }
   if (cfg.overlays.includes("shake")) {
@@ -728,6 +822,8 @@ pic.onerror = () => {
   addEventListener("load", () => requestAnimationFrame(tick));
   pic.addEventListener("load", () => { t0 = 0; n = 0; requestAnimationFrame(tick); }, { once: true });
 })();
+const loopEl = $("loop");
+if (cfg.overlays.includes("echo") && cfg.src) { $("echoA").src = cfg.src; $("echoB").src = cfg.src; } else { $("echoA").remove(); $("echoB").remove(); }
 if (cfg.src) pic.src = cfg.src; else pic.onerror();
 </script>
 </body>

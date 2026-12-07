@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.12.0";
+export const VERSION = "1.13.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -63,6 +63,17 @@ export const OPTIONS = {
     ["creep", "คืบคลานเข้ามาจากความมืด (ช้า)"],
     ["wipe", "เปิดม่านจากซ้ายไปขวา"],
     ["iris", "วงกลมขยายจากกลางจอ"],
+    ["warp", "บิดเบือนมิติ (ภาพคลื่นแล้วนิ่ง)"],
+    ["ripple", "คลื่นกระเพื่อมใหญ่"],
+    ["vortex", "วังวนดูดเข้ามา"],
+    ["portal", "ประตูมิติเปิดออก"],
+    ["shatter", "เศษภาพรวมตัวกัน"],
+  ],
+  exitFx: [
+    ["fade", "ค่อยๆ จางหาย"],
+    ["blackhole", "หลุมดำกลืนภาพ"],
+    ["vortex", "วังวนดูดหาย"],
+    ["warp", "บิดเบือนแล้วสลาย"],
   ],
   loop: [
     ["none", "ไม่มี"],
@@ -129,6 +140,7 @@ export const OPTIONS = {
     ["petals", "กลีบดอกไม้ร่วง"],
     ["leaves", "ใบไม้ร่วง"],
     ["dust", "ฝุ่นลอยในแสง"],
+    ["bubbles", "ฟองอากาศ"],
   ],
   backdrop: [
     ["none", "ไม่มี (โปร่งใส)"],
@@ -171,6 +183,8 @@ export const OPTIONS = {
     ["letterbox", "แถบดำแบบหนัง"],
     ["godrays", "ลำแสงส่องลงมา"],
     ["strobe", "ไฟกะพริบ"],
+    ["spiral", "วังวนมิติด้านหลัง"],
+    ["echo", "ภาพซ้อนเหลื่อมมิติ"],
   ],
   soundSync: [
     ["auto", "อัตโนมัติ (เสียงของฉันเริ่มทันที)"],
@@ -201,6 +215,7 @@ export const DEFAULTS = {
   soundUrl: "",
   soundLoop: false,
   soundSync: "auto",
+  exitFx: "fade",
 };
 
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
@@ -237,6 +252,13 @@ export const PRESETS = [
   { id: "hacker", cat: "ไซไฟ / สมัยใหม่", label: "💻 แฮ็ก/ระบบพัง", cfg: { entrance: "glitch", loop: "glitch", filter: "neon", particles: "none", backdrop: "black", overlays: ["glitchcam", "scanlines", "noise"], duration: 6, sound: "glitch" } },
   { id: "neon", cat: "ไซไฟ / สมัยใหม่", label: "🌃 นีออน", cfg: { entrance: "wipe", loop: "pulse", filter: "neon", particles: "rain", backdrop: "purple", overlays: ["scanlines", "vignette"], duration: 7, sound: "whoosh" } },
   { id: "news", cat: "ทั่วไป", label: "🎥 หนังเก่า/ภาพถ่าย", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["oldfilm", "letterbox"], duration: 7, sound: "none" } },
+  { id: "dimrift", cat: "มิติ / วาร์ป", label: "🌀 รอยแยกมิติ", cfg: { entrance: "warp", exitFx: "warp", loop: "eerie", filter: "neon", particles: "sparkles", backdrop: "purple", overlays: ["spiral", "echo", "vignette"], duration: 8, sound: "whoosh" } },
+  { id: "portalopen", cat: "มิติ / วาร์ป", label: "🚪 ประตูมิติ", cfg: { entrance: "portal", exitFx: "vortex", loop: "breathe", filter: "holy", particles: "wisps", backdrop: "purple", overlays: ["spiral", "flash", "vignette"], duration: 8, sound: "whoosh" } },
+  { id: "blackhole", cat: "มิติ / วาร์ป", label: "🕳️ หลุมดำ", cfg: { entrance: "vortex", exitFx: "blackhole", loop: "pulse", filter: "noir", particles: "ash", backdrop: "black", overlays: ["spiral", "vignette", "shake"], duration: 7, sound: "drone" } },
+  { id: "shatterfx", cat: "มิติ / วาร์ป", label: "💎 ภาพแตกรวมร่าง", cfg: { entrance: "shatter", exitFx: "warp", loop: "none", filter: "ice", particles: "sparkles", backdrop: "cold", overlays: ["flash", "vignette"], duration: 7, sound: "impact" } },
+  { id: "underwater", cat: "มิติ / วาร์ป", label: "🌊 ใต้น้ำ/ภาพเหลว", cfg: { entrance: "ripple", exitFx: "warp", loop: "sway", filter: "ice", particles: "bubbles", backdrop: "cold", overlays: ["echo", "vignette"], duration: 8, sound: "wind" } },
+  { id: "devoured", cat: "มิติ / วาร์ป", label: "👁️ ถูกกลืน", cfg: { entrance: "creep", exitFx: "blackhole", loop: "creepLoop", filter: "horror", particles: "none", backdrop: "black", overlays: ["spiral", "fogheavy", "redpulse"], duration: 8, sound: "heartbeat" } },
+  { id: "realityglitch", cat: "มิติ / วาร์ป", label: "📺 ความจริงพัง", cfg: { entrance: "ripple", exitFx: "warp", loop: "glitch", filter: "vhs", particles: "none", backdrop: "black", overlays: ["glitchcam", "echo", "scanlines"], duration: 6, sound: "glitch" } },
 ];
 
 // เสียงที่เข้ากับแต่ละพรีเซ็ต
@@ -264,6 +286,7 @@ export function sanitize(c) {
     soundUrl,
     soundLoop: c.soundLoop === true,
     soundSync: pick("soundSync", DEFAULTS.soundSync),
+    exitFx: pick("exitFx", DEFAULTS.exitFx),
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
     captionFont: pick("captionFont", DEFAULTS.captionFont),
