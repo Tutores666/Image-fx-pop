@@ -68,14 +68,40 @@
   .cact { display: flex; gap: 3px; flex: none; }
   .cact button { padding: 3px 6px; font-size: 12px; min-width: 26px; }
   .cact .go { background: var(--acc); border-color: var(--acc); color: #fff; }
-  .fhead { width: 100%; text-align: left; margin: 6px 0 0; padding: 6px 10px; font-size: 12px; font-weight: 600; background: #26305a; border: 1px solid var(--line); }
   .mvsel { width: auto; max-width: 150px; padding: 3px 4px; font-size: 11px; margin-right: auto; }
   .mvnew { margin-right: auto; font-size: 11px; padding: 3px 6px; }
-  #folderTools input { flex: 1; min-width: 0; }
-  #folderTools button { padding: 4px 8px; font-size: 11px; white-space: nowrap; }
-  #cueChips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
-  #cueChips button { padding: 3px 10px; font-size: 11px; border-radius: 12px; }
-  #cueChips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #2a2f4d; cursor: pointer; border: 2px solid transparent; }
+  .tile.sel { border-color: var(--acc); }
+  .tile.drop { border-color: #ffcc33; background: #3b3a5c; }
+  .tile.inq { box-shadow: 0 0 0 2px #ffcc33 inset; }
+  .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile.folder { background: #353a55; }
+  .tname { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 4px 4px 7px; display: flex; align-items: center; justify-content: space-between; gap: 2px; font-size: 11px; font-weight: 600; background: linear-gradient(transparent, rgba(0,0,0,.88)); }
+  .tname span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tname .pen { background: none; border: 0; color: #fff; font-size: 13px; padding: 2px 4px; flex: none; cursor: pointer; }
+  .tbadge { position: absolute; left: 6px; top: 6px; z-index: 2; font-size: 10px; background: rgba(0,0,0,.45); border-radius: 8px; padding: 0 6px; }
+  .tstar { position: absolute; left: 6px; top: 4px; color: #ffcc33; text-shadow: 0 0 3px #000; font-size: 16px; }
+  .tkey { position: absolute; right: 6px; top: 6px; }
+  .tfold { position: absolute; left: 5px; top: 5px; font-size: 9px; background: rgba(0,0,0,.6); border-radius: 6px; padding: 0 5px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tstar ~ .tfold { top: 24px; }
+  .fshape { position: absolute; left: 50%; top: 42%; width: 66%; height: 50%; transform: translate(-50%, -50%); background: var(--fc); border-radius: 4px 8px 8px 8px; display: flex; align-items: center; justify-content: center; color: var(--ft); font-weight: 700; font-size: 20px; }
+  .fshape i { position: absolute; left: 0; top: -10px; width: 45%; height: 12px; background: var(--fc); border-radius: 6px 6px 0 0; }
+  .fshape b { position: relative; font-weight: 700; }
+  #cueCrumb { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  #cueCrumb .back { padding: 4px 10px; font-size: 12px; }
+  #cueCrumb .back.drop { border-color: #ffcc33; }
+  #cueFavBtn.on { background: #6b5200; border-color: #ffcc33; color: #ffcc33; }
+  #cueActBar { position: sticky; bottom: 0; margin-top: 10px; background: #1b1f36; border: 1px solid var(--acc); border-radius: 10px; padding: 8px; box-shadow: 0 -6px 14px rgba(0,0,0,.4); z-index: 5; }
+  #cueActBar .ahead { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; }
+  #cueActBar .ahead b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #cueActBar .ahead button { padding: 1px 8px; }
+  #cueActBar .arow { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
+  #cueActBar .arow button { padding: 5px 9px; font-size: 12px; }
+  #cueActBar .arow input { flex: 1; min-width: 0; }
+  #cueActBar .go { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; flex: 1; }
+  #cueActBar .starb.on { color: #ffcc33; }
+  #cueActBar .mvsel { max-width: 150px; flex: 1; }
   #cueQ { flex: 1; min-width: 0; }
   .cue { flex-wrap: wrap; }
   .cue .ctop { display: flex; gap: 8px; align-items: center; width: 100%; }
@@ -323,12 +349,13 @@
   <h2>ฉากทั้งหมด</h2>
   <div class="row" style="gap:6px;margin-bottom:6px">
     <input type="text" id="cueQ" placeholder="ค้นหาชื่อฉาก / โฟลเดอร์">
+    <button id="cueFavBtn" type="button" title="แสดงเฉพาะที่ติดดาว" style="flex:none;padding:4px 10px">★</button>
     <select id="cueSort" style="max-width:118px"><option value="manual">เรียงเอง</option><option value="recent">ใช้ล่าสุด</option><option value="new">เซฟล่าสุด</option><option value="name">ชื่อ ก-ฮ</option></select>
   </div>
-  <div id="cueChips"></div>
-  <div id="folderTools" class="row" hidden style="gap:6px;margin:-2px 0 8px"></div>
+  <div id="cueCrumb" hidden></div>
   <div id="cues"></div>
-  <div class="hint">ปุ่มลัด: กดเลข 1-9 บนคีย์บอร์ดตอนเปิดแผงนี้อยู่เพื่อส่งฉากที่ตั้งปุ่มไว้ · ปุ่ม N ส่งฉากถัดไปในคิว</div>
+  <div id="cueActBar" hidden></div>
+  <div class="hint">แตะภาพเพื่อเลือกฉาก (ดับเบิลคลิก = ส่งเลย) · แตะโฟลเดอร์เพื่อเปิด · ลากฉากไปวางบนโฟลเดอร์เพื่อย้าย · ปุ่มลัด: กดเลข 1-9 บนคีย์บอร์ดตอนเปิดแผงนี้อยู่เพื่อส่งฉากที่ตั้งปุ่มไว้ · ปุ่ม N ส่งฉากถัดไปในคิว</div>
 
   <details id="cueIO">
     <summary class="sm">สำรอง / นำเข้าฉากที่เซฟ</summary>
@@ -810,126 +837,153 @@ async function nextInQueue() {
 $("qNext").onclick = nextInQueue;
 $("qClear").onclick = () => { queue = []; renderCues(); };
 
+const FCOLORS = [["#cdbb30", "#2b2600"], ["#16161d", "#e8e8ee"], ["#4aa000", "#fff"], ["#a9a9a9", "#222"], ["#1f6bff", "#fff"], ["#b5702a", "#fff"], ["#c0392b", "#fff"], ["#8e44ad", "#fff"], ["#16a085", "#fff"], ["#e67e22", "#fff"]];
+const folderColor = (n) => { let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0; return FCOLORS[h % FCOLORS.length]; };
+let curFolder = "", sel = null; // sel = {k:"scene"|"folder", id}
+try { const f = JSON.parse(localStorage.getItem(FKEY) || "{}"); if (typeof f.d === "string") curFolder = f.d; } catch (e) {}
+const saveFilter2 = () => { try { localStorage.setItem(FKEY, JSON.stringify({ f: cueFilter, s: cueSort, d: curFolder })); } catch (e) {} };
+const saveFilterOrig = saveFilter; // (saveFilter เดิมไม่เก็บโฟลเดอร์ปัจจุบัน)
+function enterFolder(f) { curFolder = f; sel = null; saveFilter2(); renderCues(); }
+
 function renderCues() {
   const box = $("cues"); box.innerHTML = "";
   const all = getCues();
   $("cueCount").textContent = all.length ? `(${all.length})` : "";
-  // ตัวกรองโฟลเดอร์
   const folders = [...new Set(all.map((c) => c.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th"));
   $("cueFolders").innerHTML = ""; folders.forEach((f) => { const o = document.createElement("option"); o.value = f; $("cueFolders").appendChild(o); });
-  const chips = [["all", "ทั้งหมด"], ["fav", "★ ที่ชอบ"], ...folders.map((f) => ["f:" + f, f])];
-  if (folders.length && all.some((c) => !c.folder)) chips.push(["none", "ไม่มีโฟลเดอร์"]);
-  if (!chips.some((c) => c[0] === cueFilter)) cueFilter = "all";
-  const cb = $("cueChips"); cb.innerHTML = "";
-  if (all.length && chips.length > 2 || all.some((c) => c.fav)) chips.forEach(([k, t]) => {
-    const b = document.createElement("button"); b.textContent = t; b.className = k === cueFilter ? "on" : "";
-    b.onclick = () => { cueFilter = k; saveFilter(); renderCues(); };
-    cb.appendChild(b);
-  });
-  else cueFilter = "all";
-  // กรอง + เรียง
-  const q = cueQuery.trim().toLowerCase();
-  let list = all.map((c, i) => ({ c, i })).filter(({ c }) =>
-    (cueFilter === "all" || (cueFilter === "fav" && c.fav) || (cueFilter === "none" && !c.folder) || cueFilter === "f:" + c.folder) &&
-    (!q || (c.name + " " + (c.folder || "")).toLowerCase().includes(q)));
-  if (cueSort === "recent") list.sort((a, b) => (b.c.used || 0) - (a.c.used || 0));
-  else if (cueSort === "new") list.sort((a, b) => (b.c.at || 0) - (a.c.at || 0));
-  else if (cueSort === "name") list.sort((a, b) => a.c.name.localeCompare(b.c.name, "th"));
-  if (cueSort !== "manual") list.sort((a, b) => (b.c.fav ? 1 : 0) - (a.c.fav ? 1 : 0) || 0); // ★ ขึ้นก่อน (sort เสถียร)
+  if (curFolder && !folders.includes(curFolder)) curFolder = "";
+  if (sel && sel.k === "scene" && !all.some((c) => c.id === sel.id)) sel = null;
+  if (sel && sel.k === "folder" && !folders.includes(sel.id)) sel = null;
+  $("cueFavBtn").classList.toggle("on", cueFilter === "fav");
   renderQueue();
+  const crumb = $("cueCrumb"); crumb.innerHTML = ""; crumb.hidden = !curFolder;
+  const q = cueQuery.trim().toLowerCase();
+  if (curFolder && !q) {
+    const back = document.createElement("button"); back.className = "back"; back.type = "button"; back.textContent = "← ทั้งหมด";
+    back.title = "กลับ (ลากฉากมาวางเพื่อเอาออกจากโฟลเดอร์)";
+    const nm = document.createElement("span"); nm.textContent = "📁 " + curFolder;
+    back.onclick = () => enterFolder("");
+    dropTarget(back, "");
+    crumb.append(back, nm);
+  } else crumb.hidden = true;
+
   if (!all.length) {
     const e = document.createElement("div"); e.className = "empty";
     e.textContent = "ยังไม่มีฉากที่เซฟ ตั้งค่าในหน้า \"ตั้งค่า\" ให้พอใจ ใส่ชื่อ แล้วกด 'เซฟ' จะเรียกใช้ซ้ำได้ด้วยการกดปุ่มเดียว";
-    box.appendChild(e); return;
+    box.appendChild(e); renderActBar(); return;
   }
-  if (!list.length) {
-    const e = document.createElement("div"); e.className = "empty"; e.textContent = "ไม่พบฉากที่ตรงกับตัวกรอง"; box.appendChild(e); return;
+  const searching = !!q;
+  let scenes = all.map((c, i) => ({ c, i })).filter(({ c }) =>
+    (cueFilter !== "fav" || c.fav) &&
+    (searching ? (c.name + " " + (c.folder || "")).toLowerCase().includes(q) : (c.folder || "") === curFolder));
+  if (cueSort === "recent") scenes.sort((a, b) => (b.c.used || 0) - (a.c.used || 0));
+  else if (cueSort === "new") scenes.sort((a, b) => (b.c.at || 0) - (a.c.at || 0));
+  else if (cueSort === "name") scenes.sort((a, b) => a.c.name.localeCompare(b.c.name, "th"));
+  const showFolders = (!curFolder || searching) ? folders.filter((f) => searching ? f.toLowerCase().includes(q) : true) : [];
+  const grid = document.createElement("div"); grid.className = "tgrid";
+  showFolders.forEach((f) => {
+    const n = all.filter((c) => c.folder === f).length;
+    const [bg, fg] = folderColor(f);
+    const t = document.createElement("div"); t.className = "tile folder" + (sel && sel.k === "folder" && sel.id === f ? " sel" : ""); t.title = f; t.tabIndex = 0;
+    const badge = document.createElement("span"); badge.className = "tbadge"; badge.textContent = n;
+    const shape = document.createElement("div"); shape.className = "fshape"; shape.style.setProperty("--fc", bg); shape.style.setProperty("--ft", fg);
+    shape.innerHTML = "<i></i><b></b>"; shape.querySelector("b").textContent = Array.from(f).slice(0, 2).join("");
+    const nm = document.createElement("div"); nm.className = "tname";
+    const s = document.createElement("span"); s.textContent = f;
+    const pen = document.createElement("button"); pen.type = "button"; pen.className = "pen"; pen.textContent = "✎"; pen.title = "จัดการโฟลเดอร์";
+    pen.onclick = (e) => { e.stopPropagation(); sel = { k: "folder", id: f }; renderCues(); };
+    nm.append(s, pen);
+    t.append(badge, shape, nm);
+    t.onclick = () => enterFolder(f);
+    t.onkeydown = (e) => { if (e.key === "Enter") enterFolder(f); };
+    dropTarget(t, f);
+    grid.appendChild(t);
+  });
+  scenes.forEach(({ c }) => {
+    const t = document.createElement("div"); t.className = "tile scene" + (sel && sel.k === "scene" && sel.id === c.id ? " sel" : "") + (queue.includes(c.id) ? " inq" : ""); t.title = c.name; t.tabIndex = 0; t.draggable = true;
+    if (/^https?:\/\//i.test(c.cfg.src || "")) { const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.src = c.cfg.src; img.onerror = () => img.remove(); t.appendChild(img); }
+    if (c.fav) { const st = document.createElement("span"); st.className = "tstar"; st.textContent = "★"; t.appendChild(st); }
+    if (c.key) { const k = document.createElement("span"); k.className = "kbd tkey"; k.textContent = c.key; k.title = "ปุ่มลัด"; t.appendChild(k); }
+    if (searching && c.folder) { const f = document.createElement("span"); f.className = "tfold"; f.textContent = "📁 " + c.folder; t.appendChild(f); }
+    const nm = document.createElement("div"); nm.className = "tname";
+    const s = document.createElement("span"); s.textContent = c.name;
+    const pen = document.createElement("button"); pen.type = "button"; pen.className = "pen"; pen.textContent = "✎"; pen.title = "เมนูฉาก";
+    nm.append(s, pen);
+    t.appendChild(nm);
+    const pick = () => { sel = { k: "scene", id: c.id }; renderCues(); };
+    t.onclick = pick; t.onkeydown = (e) => { if (e.key === "Enter") pick(); };
+    t.ondblclick = () => fireCue(c);
+    t.ondragstart = (e) => { try { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; } catch (x) {} };
+    grid.appendChild(t);
+  });
+  box.appendChild(grid);
+  if (!showFolders.length && !scenes.length) {
+    const e = document.createElement("div"); e.className = "empty"; e.textContent = searching ? "ไม่พบฉากที่ตรงกับคำค้น" : cueFilter === "fav" ? "ยังไม่มีฉากที่ติดดาวที่นี่" : "โฟลเดอร์นี้ว่าง ลากฉากมาวาง หรือเลือกฉากแล้วใช้เมนู 📁 ย้ายเข้ามา";
+    box.appendChild(e);
   }
-  const canMove = cueSort === "manual" && (cueFilter === "all" || cueFilter.startsWith("f:")) && !q;
-  const buildRow = ({ c, i }) => {
-    const row = document.createElement("div"); row.className = "cue" + (queue.includes(c.id) ? " inq" : "");
-    const top = document.createElement("div"); top.className = "ctop";
-    const img = document.createElement("img"); img.className = "cthumb"; img.alt = ""; img.loading = "lazy";
-    if (/^https?:\/\//i.test(c.cfg.src || "")) img.src = c.cfg.src;
-    img.onerror = () => (img.style.visibility = "hidden");
-    const meta = document.createElement("div"); meta.className = "cmeta";
-    const nm = document.createElement("div"); nm.className = "cname"; nm.textContent = c.name; nm.title = c.name;
-    const sub = document.createElement("div"); sub.className = "csub";
-    if (c.key) { const k = document.createElement("span"); k.className = "kbd"; k.textContent = c.key; k.title = "ปุ่มลัด"; sub.appendChild(k); }
-    if (c.folder) { const f = document.createElement("span"); f.className = "fold"; f.textContent = c.folder; sub.appendChild(f); }
-    sub.appendChild(document.createTextNode([lab("entrance", c.cfg.entrance), lab("filter", c.cfg.filter), c.cfg.sound && c.cfg.sound !== "none" ? "มีเสียง" : "", c.t ? "เฉพาะบางคน" : ""].filter(Boolean).join(" · ")));
-    meta.append(nm, sub);
-    const star = document.createElement("button"); star.className = "star" + (c.fav ? " on" : ""); star.textContent = c.fav ? "★" : "☆"; star.title = "ที่ชอบ";
-    star.onclick = () => { const l = getCues(), x = l.find((y) => y.id === c.id); if (x) { x.fav = !x.fav; if (setCues(l)) renderCues(); } };
-    const go = document.createElement("button"); go.className = "go"; go.textContent = "▶"; go.title = "ส่งฉากนี้เลย"; go.onclick = () => fireCue(c);
-    top.append(img, meta, star, go);
-    const act = document.createElement("div"); act.className = "cact2";
-    const mkb = (txt, title, fn) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; b.onclick = fn; act.appendChild(b); return b; };
-    mkb(queue.includes(c.id) ? "อยู่ในคิว" : "+ คิว", "ต่อท้ายคิว", () => { queue.push(c.id); renderCues(); msg(`เพิ่ม "${c.name}" เข้าคิว กด N หรือปุ่มส่งถัดไป`); });
-    mkb("ดู", "ดูเฉพาะฉัน", async () => {
-      try { const cfg = sanitize(c.cfg); if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true); await doPreview(cfg); }
-      catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); }
-    });
-    mkb("✎ แก้", "โหลดมาแก้ไข (แก้ชื่อ โฟลเดอร์ ปุ่มลัดได้ด้วย)", () => loadCue(c));
-    if (canMove) { mkb("▲", "เลื่อนขึ้น", () => moveCue(i, -1)); mkb("▼", "เลื่อนลง", () => moveCue(i, 1)); }
-    const del = mkb("ลบ", "ลบ (กดสองครั้ง)", () => {
-      if (del.dataset.armed) { setCues(getCues().filter((x) => x.id !== c.id)); renderCues(); msg(`ลบฉาก "${c.name}" แล้ว`); return; }
-      del.dataset.armed = "1"; del.textContent = "ลบ?";
-      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบ"; } }, 3000);
-    });
-    // ย้ายโฟลเดอร์ได้ทันทีจากแถวนี้
-    const mv = document.createElement("select"); mv.className = "mvsel"; mv.title = "ย้ายไปโฟลเดอร์";
-    const addOpt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; mv.appendChild(o); };
-    addOpt("__", "📁 " + (c.folder || "ไม่มีโฟลเดอร์"));
-    if (c.folder) addOpt("", "↳ ไม่มีโฟลเดอร์");
-    folders.filter((f) => f !== c.folder).forEach((f) => addOpt("f:" + f, "↳ " + f));
-    addOpt("+", "＋ โฟลเดอร์ใหม่…");
-    mv.onchange = () => {
-      const v = mv.value;
-      if (v === "__") return;
-      if (v === "+") { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.placeholder = "ชื่อโฟลเดอร์ใหม่ แล้วกด Enter"; inp.className = "mvnew";
-        inp.onkeydown = (e) => { if (e.key === "Enter") setFolder(c.id, inp.value); else if (e.key === "Escape") renderCues(); };
-        inp.onblur = () => { if (inp.value.trim()) setFolder(c.id, inp.value); else renderCues(); };
-        mv.replaceWith(inp); inp.focus(); return; }
-      setFolder(c.id, v.startsWith("f:") ? v.slice(2) : "");
-    };
-    act.prepend(mv);
-    row.append(top, act);
-    return row;
-  };
-  const sameFolder = (a, b) => (a.c.folder || "") === (b.c.folder || "");
-  const grouped = cueFilter === "all" && !q && folders.length > 0;
-  if (!grouped) {
-    list.forEach((it) => box.appendChild(buildRow(it)));
-  } else {
-    let collapsed = []; try { collapsed = JSON.parse(localStorage.getItem("imagefx.cuefold.v1") || "[]"); } catch (e) {}
-    [...folders, ""].forEach((f) => {
-      const items = list.filter((it) => (it.c.folder || "") === f);
-      if (!items.length) return;
-      const closed = collapsed.includes(f);
-      const h = document.createElement("button"); h.className = "fhead"; h.type = "button";
-      h.textContent = `${closed ? "▸" : "▾"} ${f || "ไม่มีโฟลเดอร์"} (${items.length})`;
-      h.onclick = () => { const s = new Set(collapsed); s.has(f) ? s.delete(f) : s.add(f); try { localStorage.setItem("imagefx.cuefold.v1", JSON.stringify([...s])); } catch (e) {} renderCues(); };
-      box.appendChild(h);
-      if (!closed) items.forEach((it) => box.appendChild(buildRow(it)));
-    });
-  }
-  // เครื่องมือจัดการโฟลเดอร์ที่กำลังเปิดดู
-  const ft = $("folderTools"); ft.innerHTML = ""; ft.hidden = !cueFilter.startsWith("f:");
-  if (!ft.hidden) {
-    const name = cueFilter.slice(2);
-    const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.value = name; inp.title = "ชื่อโฟลเดอร์";
-    const ren = document.createElement("button"); ren.textContent = "เปลี่ยนชื่อ";
-    ren.onclick = () => renameFolder(name, inp.value);
-    const del = document.createElement("button"); del.textContent = "ลบโฟลเดอร์";
-    del.title = "ลบเฉพาะโฟลเดอร์ ฉากข้างในไม่หาย (กดสองครั้ง)";
-    del.onclick = () => {
-      if (del.dataset.armed) { renameFolder(name, ""); cueFilter = "all"; saveFilter(); renderCues(); return; }
+  renderActBar();
+}
+function dropTarget(el, folder) {
+  el.ondragover = (e) => { e.preventDefault(); el.classList.add("drop"); };
+  el.ondragleave = () => el.classList.remove("drop");
+  el.ondrop = (e) => { e.preventDefault(); el.classList.remove("drop"); let id = ""; try { id = e.dataTransfer.getData("text/plain"); } catch (x) {} if (id) setFolder(id, folder); };
+}
+function renderActBar() {
+  const bar = $("cueActBar"); bar.innerHTML = ""; bar.hidden = !sel;
+  if (!sel) return;
+  const mkb = (txt, title, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = title; if (cls) b.className = cls; b.onclick = fn; return b; };
+  const head = document.createElement("div"); head.className = "ahead";
+  const x = mkb("✕", "ปิดเมนู", () => { sel = null; renderCues(); });
+  if (sel.k === "folder") {
+    const name = sel.id; const [bg] = folderColor(name);
+    const t = document.createElement("b"); t.textContent = "📁 " + name; head.append(t, x);
+    const r = document.createElement("div"); r.className = "arow";
+    const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.value = name;
+    r.append(inp, mkb("เปลี่ยนชื่อ", "เปลี่ยนชื่อโฟลเดอร์", () => { sel = null; renameFolder(name, inp.value); }));
+    const del = mkb("ลบโฟลเดอร์", "ลบเฉพาะโฟลเดอร์ ฉากข้างในไม่หาย (กดสองครั้ง)", () => {
+      if (del.dataset.armed) { sel = null; renameFolder(name, ""); return; }
       del.dataset.armed = "1"; del.textContent = "ลบ? (ฉากไม่หาย)";
       setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบโฟลเดอร์"; } }, 3000);
-    };
-    ft.append(inp, ren, del);
+    });
+    r.append(del);
+    bar.append(head, r); return;
   }
+  const list = getCues(), i = list.findIndex((c) => c.id === sel.id), c = list[i];
+  if (!c) { bar.hidden = true; return; }
+  const t = document.createElement("b"); t.textContent = c.name; head.append(t, x);
+  const r1 = document.createElement("div"); r1.className = "arow";
+  r1.append(
+    mkb("▶ ส่งเลย", "ส่งฉากนี้ (ดับเบิลคลิกที่ภาพก็ได้)", () => fireCue(c), "go"),
+    mkb("ดู", "ดูเฉพาะฉัน", async () => { try { const cfg = sanitize(c.cfg); if (!cfg.src) return msg("ฉากนี้ไม่มีรูปที่ใช้ได้", true); await doPreview(cfg); } catch (e) { msg("เปิดภาพไม่สำเร็จ: " + errText(e), true); } }),
+    mkb(queue.includes(c.id) ? "อยู่ในคิว" : "+ คิว", "ต่อท้ายคิว", () => { queue.push(c.id); renderCues(); msg(`เพิ่ม "${c.name}" เข้าคิว กด N หรือปุ่มส่งถัดไป`); }),
+    mkb(c.fav ? "★" : "☆", "ที่ชอบ", () => { const l = getCues(), y = l.find((z) => z.id === c.id); if (y) { y.fav = !y.fav; if (setCues(l)) renderCues(); } }, c.fav ? "starb on" : "starb"),
+  );
+  const r2 = document.createElement("div"); r2.className = "arow";
+  const folders = [...new Set(list.map((z) => z.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th"));
+  const mv = document.createElement("select"); mv.className = "mvsel"; mv.title = "ย้ายไปโฟลเดอร์";
+  const addOpt = (v, t2) => { const o = document.createElement("option"); o.value = v; o.textContent = t2; mv.appendChild(o); };
+  addOpt("__", "📁 " + (c.folder || "ไม่มีโฟลเดอร์"));
+  if (c.folder) addOpt("", "↳ ไม่มีโฟลเดอร์");
+  folders.filter((f) => f !== c.folder).forEach((f) => addOpt("f:" + f, "↳ " + f));
+  addOpt("+", "＋ โฟลเดอร์ใหม่…");
+  mv.onchange = () => {
+    const v = mv.value;
+    if (v === "__") return;
+    if (v === "+") { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.placeholder = "ชื่อโฟลเดอร์ใหม่ แล้วกด Enter"; inp.className = "mvnew";
+      inp.onkeydown = (e) => { if (e.key === "Enter") setFolder(c.id, inp.value); else if (e.key === "Escape") renderCues(); };
+      inp.onblur = () => { if (inp.value.trim()) setFolder(c.id, inp.value); else renderCues(); };
+      mv.replaceWith(inp); inp.focus(); return; }
+    setFolder(c.id, v.startsWith("f:") ? v.slice(2) : "");
+  };
+  r2.append(mv, mkb("✎ แก้", "โหลดมาแก้ไข (แก้ชื่อ โฟลเดอร์ ปุ่มลัดได้ด้วย)", () => loadCue(c)));
+  if (cueSort === "manual" && !cueQuery.trim()) r2.append(mkb("◀", "เลื่อนไปก่อน", () => moveCue(i, -1)), mkb("▶", "เลื่อนไปหลัง", () => moveCue(i, 1)));
+  const del = mkb("ลบ", "ลบ (กดสองครั้ง)", () => {
+    if (del.dataset.armed) { setCues(getCues().filter((z) => z.id !== c.id)); sel = null; renderCues(); msg(`ลบฉาก "${c.name}" แล้ว`); return; }
+    del.dataset.armed = "1"; del.textContent = "ลบ?";
+    setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "ลบ"; } }, 3000);
+  });
+  r2.append(del);
+  bar.append(head, r1, r2);
 }
 function setFolder(id, folder) {
   const l = getCues(), x = l.find((y) => y.id === id); if (!x) return;
@@ -939,10 +993,11 @@ function setFolder(id, folder) {
 function renameFolder(from, to) {
   to = String(to || "").trim().slice(0, 24);
   const l = getCues(); l.forEach((c) => { if (c.folder === from) c.folder = to; });
-  if (setCues(l)) { if (cueFilter === "f:" + from) cueFilter = to ? "f:" + to : "all"; saveFilter(); renderCues(); msg(to ? `เปลี่ยนชื่อโฟลเดอร์เป็น "${to}" แล้ว` : `ลบโฟลเดอร์ "${from}" แล้ว (ฉากยังอยู่)`); }
+  if (setCues(l)) { if (curFolder === from) curFolder = to; saveFilter2(); renderCues(); msg(to ? `เปลี่ยนชื่อโฟลเดอร์เป็น "${to}" แล้ว` : `ลบโฟลเดอร์ "${from}" แล้ว (ฉากยังอยู่)`); }
 }
 $("cueQ").addEventListener("input", () => { cueQuery = $("cueQ").value; renderCues(); });
-$("cueSort").onchange = () => { cueSort = $("cueSort").value; saveFilter(); renderCues(); };
+$("cueSort").onchange = () => { cueSort = $("cueSort").value; saveFilter2(); renderCues(); };
+$("cueFavBtn").onclick = () => { cueFilter = cueFilter === "fav" ? "all" : "fav"; saveFilter2(); renderCues(); };
 function moveCue(i, d) {
   const list = getCues(); let j = i + d;
   while (j >= 0 && j < list.length && (list[j].folder || "") !== (list[i].folder || "")) j += d; // ข้ามฉากต่างโฟลเดอร์
