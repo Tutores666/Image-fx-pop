@@ -258,6 +258,25 @@
     </div>
   </details>
 
+  <!-- ปรับแต่งภาพเอง -->
+  <details class="sec" data-sec="adj">
+    <summary><span class="ico">🎚️</span><span class="ttl">ปรับแต่งภาพเอง</span><span class="info" id="infoAdj"></span></summary>
+    <div class="hint" style="margin-top:0">ใช้กับรูปที่เลือกจากคลัง Owlbear หรือรูปไหนก็ได้ ไม่ต้องไปแต่งรูปข้างนอก ใช้ซ้อนกับฟิลเตอร์ด้านบนได้</div>
+    <button id="mkShadow" type="button" style="width:100%;margin:8px 0">🕴️ ทำเป็นเงาดำ (เห็นแต่เงา)</button>
+    <div class="slider"><label><span>ความสว่าง</span><span id="adjBrightL"></span></label><input type="range" id="adjBright" min="20" max="250" step="5"></div>
+    <div class="slider"><label><span>คอนทราสต์</span><span id="adjContrastL"></span></label><input type="range" id="adjContrast" min="20" max="250" step="5"></div>
+    <div class="slider"><label><span>ความอิ่มสี</span><span id="adjSatL"></span></label><input type="range" id="adjSat" min="0" max="300" step="5"></div>
+    <div class="slider"><label><span>เปลี่ยนโทนสี</span><span id="adjHueL"></span></label><input type="range" id="adjHue" min="0" max="360" step="5"></div>
+    <div class="slider"><label><span>เบลอ</span><span id="adjBlurL"></span></label><input type="range" id="adjBlur" min="0" max="12" step="1"></div>
+    <label class="chk"><input type="checkbox" id="adjInvert"> กลับสี (negative)</label>
+    <label class="chk"><input type="checkbox" id="adjFlip"> กลับซ้าย-ขวา</label>
+    <div class="row" style="gap:8px;margin-top:6px;align-items:center">
+      <label class="chk" style="margin:0"><input type="checkbox" id="glowAuto"> สีเรืองแสงรอบเงา: อัตโนมัติ</label>
+      <input type="color" id="glowColor" value="#b4c8ff" style="width:44px;padding:0">
+    </div>
+    <button id="adjReset" type="button" style="margin-top:8px">รีเซ็ตการปรับแต่ง</button>
+  </details>
+
   <!-- ข้อความ -->
   <details class="sec" id="capStyle" data-sec="text">
     <summary><span class="ico">🔤</span><span class="ttl">สไตล์ข้อความ</span><span class="info" id="infoText"></span></summary>
@@ -481,6 +500,9 @@ function read() {
     volume: $("volume").value,
     captionColor: $("capAuto").checked ? "auto" : $("capColor").value,
     captionSize: $("captionSize").value,
+    adjBright: $("adjBright").value, adjContrast: $("adjContrast").value, adjSat: $("adjSat").value, adjHue: $("adjHue").value, adjBlur: $("adjBlur").value,
+    adjInvert: $("adjInvert").checked, adjFlip: $("adjFlip").checked,
+    silGlow: $("glowAuto").checked ? "auto" : $("glowColor").value,
     soundUrl: normSoundUrl($("soundUrl").value),
     soundLoop: $("soundLoop").checked,
     closable: $("closable").checked,
@@ -504,6 +526,9 @@ function write(c) {
   $("capAuto").checked = c.captionColor === "auto";
   if (c.captionColor !== "auto") $("capColor").value = c.captionColor;
   $("captionSize").value = c.captionSize;
+  ["adjBright", "adjContrast", "adjSat", "adjHue", "adjBlur"].forEach((k) => ($(k).value = c[k]));
+  $("adjInvert").checked = c.adjInvert; $("adjFlip").checked = c.adjFlip;
+  $("glowAuto").checked = c.silGlow === "auto"; if (c.silGlow !== "auto") $("glowColor").value = c.silGlow;
   labels();
 }
 // สรุปค่าที่เลือกของแต่ละส่วน (แสดงตอนพับอยู่)
@@ -537,6 +562,11 @@ function labels() {
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
   $("capSizeLabel").textContent = $("captionSize").value + "%";
+  $("adjBrightL").textContent = $("adjBright").value + "%"; $("adjContrastL").textContent = $("adjContrast").value + "%"; $("adjSatL").textContent = $("adjSat").value + "%";
+  $("adjHueL").textContent = $("adjHue").value + "°"; $("adjBlurL").textContent = $("adjBlur").value + "px";
+  const nAdj = ["adjBright", "adjContrast", "adjSat"].filter((k) => +$(k).value !== 100).length + (+$("adjHue").value ? 1 : 0) + (+$("adjBlur").value ? 1 : 0) + ($("adjInvert").checked ? 1 : 0) + ($("adjFlip").checked ? 1 : 0);
+  $("infoAdj").textContent = nAdj ? `ปรับ ${nAdj} อย่าง` : "";
+  $("glowColor").disabled = $("glowAuto").checked;
   capPreview(); secInfo();
   $("customSound").hidden = $("sound").value !== "custom";
 }
@@ -660,6 +690,8 @@ renderTargets();
 
 document.querySelector("main").addEventListener("input", () => { labels(); save(); });
 $("url").addEventListener("input", thumb);
+$("adjReset").onclick = () => { $("adjBright").value = $("adjContrast").value = $("adjSat").value = 100; $("adjHue").value = $("adjBlur").value = 0; $("adjInvert").checked = $("adjFlip").checked = false; $("glowAuto").checked = true; labels(); save(); msg("รีเซ็ตการปรับแต่งแล้ว"); };
+$("mkShadow").onclick = () => { $("filter").value = "shadow"; labels(); save(); msg("ตั้งฟิลเตอร์เป็น \"เงาดำ\" แล้ว กด 'ดูเฉพาะฉัน' เพื่อลองดู (เลือก \"เงาดำ → ค่อยๆ เผยโฉม\" ในช่องฟิลเตอร์ถ้าอยากให้ค่อยๆ เผย)"); };
 
 // ---------- ปุ่มต่างๆ ----------
 function checkedConfig() {

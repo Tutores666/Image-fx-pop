@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.14.1";
+export const VERSION = "1.15.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -217,6 +217,14 @@ export const DEFAULTS = {
   soundLoop: false,
   soundSync: "auto",
   exitFx: "fade",
+  adjBright: 100,
+  adjContrast: 100,
+  adjSat: 100,
+  adjHue: 0,
+  adjBlur: 0,
+  adjInvert: false,
+  adjFlip: false,
+  silGlow: "auto",
 };
 
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
@@ -288,6 +296,14 @@ export function sanitize(c) {
     soundLoop: c.soundLoop === true,
     soundSync: pick("soundSync", DEFAULTS.soundSync),
     exitFx: pick("exitFx", DEFAULTS.exitFx),
+    adjBright: clamp(c.adjBright === undefined ? 100 : Number(c.adjBright) || 0, 20, 250),
+    adjContrast: clamp(c.adjContrast === undefined ? 100 : Number(c.adjContrast) || 0, 20, 250),
+    adjSat: clamp(c.adjSat === undefined ? 100 : Number(c.adjSat) || 0, 0, 300),
+    adjHue: clamp(Number(c.adjHue) || 0, 0, 360),
+    adjBlur: clamp(Number(c.adjBlur) || 0, 0, 12),
+    adjInvert: c.adjInvert === true,
+    adjFlip: c.adjFlip === true,
+    silGlow: typeof c.silGlow === "string" && /^#[0-9a-f]{6}$/i.test(c.silGlow) ? c.silGlow.toLowerCase() : "auto",
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
     captionFont: pick("captionFont", DEFAULTS.captionFont),

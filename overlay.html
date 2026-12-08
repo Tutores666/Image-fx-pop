@@ -81,6 +81,7 @@
   #stage { display: flex; align-items: center; justify-content: center; }
   #enter { display: flex; flex-direction: column; align-items: center; opacity: 0; will-change: transform, opacity; }
   #loop { will-change: transform; }
+  #adj { display: block; line-height: 0; }
   #pic { display: block; -webkit-user-drag: none; user-select: none; }
 
   [data-filter=horror] #pic { filter: grayscale(.6) contrast(1.3) brightness(.8) sepia(.3) hue-rotate(-20deg) drop-shadow(0 0 25px rgba(180,0,0,.75)); }
@@ -93,11 +94,11 @@
   [data-filter=holy]   #pic { filter: brightness(1.15) contrast(1.05) drop-shadow(0 0 30px rgba(255,240,170,.95)) drop-shadow(0 0 70px rgba(255,220,100,.6)); }
   [data-filter=poison] #pic { filter: saturate(1.4) hue-rotate(55deg) drop-shadow(0 0 30px rgba(80,255,60,.8)); }
   [data-filter=vhs]    #pic { filter: saturate(1.3) contrast(1.1) drop-shadow(4px 0 0 rgba(255,0,0,.55)) drop-shadow(-4px 0 0 rgba(0,255,255,.55)); }
-  [data-filter=shadow] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35)); }
-  [data-filter=shadowReveal] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35));
+  [data-filter=shadow] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35)); }
+  [data-filter=shadowReveal] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35));
     animation: unshade 3s ease-in-out calc(var(--edur) + 1.6s) forwards; }
-  @keyframes unshade { from { filter: brightness(0) drop-shadow(0 0 16px rgba(255,255,255,.55)) drop-shadow(0 0 40px rgba(180,200,255,.35)); }
-                       to   { filter: brightness(1) drop-shadow(0 0 16px rgba(255,255,255,.08)) drop-shadow(0 0 40px rgba(180,200,255,.05)); } }
+  @keyframes unshade { from { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35)); }
+                       to   { filter: brightness(1) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.08)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.05)); } }
   [data-filter=neon]   #pic { filter: saturate(1.8) contrast(1.2) drop-shadow(0 0 20px #f0f) drop-shadow(0 0 40px #0ff); }
 
   #caption { margin-top: 2vh; color: var(--cap); font-size: calc(clamp(20px, 3.4vw, 46px) * var(--capscale, 1)); letter-spacing: .08em;
@@ -340,7 +341,7 @@
   <div id="fog"><i></i><i></i></div>
   <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
-    <div id="enter"><div id="loop"><img id="echoA" alt=""><img id="echoB" alt=""><img id="pic" alt=""></div><div id="caption"></div></div>
+    <div id="enter"><div id="loop"><img id="echoA" alt=""><img id="echoB" alt=""><div id="adj"><img id="pic" alt=""></div></div><div id="caption"></div></div>
   </div>
   <div id="fogfront"><i></i><i></i><i></i></div>
   <div id="fogfloor"><i></i><i></i></div>
@@ -573,7 +574,7 @@ function shardCanvas() {
   const off = document.createElement("canvas"); off.width = Math.max(2, Math.round(w * dpr)); off.height = Math.max(2, Math.round(h * dpr));
   try { off.getContext("2d").drawImage(pic, 0, 0, off.width, off.height); } catch (e) { return null; }
   const flt = getComputedStyle(pic).filter;
-  cv.style.filter = flt && flt !== "none" ? flt : "";
+  cv.style.filter = ((flt && flt !== "none" ? flt : "") + " " + ($("adj").style.filter || "")).trim();
   const tris = makeShards(w, h).map((t) => {
     const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
     return { t, cx, cy, ox: cx - w / 2, oy: cy - h / 2, r1: Math.random(), r2: Math.random(), r3: Math.random(), r4: Math.random(), r5: Math.random(), r6: Math.random() };
@@ -1097,6 +1098,18 @@ pic.onerror = () => {
   pic.addEventListener("load", () => { t0 = 0; n = 0; requestAnimationFrame(tick); }, { once: true });
 })();
 const loopEl = $("loop");
+{ // ปรับแต่งภาพเอง (ใช้ซ้อนบนฟิลเตอร์ใดก็ได้) + สีเรืองแสงของเงา
+  const f = [];
+  if (cfg.adjBright !== 100) f.push(`brightness(${cfg.adjBright / 100})`);
+  if (cfg.adjContrast !== 100) f.push(`contrast(${cfg.adjContrast / 100})`);
+  if (cfg.adjSat !== 100) f.push(`saturate(${cfg.adjSat / 100})`);
+  if (cfg.adjHue) f.push(`hue-rotate(${cfg.adjHue}deg)`);
+  if (cfg.adjBlur) f.push(`blur(${cfg.adjBlur}px)`);
+  if (cfg.adjInvert) f.push("invert(1)");
+  const adj = $("adj"); adj.style.filter = f.join(" ");
+  if (cfg.adjFlip) adj.style.transform = "scaleX(-1)";
+  if (/^#[0-9a-f]{6}$/i.test(cfg.silGlow)) { const v = [1, 3, 5].map((i) => parseInt(cfg.silGlow.slice(i, i + 2), 16)).join(","); root.style.setProperty("--sg1", v); root.style.setProperty("--sg2", v); }
+}
 if (cfg.overlays.includes("echo") && cfg.src) { $("echoA").src = cfg.src; $("echoB").src = cfg.src; } else { $("echoA").remove(); $("echoB").remove(); }
 if (cfg.src) pic.src = cfg.src; else pic.onerror();
 </script>
