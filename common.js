@@ -9,7 +9,7 @@ export const CH_ACK = EXT_ID + "/ack";
 export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.15.0";
+export const VERSION = "1.16.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -117,6 +117,24 @@ export const OPTIONS = {
     ["specialelite", "Special Elite (พิมพ์ดีด · อังกฤษ)"],
     ["cinzel", "Cinzel (โบราณ · อังกฤษ)"],
     ["orbitron", "Orbitron (ไซเบอร์ · อังกฤษ)"],
+    ["pressstart", "JRPG · Press Start 2P (พิกเซลเกมเก่า)"],
+    ["dotgothic", "JRPG · DotGothic16 (พิกเซลญี่ปุ่น)"],
+    ["pixelify", "JRPG · Pixelify Sans (พิกเซลนุ่ม)"],
+    ["vt323", "JRPG · VT323 (หน้าจอเทอร์มินัล)"],
+    ["silkscreen", "JRPG · Silkscreen (พิกเซลเรียบ)"],
+    ["medieval", "JRPG · MedievalSharp (อัศวินยุคกลาง)"],
+    ["uncial", "JRPG · Uncial Antiqua (เวทมนตร์โบราณ)"],
+    ["cinzeldeco", "JRPG · Cinzel Decorative (ชื่อบอส/ตำนาน)"],
+    ["metamorphous", "JRPG · Metamorphous (แฟนตาซีหรู)"],
+    ["almendra", "JRPG · Almendra (เทพนิยาย)"],
+    ["pirata", "JRPG · Pirata One (โกธิค)"],
+    ["zenantique", "JRPG · Zen Antique (ญี่ปุ่นคลาสสิก)"],
+    ["reggae", "JRPG · Reggae One (ญี่ปุ่นหนาเท่)"],
+    ["dela", "JRPG · Dela Gothic One (หนาสะใจ)"],
+    ["yusei", "JRPG · Yusei Magic (พู่กันมาร์กเกอร์)"],
+    ["rocknroll", "JRPG · RocknRoll One (อนิเมะป๊อป)"],
+    ["kanit", "JRPG · Kanit เอียง (ชื่อสกิล · ไทยได้)"],
+    ["chakra", "JRPG · Chakra Petch (ไซไฟเกม · ไทยได้)"],
   ],
   captionAnim: [
     ["fade", "ค่อยๆ ปรากฏ"],
@@ -127,6 +145,16 @@ export const OPTIONS = {
     ["slam", "กระแทกลงมา"],
     ["glitch", "สัญญาณเพี้ยน"],
     ["flicker", "ไฟกะพริบ"],
+    ["dq", "JRPG · กล่องบทสนทนา (พิมพ์ + ลูกศร ▼)"],
+    ["pop", "JRPG · ตัวอักษรเด้งทีละตัว"],
+    ["wave", "JRPG · ตัวอักษรลอยเป็นคลื่น"],
+    ["tremble", "JRPG · ตัวอักษรสั่นกลัว"],
+    ["fall", "JRPG · ตัวอักษรร่วงลงมากระเด้ง"],
+    ["damage", "JRPG · เลขดาเมจเด้ง"],
+    ["shine", "JRPG · ทองประกายวิบ"],
+    ["rainbow", "JRPG · สายรุ้งไล่สี"],
+    ["title", "JRPG · ไตเติลเกม (ขีดเส้นใต้)"],
+    ["banner", "JRPG · แถบชื่อสกิล / บอส"],
   ],
   particles: [
     ["none", "ไม่มี"],
@@ -350,6 +378,24 @@ export const CAPTION_FONTS = {
   specialelite: { css: "'Special Elite', 'Sriracha', monospace", q: ["Special+Elite", "Sriracha"] },
   cinzel: { css: "'Cinzel', 'Pridi', serif", q: ["Cinzel:wght@600", "Pridi:wght@500"] },
   orbitron: { css: "'Orbitron', 'Mitr', sans-serif", q: ["Orbitron:wght@700", "Mitr:wght@500"] },
+  pressstart: { css: "'Press Start 2P', 'Mitr', monospace", q: ["Press+Start+2P", "Mitr:wght@500"] },
+  dotgothic: { css: "'DotGothic16', 'Mitr', sans-serif", q: ["DotGothic16", "Mitr:wght@500"] },
+  pixelify: { css: "'Pixelify Sans', 'Mitr', sans-serif", q: ["Pixelify+Sans:wght@500", "Mitr:wght@500"] },
+  vt323: { css: "'VT323', 'Mitr', monospace", q: ["VT323", "Mitr:wght@500"] },
+  silkscreen: { css: "'Silkscreen', 'Mitr', sans-serif", q: ["Silkscreen", "Mitr:wght@500"] },
+  medieval: { css: "'MedievalSharp', 'Pridi', serif", q: ["MedievalSharp", "Pridi:wght@500"] },
+  uncial: { css: "'Uncial Antiqua', 'Pridi', serif", q: ["Uncial+Antiqua", "Pridi:wght@500"] },
+  cinzeldeco: { css: "'Cinzel Decorative', 'Pridi', serif", q: ["Cinzel+Decorative:wght@700", "Pridi:wght@500"] },
+  metamorphous: { css: "'Metamorphous', 'Pridi', serif", q: ["Metamorphous", "Pridi:wght@500"] },
+  almendra: { css: "'Almendra', 'Pridi', serif", q: ["Almendra:wght@700", "Pridi:wght@500"] },
+  pirata: { css: "'Pirata One', 'Chonburi', serif", q: ["Pirata+One", "Chonburi"] },
+  zenantique: { css: "'Zen Antique', 'Pridi', serif", q: ["Zen+Antique", "Pridi:wght@500"] },
+  reggae: { css: "'Reggae One', 'Mitr', sans-serif", q: ["Reggae+One", "Mitr:wght@500"] },
+  dela: { css: "'Dela Gothic One', 'Mitr', sans-serif", q: ["Dela+Gothic+One", "Mitr:wght@500"] },
+  yusei: { css: "'Yusei Magic', 'Itim', cursive", q: ["Yusei+Magic", "Itim"] },
+  rocknroll: { css: "'RocknRoll One', 'Mitr', sans-serif", q: ["RocknRoll+One", "Mitr:wght@500"] },
+  kanit: { css: "'Kanit', sans-serif", q: ["Kanit:ital,wght@1,600"] },
+  chakra: { css: "'Chakra Petch', sans-serif", q: ["Chakra+Petch:wght@600"] },
 };
 export function ensureFont(id) {
   const f = CAPTION_FONTS[id];

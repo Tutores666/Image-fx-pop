@@ -126,6 +126,51 @@
   @keyframes capFlicker { 0% { opacity: 0; } 8% { opacity: 1; } 12% { opacity: .1; } 20% { opacity: .9; } 26% { opacity: 0; } 40% { opacity: 1; }
     48% { opacity: .3; } 60% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 1; } }
 
+
+  /* ---------- JRPG text ---------- */
+  #caption .ch { display: inline-block; opacity: 0; white-space: pre; }
+  #caption .ch.sp { width: .3em; }
+  .go #caption.ca-dq, .go #caption.ca-pop, .go #caption.ca-wave, .go #caption.ca-tremble, .go #caption.ca-fall, .go #caption.ca-damage { animation: none; opacity: 1; }
+  .go #caption.ca-dq { animation: capRise .45s cubic-bezier(.2,.8,.2,1) calc(var(--edur) * .6) both; }
+  #caption.ca-dq { text-align: left; letter-spacing: .04em; line-height: 1.5; padding: .55em 1.1em .65em; min-width: 40vw; max-width: 78vw; position: relative;
+    color: #fff; background: linear-gradient(#1b2f9e, #0a1257); border: .12em solid #f4f4ff; border-radius: .35em;
+    box-shadow: 0 0 0 .1em #0a1257, 0 10px 30px rgba(0,0,0,.7); text-shadow: .08em .08em 0 #000; }
+  #caption.ca-dq.done::after { content: "▼"; position: absolute; right: .55em; bottom: .15em; font-size: .6em; animation: dqArrow .8s steps(1) infinite; }
+  @keyframes dqArrow { 50% { opacity: 0; } }
+  .go #caption.ca-pop .ch { animation: chPop .45s cubic-bezier(.2,1.7,.4,1) calc(var(--edur) * .6 + var(--i) * 70ms) both; }
+  .go #caption.ca-wave .ch { animation: chPop .4s ease-out calc(var(--edur) * .6 + var(--i) * 55ms) both, chWave 1.5s ease-in-out calc(var(--edur) * .6 + .5s + var(--i) * 90ms) infinite; }
+  .go #caption.ca-tremble .ch { animation: chPop .4s ease-out calc(var(--edur) * .6 + var(--i) * 45ms) both, chShake .28s steps(1) calc(var(--edur) * .6 + .6s + var(--i) * -37ms) infinite; }
+  .go #caption.ca-fall .ch { animation: chFall .9s cubic-bezier(.3,0,.5,1) calc(var(--edur) * .6 + var(--i) * 90ms) both; }
+  #caption.ca-damage { font-weight: 900; color: #ffe27a; -webkit-text-stroke: .08em #5a1a00; paint-order: stroke fill; text-shadow: 0 .06em 0 #5a1a00, 0 0 20px #ff8a00; letter-spacing: .1em; }
+  .go #caption.ca-damage .ch { animation: chDmg .9s cubic-bezier(.3,.1,.5,1) calc(var(--edur) * .6 + var(--i) * 80ms) both; }
+  @keyframes chPop { 0% { opacity: 0; transform: scale(0) translateY(.6em); } 100% { opacity: 1; transform: none; } }
+  @keyframes chWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.28em); } }
+  @keyframes chShake { 0% { transform: translate(.04em, .03em) rotate(1deg); } 25% { transform: translate(-.05em, -.02em) rotate(-1.5deg); }
+    50% { transform: translate(.03em, -.05em) rotate(.8deg); } 75% { transform: translate(-.04em, .04em) rotate(-.6deg); } }
+  @keyframes chFall { 0% { opacity: 0; transform: translateY(-3em) rotate(-25deg); } 55% { opacity: 1; transform: translateY(0) rotate(0); }
+    72% { transform: translateY(-.5em); } 86% { transform: translateY(0); } 93% { transform: translateY(-.15em); } 100% { opacity: 1; transform: none; } }
+  @keyframes chDmg { 0% { opacity: 0; transform: translateY(-1.5em) scale(2.2); } 30% { opacity: 1; transform: translateY(0) scale(1); }
+    50% { transform: translateY(-.5em); } 68% { transform: translateY(0); } 80% { transform: translateY(-.2em); } 100% { opacity: 1; transform: none; } }
+  .go #caption.ca-shine { animation: fadein .8s calc(var(--edur) * .6) forwards, shineSweep 2.6s linear calc(var(--edur) * .6) infinite; }
+  #caption.ca-shine { color: transparent; text-shadow: none; font-weight: 700; background: linear-gradient(100deg, #8a5a00 0%, #ffd34a 30%, #fffbe0 45%, #ffd34a 60%, #8a5a00 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 12px rgba(255,200,60,.6)); }
+  @keyframes shineSweep { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  .go #caption.ca-rainbow { animation: fadein .8s calc(var(--edur) * .6) forwards, rainbowSlide 3s linear calc(var(--edur) * .6) infinite; }
+  #caption.ca-rainbow { color: transparent; text-shadow: none; font-weight: 700; background: linear-gradient(90deg, #ff4a4a, #ffb84a, #fff04a, #4aff7a, #4ac8ff, #a04aff, #ff4a4a) 0 0 / 200% 100%;
+    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 10px rgba(255,255,255,.35)); }
+  @keyframes rainbowSlide { to { background-position: -200% 0; } }
+  .go #caption.ca-title { animation: capTitle 1.8s cubic-bezier(.2,.7,.2,1) calc(var(--edur) * .6) both; }
+  #caption.ca-title { font-weight: 700; position: relative; padding-bottom: .25em; }
+  #caption.ca-title::after { content: ""; display: block; height: .06em; margin-top: .15em; background: linear-gradient(90deg, transparent, var(--cap, #fff), transparent); transform: scaleX(0); box-shadow: 0 0 12px var(--cap, #fff); }
+  .go #caption.ca-title::after { animation: capLine 1.2s ease-out calc(var(--edur) * .6 + .9s) forwards; }
+  @keyframes capTitle { from { opacity: 0; letter-spacing: .6em; filter: blur(6px); } to { opacity: 1; letter-spacing: .14em; filter: blur(0); } }
+  @keyframes capLine { to { transform: scaleX(1); } }
+  .go #caption.ca-banner { animation: capBanner .7s cubic-bezier(.2,.9,.2,1) calc(var(--edur) * .6) both; }
+  #caption.ca-banner { font-weight: 700; font-style: italic; padding: .22em 3.2em .28em; min-width: 40vw;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,.82) 14%, rgba(0,0,0,.82) 86%, transparent);
+    border-top: .06em solid var(--cap, #fff); border-bottom: .06em solid var(--cap, #fff); }
+  @keyframes capBanner { from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: scaleY(.6); } to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
+
   /* ---------- อนิเมชันตอนปรากฏ (ใช้กับ #enter) ---------- */
   @keyframes fadein { to { opacity: 1; } }
   @keyframes e-fade { 0% { opacity: 0; transform: scale(1.05); filter: blur(8px); } 100% { opacity: 1; transform: none; filter: blur(0); } }
@@ -407,9 +452,14 @@ if (cfg.captionFont !== "auto" && CAPTION_FONTS[cfg.captionFont]) { ensureFont(c
 if (cfg.captionColor !== "auto") capEl.style.setProperty("--cap", cfg.captionColor);
 capEl.style.setProperty("--capscale", String(cfg.captionSize / 100));
 capEl.classList.add("ca-" + cfg.captionAnim);
-if (cfg.captionAnim === "type" && cfg.caption) {
+const clusters = (s) => {
+  try { if (Intl.Segmenter) return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s)].map((x) => x.segment); } catch (e) {}
+  return s.match(/\P{M}\p{M}*/gu) || [...s];
+};
+const LETTER_ANIMS = ["pop", "wave", "tremble", "fall", "damage"];
+if ((cfg.captionAnim === "type" || cfg.captionAnim === "dq") && cfg.caption) {
   // พิมพ์ทีละตัว (ส่วนที่ยังไม่พิมพ์ซ่อนไว้ เพื่อไม่ให้ข้อความขยับ)
-  const chars = [...cfg.caption];
+  const chars = clusters(cfg.caption);
   const vis = document.createElement("span"), rest = document.createElement("span");
   rest.className = "rest"; rest.textContent = cfg.caption;
   capEl.append(vis, rest);
@@ -420,9 +470,19 @@ if (cfg.captionAnim === "type" && cfg.caption) {
     setTimeout(function tick() {
       if (closing) return;
       i++; vis.textContent = chars.slice(0, i).join(""); rest.textContent = chars.slice(i).join("");
-      if (i < chars.length) setTimeout(tick, step);
+      if (i < chars.length) setTimeout(tick, step); else capEl.classList.add("done");
     }, edur * 0.6 * 1000);
   };
+} else if (LETTER_ANIMS.includes(cfg.captionAnim) && cfg.caption) {
+  let n = 0;
+  cfg.caption.split(/(\s+)/).forEach((part) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) { capEl.append(document.createTextNode(" ")); return; }
+    const gs = clusters(part), w = gs.length <= 14 ? document.createElement("span") : capEl;
+    if (w !== capEl) { w.style.display = "inline-block"; w.style.whiteSpace = "nowrap"; }
+    gs.forEach((g) => { const s = document.createElement("span"); s.className = "ch"; s.style.setProperty("--i", n++); s.textContent = g; w.append(s); });
+    if (w !== capEl) capEl.append(w);
+  });
 } else {
   capEl.textContent = cfg.caption;
 }
