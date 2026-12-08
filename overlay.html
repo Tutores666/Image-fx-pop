@@ -127,48 +127,60 @@
 
   /* ---------- อนิเมชันตอนปรากฏ (ใช้กับ #enter) ---------- */
   @keyframes fadein { to { opacity: 1; } }
-  @keyframes e-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes e-fade { 0% { opacity: 0; transform: scale(1.05); filter: blur(8px); } 100% { opacity: 1; transform: none; filter: blur(0); } }
   @keyframes e-zoom { 0% { opacity: 0; transform: scale(.2); filter: blur(10px); } 60% { opacity: 1; transform: scale(1.08); filter: blur(0); } 80% { transform: scale(.98); } 100% { opacity: 1; transform: scale(1); } }
   @keyframes e-jumpscare {
-    0%   { opacity: 0; transform: scale(.1); }
-    12%  { opacity: 1; transform: scale(1.55); }
-    22%  { transform: scale(1.38) translate(-14px, 9px); }
-    34%  { transform: scale(1.55) translate(16px, -11px); }
-    48%  { transform: scale(1.42) translate(-9px, 7px); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes e-rise { from { opacity: 0; transform: translateY(120px) scale(.9); filter: blur(14px); }
-                      to   { opacity: 1; transform: none; filter: blur(0); } }
-  @keyframes e-materialize { from { opacity: 0; transform: scale(1.1); filter: blur(30px) brightness(3); }
-                             to   { opacity: 1; transform: none; filter: blur(0) brightness(1); } }
+    0%   { opacity: 0; transform: scale(.08); filter: blur(10px); }
+    9%   { opacity: 1; transform: scale(1.7); filter: brightness(2.4) drop-shadow(14px 0 0 rgba(255,0,0,.85)) drop-shadow(-14px 0 0 rgba(0,255,255,.85)); }
+    16%  { transform: scale(1.45) translate(-18px, 10px); filter: brightness(1.6) drop-shadow(-9px 0 0 rgba(255,0,0,.8)) drop-shadow(9px 0 0 rgba(0,255,255,.8)); }
+    26%  { transform: scale(1.62) translate(20px, -12px); filter: brightness(1.9) drop-shadow(10px 0 0 rgba(255,0,0,.7)) drop-shadow(-10px 0 0 rgba(0,255,255,.7)); }
+    38%  { transform: scale(1.44) translate(-12px, 8px); filter: brightness(1.25); }
+    52%  { transform: scale(1.3) translate(6px, -4px); filter: none; }
+    100% { opacity: 1; transform: scale(1); filter: none; } }
+  @keyframes e-rise { 0% { opacity: 0; transform: translateY(150px) scale(.86); filter: blur(18px) brightness(.5); }
+                      55% { opacity: 1; filter: blur(3px) brightness(.9); }
+                      80% { transform: translateY(-12px) scale(1.02); filter: blur(0) brightness(1.05); }
+                      100% { opacity: 1; transform: none; filter: blur(0) brightness(1); } }
+  @keyframes e-materialize { 0% { opacity: 0; transform: scale(1.12); filter: blur(30px) brightness(3.2) saturate(0) contrast(.6); }
+                             45% { opacity: .85; transform: scale(1.04); filter: blur(9px) brightness(1.9) saturate(.3); }
+                             75% { opacity: 1; filter: blur(2px) brightness(1.3) saturate(.8); }
+                             100% { opacity: 1; transform: none; filter: blur(0) brightness(1) saturate(1); } }
   @keyframes e-slideLeft  { 0% { opacity: 0; transform: translateX(-120vw) skewX(18deg); filter: blur(10px); } 70% { opacity: 1; transform: translateX(2vw) skewX(-3deg); filter: blur(0); } 100% { opacity: 1; transform: none; } }
   @keyframes e-slideRight { 0% { opacity: 0; transform: translateX(120vw) skewX(-18deg); filter: blur(10px); } 70% { opacity: 1; transform: translateX(-2vw) skewX(3deg); filter: blur(0); } 100% { opacity: 1; transform: none; } }
   @keyframes e-slideUp    { 0% { opacity: 0; transform: translateY(110vh) scaleY(1.2); filter: blur(10px); } 70% { opacity: 1; transform: translateY(-2vh); filter: blur(0); } 100% { opacity: 1; transform: none; } }
   @keyframes e-drop {
-    0%   { opacity: 1; transform: translateY(-110vh); animation-timing-function: cubic-bezier(.5,0,1,.6); }
-    60%  { opacity: 1; transform: translateY(0);      animation-timing-function: ease-out; }
-    72%  { opacity: 1; transform: translateY(-6vh);   animation-timing-function: ease-in; }
-    84%  { opacity: 1; transform: translateY(0);      animation-timing-function: ease-out; }
-    92%  { opacity: 1; transform: translateY(-2vh);   animation-timing-function: ease-in; }
-    100% { opacity: 1; transform: none; }
-  }
-  @keyframes e-flip { from { opacity: 0; transform: perspective(1000px) rotateY(90deg) scale(.6); }
-                      to   { opacity: 1; transform: perspective(1000px) rotateY(0) scale(1); } }
-  @keyframes e-spin { from { opacity: 0; transform: rotate(-540deg) scale(.1); } to { opacity: 1; transform: none; } }
+    0%   { opacity: 1; transform: translateY(-115vh) scale(.92, 1.2); animation-timing-function: cubic-bezier(.55,0,1,.55); }
+    58%  { opacity: 1; transform: translateY(0) scale(.94, 1.14); animation-timing-function: linear; }
+    63%  { opacity: 1; transform: translateY(0) scale(1.16, .8); animation-timing-function: ease-out; }
+    72%  { opacity: 1; transform: translateY(-7vh) scale(.97, 1.05); animation-timing-function: ease-in; }
+    82%  { opacity: 1; transform: translateY(0) scale(1.07, .93); animation-timing-function: ease-out; }
+    90%  { opacity: 1; transform: translateY(-2vh) scale(1, 1.01); animation-timing-function: ease-in; }
+    100% { opacity: 1; transform: none; } }
+  [data-entrance=drop] #enter { transform-origin: 50% 100%; }
+  @keyframes e-flip { 0% { opacity: 0; transform: perspective(1100px) rotateY(-105deg) scale(.6); filter: brightness(.35); }
+                      55% { opacity: 1; transform: perspective(1100px) rotateY(14deg) scale(1.07); filter: brightness(1.25); }
+                      78% { transform: perspective(1100px) rotateY(-5deg) scale(1); filter: brightness(1); }
+                      100% { opacity: 1; transform: perspective(1100px) rotateY(0) scale(1); filter: brightness(1); } }
+  @keyframes e-spin { 0% { opacity: 0; transform: rotate(-720deg) scale(.04); filter: blur(10px); }
+                      70% { opacity: 1; transform: rotate(14deg) scale(1.1); filter: blur(0); }
+                      100% { opacity: 1; transform: none; } }
   @keyframes e-fogIn { 0% { opacity: 0; filter: blur(26px) brightness(.5); transform: scale(1.06); } 35% { opacity: .15; } 100% { opacity: 1; filter: blur(0) brightness(1); transform: none; } }
   @keyframes e-creep { 0% { opacity: 0; filter: brightness(0); transform: scale(.62); } 60% { opacity: 1; filter: brightness(.45); } 100% { opacity: 1; filter: brightness(1); transform: scale(1); } }
-  @keyframes e-wipe { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(-300px -300px -300px -300px); } }
-  @keyframes e-iris { from { opacity: 1; clip-path: circle(0% at 50% 50%); } to { opacity: 1; clip-path: circle(160% at 50% 50%); } }
+  @keyframes e-wipe { from { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { opacity: 1; -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+  [data-entrance=wipe] #enter { -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 50%); mask-image: linear-gradient(90deg, #000 40%, transparent 50%); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  @property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  @keyframes e-iris { from { opacity: 1; --r: -20%; } to { opacity: 1; --r: 115%; } }
+  [data-entrance=iris] #enter { -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 var(--r), transparent calc(var(--r) + 18%)); mask-image: radial-gradient(circle at 50% 50%, #000 var(--r), transparent calc(var(--r) + 18%)); }
   @keyframes e-glitch {
     0%   { opacity: 0; }
-    10%  { opacity: 1; transform: translate(-20px, 0) skewX(20deg); }
-    20%  { opacity: .2; transform: translate(25px, 5px); }
-    30%  { opacity: 1; transform: translate(-10px, -8px) skewX(-15deg); }
-    40%  { opacity: .4; transform: translate(15px, 0); }
-    55%  { opacity: 1; transform: translate(-5px, 3px); }
-    70%  { opacity: .7; transform: translate(8px, 0) skewX(6deg); }
-    100% { opacity: 1; transform: none; }
-  }
+    8%   { opacity: 1; transform: translate(-26px, 0) skewX(22deg); clip-path: inset(10% 0 55% 0); filter: hue-rotate(90deg) drop-shadow(10px 0 0 rgba(255,0,0,.8)) drop-shadow(-10px 0 0 rgba(0,255,255,.8)); }
+    16%  { opacity: .3; transform: translate(30px, 6px); clip-path: inset(50% 0 10% 0); filter: invert(.25) saturate(2); }
+    24%  { opacity: 1; transform: translate(-12px, -8px) skewX(-16deg); clip-path: inset(0 0 0 0); filter: drop-shadow(-8px 0 0 rgba(255,0,0,.8)) drop-shadow(8px 0 0 rgba(0,255,255,.8)); }
+    34%  { opacity: .4; transform: translate(18px, 0); clip-path: inset(30% 0 30% 0); filter: hue-rotate(-70deg) contrast(1.5); }
+    46%  { opacity: 1; transform: translate(-6px, 3px); clip-path: inset(0 0 0 0); filter: drop-shadow(6px 0 0 rgba(0,255,255,.7)); }
+    58%  { opacity: .75; transform: translate(10px, 0) skewX(7deg); clip-path: inset(62% 0 8% 0); filter: brightness(1.8); }
+    72%  { opacity: 1; transform: translate(-3px, 0); clip-path: inset(0 0 0 0); filter: none; }
+    100% { opacity: 1; transform: none; clip-path: none; filter: none; } }
 
   /* ---------- อนิเมชันวนซ้ำ (ใช้กับ #loop) ---------- */
   [data-loop=float].go     #loop { animation: l-float 3.5s ease-in-out infinite alternate; }
@@ -183,10 +195,10 @@
   @keyframes l-creep { from { transform: scale(1); } to { transform: scale(1.22); } }
   @keyframes l-eerie { 0% { transform: rotate(-1.6deg) translateX(-4px); opacity: 1; } 50% { opacity: .9; } 100% { transform: rotate(1.6deg) translateX(4px); opacity: 1; } }
   [data-loop=glitch].go    #loop { animation: l-glitch 2.4s steps(1, end) infinite; }
-  @keyframes l-float { from { transform: translateY(0); } to { transform: translateY(-2.5vh); } }
-  @keyframes l-breathe { from { transform: scale(1); } to { transform: scale(1.04); } }
-  @keyframes l-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
-  @keyframes l-heartbeat { 0%,100% { transform: scale(1); } 14% { transform: scale(1.07); } 28% { transform: scale(1); } 42% { transform: scale(1.05); } 70% { transform: scale(1); } }
+  @keyframes l-float { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-2.8vh) rotate(.6deg); } }
+  @keyframes l-breathe { from { transform: scale(1); filter: brightness(.96); } to { transform: scale(1.045); filter: brightness(1.06); } }
+  @keyframes l-pulse { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.08); filter: brightness(1.25) saturate(1.2); } }
+  @keyframes l-heartbeat { 0%,100% { transform: scale(1); filter: brightness(1); } 14% { transform: scale(1.07); filter: brightness(1.3) saturate(1.3); } 28% { transform: scale(1); filter: brightness(1); } 42% { transform: scale(1.05); filter: brightness(1.18); } 70% { transform: scale(1); filter: brightness(1); } }
   @keyframes l-tremble { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-2px,1px) rotate(-.3deg); } 50% { transform: translate(2px,-2px) rotate(.3deg); } 75% { transform: translate(-1px,2px) rotate(-.2deg); } 100% { transform: translate(0,0) rotate(0); } }
   @keyframes l-flicker { 0%,100% { opacity: 1; } 4% { opacity: .2; } 6% { opacity: 1; } 12% { opacity: .6; } 14% { opacity: 1; }
     40% { opacity: 1; } 42% { opacity: .1; } 44% { opacity: .9; } 46% { opacity: .3; } 48% { opacity: 1; } 78% { opacity: 1; } 80% { opacity: .4; } 82% { opacity: 1; } }
@@ -290,7 +302,8 @@
   #hole { display: none; position: absolute; pointer-events: none; }
   #spiralcv, #portalcv { display: none; mix-blend-mode: screen; }
   .ov-spiral #spiralcv { display: block; opacity: .9; }
-  #portalcv.on { display: block; }
+  #portalcv.on, #shardcv.on { display: block; }
+  #shardcv { display: none; }
   #root #hole { left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #000; box-shadow: 0 0 60px 30px #000, 0 0 0 4px rgba(150,90,255,.7); z-index: 8; }
   .exiting-blackhole #hole { display: block; animation: holegrow 1s ease-in forwards; }
   @keyframes holegrow { 0% { transform: scale(0); } 70% { transform: scale(18); } 100% { transform: scale(60); } }
@@ -300,7 +313,7 @@
   @keyframes echoA { from { opacity: .12; transform: translate(-8px, -3px) scale(1.01); } to { opacity: .4; transform: translate(12px, 5px) scale(1.04); } }
   @keyframes echoB { from { opacity: .12; transform: translate(8px, 3px) scale(1.0); } to { opacity: .36; transform: translate(-12px, -5px) scale(1.035); } }
   #loop { position: relative; }
-  #root.lite #spiralcv, #root.lite #portalcv, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
+  #root.lite #spiralcv, #root.lite #portalcv, #root.lite #shardcv, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
     background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
     padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
@@ -333,6 +346,7 @@
   <div id="fogfloor"><i></i><i></i></div>
   <canvas id="fx"></canvas>
   <canvas id="portalcv"></canvas>
+  <canvas id="shardcv"></canvas>
   <div id="hole"></div>
   <div id="vignette"></div>
   <div id="redpulse"></div>
@@ -548,75 +562,90 @@ function makeShards(w, h) {
   }
   return tris;
 }
-function buildShardLayer(w, h) {
-  const wrap = document.createElement("div");
-  wrap.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;pointer-events:none;perspective:900px;`;
+// วาดเศษภาพบน canvas ใบเดียว (เบากว่าใช้ div ต่อชิ้น มาก: ไม่ต้องสร้างเลเยอร์ภาพใหญ่ซ้ำ 84 ชิ้น)
+function shardCanvas() {
+  const cv = $("shardcv"); if (!cv) return null;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pr = pic.getBoundingClientRect(), w = pr.width, h = pr.height;
+  if (!w || !h) return null;
+  const off = document.createElement("canvas"); off.width = Math.max(2, Math.round(w * dpr)); off.height = Math.max(2, Math.round(h * dpr));
+  try { off.getContext("2d").drawImage(pic, 0, 0, off.width, off.height); } catch (e) { return null; }
   const flt = getComputedStyle(pic).filter;
-  const inner = document.createElement("div"); inner.style.cssText = `position:absolute;inset:0;transform-style:preserve-3d;${flt && flt !== "none" ? "filter:" + flt + ";" : ""}`;
-  wrap.appendChild(inner);
-  const tris = makeShards(w, h), shards = [];
-  for (const t of tris) {
-    const cxs = (t[0][0] + t[1][0] + t[2][0]) / 3, cys = (t[0][1] + t[1][1] + t[2][1]) / 3;
-    const d = document.createElement("div");
-    d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;background:url("${pic.src}") 0 0 / ${w}px ${h}px no-repeat;clip-path:polygon(${t.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(",")});transform-origin:${cxs.toFixed(1)}px ${cys.toFixed(1)}px;backface-visibility:visible;`;
-    inner.appendChild(d); shards.push({ d, cx: cxs - w / 2, cy: cys - h / 2 });
-  }
-  // เส้นรอยร้าวสีขาว
-  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;opacity:0;";
-  const path = document.createElementNS(NS, "path");
-  const onEdge = (p, q) => (p[0] === q[0] && (p[0] === 0 || p[0] === w)) || (p[1] === q[1] && (p[1] === 0 || p[1] === h));
-  let dd = "";
-  for (const t of tris) for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3]; if (!onEdge(p, q)) dd += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }
-  path.setAttribute("d", dd);
-  path.setAttribute("fill", "none"); path.setAttribute("stroke", "rgba(255,255,255,.9)"); path.setAttribute("stroke-width", "1.2");
-  svg.appendChild(path); wrap.appendChild(svg);
-  return { wrap, inner, shards, svg };
+  cv.style.filter = flt && flt !== "none" ? flt : "";
+  const tris = makeShards(w, h).map((t) => {
+    const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
+    return { t, cx, cy, ox: cx - w / 2, oy: cy - h / 2, r1: Math.random(), r2: Math.random(), r3: Math.random(), r4: Math.random(), r5: Math.random(), r6: Math.random() };
+  });
+  return { cv, ctx, off, w, h, x0: pr.left, y0: pr.top, W, H, tris };
 }
+// วาดหนึ่งชิ้น: k = 0..1 (1 = ตำแหน่งจริง), s = ค่าพารามิเตอร์ของชิ้น
+function drawShard(S, s, dx, dy, rz, rx, ry, sc, alpha) {
+  const { ctx } = S;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(S.x0 + s.cx + dx, S.y0 + s.cy + dy);
+  ctx.rotate(rz);
+  ctx.scale(sc * Math.max(.06, Math.abs(Math.cos(ry))), sc * Math.max(.06, Math.abs(Math.cos(rx))));
+  ctx.translate(-s.cx, -s.cy);
+  ctx.beginPath(); ctx.moveTo(s.t[0][0], s.t[0][1]); ctx.lineTo(s.t[1][0], s.t[1][1]); ctx.lineTo(s.t[2][0], s.t[2][1]); ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(S.off, 0, 0, S.w, S.h);
+  ctx.restore();
+}
+function drawCracks(S, a, lw) {
+  const { ctx, w, h } = S;
+  ctx.save(); ctx.translate(S.x0, S.y0); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = lw || 1.2; ctx.shadowColor = "rgba(180,220,255,.9)"; ctx.shadowBlur = 6; ctx.beginPath();
+  for (const s of S.tris) for (let i = 0; i < 3; i++) {
+    const p = s.t[i], q = s.t[(i + 1) % 3];
+    if ((p[0] === q[0] && (p[0] === 0 || p[0] === w)) || (p[1] === q[1] && (p[1] === 0 || p[1] === h))) continue;
+    ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+  }
+  ctx.stroke(); ctx.restore();
+}
+const easeOut = (x) => 1 - Math.pow(1 - x, 3.2);
 function shatterIn(dur) {
   if (root.classList.contains("lite")) return;
-  const w = pic.offsetWidth, h = pic.offsetHeight; if (!w || !h) return;
-  const L = buildShardLayer(w, h);
-  pic.style.visibility = "hidden";
-  loopEl.appendChild(L.wrap);
-  const far = Math.max(w, h), D = dur * 1000;
-  let done = 0;
-  L.shards.forEach((s) => {
-    const m = Math.hypot(s.cx, s.cy) || 1, push = far * (.7 + Math.random() * .9);
-    const sx = s.cx / m * push + (Math.random() - .5) * far * .5, sy = s.cy / m * push + (Math.random() - .5) * far * .5;
-    const dly = Math.random() * D * .32, dd = D * (.55 + Math.random() * .13);
-    const a = s.d.animate([
-      { opacity: 0, transform: `translate3d(${sx}px,${sy}px,${(Math.random() - .3) * 700}px) rotateX(${(Math.random() - .5) * 420}deg) rotateY(${(Math.random() - .5) * 420}deg) rotateZ(${(Math.random() - .5) * 300}deg) scale(${.4 + Math.random() * .5})` },
-      { opacity: 1, offset: .25 },
-      { opacity: 1, transform: "none" },
-    ], { duration: dd, delay: dly, easing: "cubic-bezier(.13,.9,.25,1)", fill: "both" });
-    a.onfinish = () => { if (++done === L.shards.length) glint(); };
-  });
-  function glint() {
-    L.svg.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 650, easing: "ease-out", fill: "forwards" });
-    L.inner.animate([{ filter: (L.inner.style.filter || "") + " brightness(2.6)" }, { filter: L.inner.style.filter || "none" }], { duration: 420, easing: "ease-out" });
-    setTimeout(() => { pic.style.visibility = ""; L.wrap.remove(); }, 640);
-  }
-  setTimeout(() => { pic.style.visibility = ""; L.wrap.remove(); }, D + 1800); // กันค้าง
+  const S = shardCanvas(); if (!S) return;
+  const D = dur * 1000, far = Math.max(S.w, S.h);
+  S.cv.classList.add("on"); pic.style.visibility = "hidden";
+  const fin = () => { pic.style.visibility = ""; S.cv.classList.remove("on"); S.ctx.clearRect(0, 0, S.W, S.H); S.cv.style.filter = ""; };
+  const t0 = performance.now();
+  (function frame(now) {
+    const el = now - t0, p = Math.min(1, el / D);
+    S.ctx.clearRect(0, 0, S.W, S.H);
+    for (const s of S.tris) {
+      const dly = s.r1 * .3, k = Math.max(0, Math.min(1, (p - dly) / (.62 - s.r2 * .08))), e = easeOut(k), inv = 1 - e;
+      const m = Math.hypot(s.ox, s.oy) || 1, push = far * (.7 + s.r3 * .9);
+      drawShard(S, s, (s.ox / m * push + (s.r4 - .5) * far * .5) * inv, (s.oy / m * push + (s.r5 - .5) * far * .5) * inv,
+        (s.r6 - .5) * 5 * inv, (s.r1 - .5) * 7 * inv, (s.r2 - .5) * 7 * inv, 1 - (.55 - s.r3 * .3) * inv, Math.min(1, k * 4));
+    }
+    if (p > .55) drawCracks(S, Math.min(.9, (p - .55) * 4) * (p > .85 ? Math.max(0, 1 - (p - .85) / .15) : 1));
+    if (p > .88 && p < 1) { S.ctx.fillStyle = `rgba(255,255,255,${.28 * (1 - (p - .88) / .12)})`; S.ctx.fillRect(S.x0, S.y0, S.w, S.h); }
+    if (p < 1) requestAnimationFrame(frame); else fin();
+  })(t0);
+  setTimeout(fin, D + 1500);                                           // กันค้าง
 }
 // ภาพแตกกระจายตอนปิด: รอยร้าวแฟลช แล้วเศษหล่นพร้อมหมุน
 function shatterOut(dur) {
-  const w = pic.offsetWidth, h = pic.offsetHeight; if (!w || !h) return false;
-  const L = buildShardLayer(w, h);
-  loopEl.appendChild(L.wrap);
-  pic.style.visibility = "hidden";
+  const S = shardCanvas(); if (!S) return false;
   const D = dur * 1000;
-  L.svg.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .9, offset: .45 }, { opacity: 0 }], { duration: D * .6, fill: "forwards" });
-  L.inner.animate([{ filter: (L.inner.style.filter || "") + " brightness(2.4)" }, { filter: L.inner.style.filter || "none" }], { duration: 260 });
-  L.shards.forEach((s) => {
-    const m = Math.hypot(s.cx, s.cy) || 1, fall = innerHeight * (.7 + Math.random() * .6);
-    s.d.animate([
-      { transform: "none", opacity: 1 },
-      { transform: "none", opacity: 1, offset: .3 },
-      { opacity: 1, offset: .75 },
-      { opacity: 0, transform: `translate3d(${s.cx / m * far(w, h) * .35 + (Math.random() - .5) * 140}px,${fall}px,${(Math.random() - .3) * 500}px) rotateX(${(Math.random() - .5) * 540}deg) rotateY(${(Math.random() - .5) * 540}deg) rotateZ(${(Math.random() - .5) * 360}deg) scale(${.5 + Math.random() * .4})` },
-    ], { duration: D * (.7 + Math.random() * .3), delay: D * .25 * Math.random(), easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" });
-  });
+  S.cv.classList.add("on"); pic.style.visibility = "hidden";
+  const t0 = performance.now();
+  (function frame(now) {
+    const el = now - t0, p = Math.min(1, el / D);
+    S.ctx.clearRect(0, 0, S.W, S.H);
+    for (const s of S.tris) {
+      const start = .13 + s.r1 * .17, k = Math.max(0, (p - start) / (1 - start - .02)), g = k * k;
+      const m = Math.hypot(s.ox, s.oy) || 1;
+      drawShard(S, s, s.ox / m * S.w * .3 * g + (s.r4 - .5) * 120 * g, innerHeight * (.7 + s.r2 * .6) * g,
+        (s.r6 - .5) * 6 * g, (s.r1 - .5) * 8 * g, (s.r3 - .5) * 8 * g, 1 - .4 * g, 1 - Math.max(0, (k - .6) / .4));
+    }
+    if (p < .32) drawCracks(S, Math.min(.95, p * 8) * (p > .18 ? Math.max(0, 1 - (p - .18) / .14) : 1));
+    if (p < .12) { S.ctx.fillStyle = `rgba(255,255,255,${.4 * (1 - p / .12)})`; S.ctx.fillRect(S.x0, S.y0, S.w, S.h); }
+    if (p < 1) requestAnimationFrame(frame); else { S.cv.classList.remove("on"); S.ctx.clearRect(0, 0, S.W, S.H); }
+  })(t0);
   return true;
 }
 const far = (w, h) => Math.max(w, h);
@@ -1014,6 +1043,7 @@ function start() {
   fit();
   playSound();
   enter.style.animation = `e-${cfg.entrance} ${edur}s ${EASE[cfg.entrance] || "cubic-bezier(.2,.8,.2,1)"} both`;
+  if (cfg.entrance === "wipe" || cfg.entrance === "iris") enter.addEventListener("animationend", () => { enter.style.animation = "none"; enter.style.opacity = "1"; enter.style.webkitMaskImage = enter.style.maskImage = "none"; }, { once: true });
   root.classList.add("go");
   if (cfg.entrance === "warp" || cfg.entrance === "ripple") warpAnim(cfg.entrance, edur, false);
   if (cfg.entrance === "shatter") shatterIn(edur);
