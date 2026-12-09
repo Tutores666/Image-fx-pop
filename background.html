@@ -113,12 +113,25 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
     }
   }
   let tokenBusy = false;
-  OBR.broadcast.onMessage(CH_TOKEN, async (event) => {
+  const savedAdj = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem("imagefx.v1") || "{}"), n = (k, d) => (Number.isFinite(+c[k]) && c[k] !== "" && c[k] != null ? +c[k] : d);
+      return { filter: `brightness(${n("adjBright", 100)}%) contrast(${n("adjContrast", 100)}%) saturate(${n("adjSat", 100)}%) hue-rotate(${n("adjHue", 0)}deg)` + (n("adjBlur", 0) ? ` blur(${n("adjBlur", 0)}px)` : "") + (c.adjInvert ? " invert(1)" : ""), flip: !!c.adjFlip };
+    } catch (e) { return { filter: "", flip: false }; }
+  };
+  try {
+    const flt = { every: [{ key: "type", value: "IMAGE" }], permissions: ["UPDATE"] };
+    const mk = (id, label, run) => OBR.contextMenu.create({ id: "imagefx/ctx-" + id, icons: [{ icon: location.origin + "/action-icon.svg", label, filter: flt }], onClick: (ctx) => run(ctx.items.map((i) => i.id)) });
+    mk("shadow", "Image FX: เงาดำ (สร้างใหม่)", (ids) => tokenRun({ mode: "shadow" }, ids));
+    mk("shadow-rep", "Image FX: เงาดำ (แทนที่)", (ids) => tokenRun({ mode: "shadow", replace: true }, ids));
+    mk("adjust", "Image FX: ปรับสีตามแผง (สร้างใหม่)", (ids) => tokenRun({ mode: "adjust", ...savedAdj() }, ids));
+  } catch (e) { console.warn("[ImageFX] contextMenu", e); }
+  OBR.broadcast.onMessage(CH_TOKEN, (event) => tokenRun((event && event.data) || {}));
+  async function tokenRun(o, ids) {
     if (tokenBusy) return;
-    const o = (event && event.data) || {};
     tokenBusy = true;
     try {
-      const sel = await OBR.player.getSelection();
+      const sel = ids || await OBR.player.getSelection();
       if (!sel || !sel.length) { notify("เลือก token บนแมพก่อน แล้วเปิดแผงนี้ใหม่", "WARNING"); return; }
       const items = (await OBR.scene.items.getItems(sel)).filter((it) => it.type === "IMAGE" && it.image && it.image.url);
       if (!items.length) { notify("ที่เลือกไม่มีรูป (ต้องเป็น token/รูป)", "WARNING"); return; }
@@ -154,7 +167,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
       else notify("ทำไม่สำเร็จ: ดึงรูปมาประมวลผลไม่ได้ (เซิร์ฟเวอร์รูปอาจไม่อนุญาต) ลองรูปจากคลัง Owlbear", "ERROR");
     } catch (e) { notify("ผิดพลาด: " + ((e && e.message) || e), "ERROR"); }
     finally { tokenBusy = false; }
-  });
+  }
 })();
 </script>
 </body>
