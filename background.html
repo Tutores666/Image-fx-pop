@@ -7,7 +7,7 @@
 // หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง เป็น "ศูนย์กลาง" ของ extension:
 //  - รับคำสั่งโชว์รูปจาก GM แล้วเปิด/ปิดโมดัลรูป (หน้ารูปและแผงไม่ต้องเรียก Owlbear เองเลย)
 //  - เปิดคลังรูปของ Owlbear ให้แผง (แผงเป็นป๊อปอัปที่ปิดเองเมื่อคลิกที่อื่น จึงเรียกคลังเองไม่ได้)
-import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
+import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
 
 (async () => {
   const OBR = await loadSdk();
@@ -101,6 +101,59 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, MODAL_
     picking = false;
     try { localStorage.setItem("imagefx.pick.v1", JSON.stringify(out)); } catch (e) {}
     OBR.broadcast.sendMessage(CH_PICKED, out, { destination: "LOCAL" }).catch(() => {});
+  });
+
+  // ---------- ทำเงา/ปรับสี token ที่เลือกบนแมพ ----------
+  // Owlbear ไม่มีฟิลเตอร์ให้ item จึงวาดรูปใหม่ด้วย canvas แล้วสร้างเป็น token ใหม่ (หรือแทนที่ต้นฉบับ)
+  const notify = (m, kind) => { try { OBR.notification.show(m, kind || "DEFAULT"); } catch (e) {} };
+  async function loadBitmap(url) {
+    try { const r = await fetch(url, { mode: "cors" }); if (!r.ok) throw new Error("http " + r.status); return await createImageBitmap(await r.blob()); }
+    catch (e1) {
+      return await new Promise((res, rej) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => rej(new Error("โหลดรูปไม่ได้")); im.src = url; });
+    }
+  }
+  let tokenBusy = false;
+  OBR.broadcast.onMessage(CH_TOKEN, async (event) => {
+    if (tokenBusy) return;
+    const o = (event && event.data) || {};
+    tokenBusy = true;
+    try {
+      const sel = await OBR.player.getSelection();
+      if (!sel || !sel.length) { notify("เลือก token บนแมพก่อน แล้วเปิดแผงนี้ใหม่", "WARNING"); return; }
+      const items = (await OBR.scene.items.getItems(sel)).filter((it) => it.type === "IMAGE" && it.image && it.image.url);
+      if (!items.length) { notify("ที่เลือกไม่มีรูป (ต้องเป็น token/รูป)", "WARNING"); return; }
+      const adds = [], upd = new Map(); let fail = 0, big = 0;
+      for (const it of items) {
+        try {
+          const bmp = await loadBitmap(it.image.url);
+          const ow = bmp.width, oh = bmp.height, k = Math.min(1, 512 / Math.max(ow, oh));
+          const w = Math.max(1, Math.round(ow * k)), h = Math.max(1, Math.round(oh * k));
+          const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          if (o.flip) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+          if (o.filter && "filter" in ctx) ctx.filter = o.filter;
+          ctx.drawImage(bmp, 0, 0, w, h);
+          ctx.filter = "none"; ctx.setTransform(1, 0, 0, 1, 0, 0);
+          if (o.mode === "shadow") { ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h); }
+          const url = cv.toDataURL("image/png");
+          if (url.length > 400000) big++;
+          const image = { ...it.image, url, mime: "image/png", width: w, height: h };
+          const grid = { ...it.grid, dpi: (it.grid && it.grid.dpi ? it.grid.dpi : ow) * (w / ow) };
+          if (o.replace) upd.set(it.id, { image, grid });
+          else {
+            const dx = (it.grid && it.grid.dpi ? it.grid.dpi : 150) * (it.scale && it.scale.x ? it.scale.x : 1) * 0.6;
+            adds.push({ ...it, id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)), name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"),
+              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, image, grid, attachedTo: undefined });
+          }
+        } catch (e) { fail++; console.warn("[ImageFX] token", e); }
+      }
+      if (upd.size) await OBR.scene.items.updateItems([...upd.keys()], (arr) => { for (const it of arr) { const p = upd.get(it.id); it.image = p.image; it.grid = p.grid; } });
+      if (adds.length) await OBR.scene.items.addItems(adds);
+      const n = upd.size + adds.length;
+      if (n) notify((o.replace ? "แทนที่แล้ว " : "สร้าง token ใหม่ ") + n + " รายการ" + (fail ? " (พลาด " + fail + ")" : "") + (big ? " · ไฟล์ค่อนข้างใหญ่" : ""), fail ? "WARNING" : "SUCCESS");
+      else notify("ทำไม่สำเร็จ: ดึงรูปมาประมวลผลไม่ได้ (เซิร์ฟเวอร์รูปอาจไม่อนุญาต) ลองรูปจากคลัง Owlbear", "ERROR");
+    } catch (e) { notify("ผิดพลาด: " + ((e && e.message) || e), "ERROR"); }
+    finally { tokenBusy = false; }
   });
 })();
 </script>
