@@ -105,6 +105,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
 
   // ---------- ทำเงา/ปรับสี token ที่เลือกบนแมพ ----------
   // Owlbear ไม่มีฟิลเตอร์ให้ item จึงวาดรูปใหม่ด้วย canvas แล้วสร้างเป็น token ใหม่ (หรือแทนที่ต้นฉบับ)
+  const errMsg = (e) => { try { const x = (e && e.error) || e; return [x && x.name, x && x.message].filter(Boolean).join(": ") || JSON.stringify(e); } catch (_) { return String(e); } };
   const notify = (m, kind) => { try { OBR.notification.show(m, kind || "DEFAULT"); } catch (e) {} };
   async function loadBitmap(url) {
     try { const r = await fetch(url, { mode: "cors" }); if (!r.ok) throw new Error("http " + r.status); return await createImageBitmap(await r.blob()); }
@@ -122,9 +123,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
   try {
     const flt = { every: [{ key: "type", value: "IMAGE" }], permissions: ["UPDATE"] };
     const mk = (id, label, run) => OBR.contextMenu.create({ id: "imagefx/ctx-" + id, icons: [{ icon: location.origin + "/action-icon.svg", label, filter: flt }], onClick: (ctx) => run(ctx.items.map((i) => i.id)) });
-    mk("shadow", "Image FX: เงาดำ (สร้างใหม่)", (ids) => tokenRun({ mode: "shadow" }, ids));
-    mk("shadow-rep", "Image FX: เงาดำ (แทนที่)", (ids) => tokenRun({ mode: "shadow", replace: true }, ids));
-    mk("adjust", "Image FX: ปรับสีตามแผง (สร้างใหม่)", (ids) => tokenRun({ mode: "adjust", ...savedAdj() }, ids));
+    mk("shadow", "Image FX: ทำเป็นเงาดำ", (ids) => tokenRun({ mode: "shadow" }, ids));
   } catch (e) { console.warn("[ImageFX] contextMenu", e); }
   OBR.broadcast.onMessage(CH_TOKEN, (event) => tokenRun((event && event.data) || {}));
   async function tokenRun(o, ids) {
@@ -139,7 +138,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
       for (const it of items) {
         try {
           const bmp = await loadBitmap(it.image.url);
-          const ow = bmp.width, oh = bmp.height, k = Math.min(1, 512 / Math.max(ow, oh));
+          const ow = bmp.width, oh = bmp.height, k = Math.min(1, 384 / Math.max(ow, oh));
           const w = Math.max(1, Math.round(ow * k)), h = Math.max(1, Math.round(oh * k));
           const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
           const ctx = cv.getContext("2d");
@@ -156,7 +155,8 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
           else {
             const dx = (it.grid && it.grid.dpi ? it.grid.dpi : 150) * (it.scale && it.scale.x ? it.scale.x : 1) * 0.6;
             adds.push({ ...it, id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)), name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"),
-              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, image, grid, attachedTo: undefined });
+              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, image, grid });
+            delete adds[adds.length - 1].attachedTo;
           }
         } catch (e) { fail++; console.warn("[ImageFX] token", e); }
       }
@@ -165,7 +165,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
       const n = upd.size + adds.length;
       if (n) notify((o.replace ? "แทนที่แล้ว " : "สร้าง token ใหม่ ") + n + " รายการ" + (fail ? " (พลาด " + fail + ")" : "") + (big ? " · ไฟล์ค่อนข้างใหญ่" : ""), fail ? "WARNING" : "SUCCESS");
       else notify("ทำไม่สำเร็จ: ดึงรูปมาประมวลผลไม่ได้ (เซิร์ฟเวอร์รูปอาจไม่อนุญาต) ลองรูปจากคลัง Owlbear", "ERROR");
-    } catch (e) { notify("ผิดพลาด: " + ((e && e.message) || e), "ERROR"); }
+    } catch (e) { notify("ผิดพลาด: " + errMsg(e), "ERROR"); console.warn("[ImageFX] token error", e); }
     finally { tokenBusy = false; }
   }
 })();
