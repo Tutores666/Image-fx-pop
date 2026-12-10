@@ -155,13 +155,11 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
           if (o.replace) upd.set(it.id, { image, grid });
           else {
             const dx = dpi0 * (it.scale && it.scale.x ? it.scale.x : 1) * 0.6;
-            adds.push({
-              id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)), type: "IMAGE",
-              name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"),
-              visible: true, locked: false, createdUserId: "", zIndex: Date.now(), lastModified: new Date().toISOString(), lastModifiedUserId: "",
-              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, rotation: it.rotation || 0, scale: it.scale || { x: 1, y: 1 },
-              metadata: {}, layer: it.layer || "CHARACTER", disableHit: false, disableAutoZIndex: false, disableAttachmentBehavior: [],
-              image, grid });
+            const copy = JSON.parse(JSON.stringify(it));            // ทำสำเนาทั้งก้อนจาก token เดิม (ครบทุกฟิลด์ที่ Owlbear ต้องการ)
+            delete copy.attachedTo;
+            adds.push({ ...copy, id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)),
+              name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"), locked: false, metadata: {},
+              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, zIndex: Date.now(), image, grid });
           }
         } catch (e) { fail++; console.warn("[ImageFX] token", e); }
       }
