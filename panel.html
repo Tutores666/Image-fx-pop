@@ -275,12 +275,12 @@
       <input type="color" id="glowColor" value="#b4c8ff" style="width:44px;padding:0">
     </div>
     <button id="adjReset" type="button" style="margin-top:8px">รีเซ็ตการปรับแต่ง</button>
-    <div class="hint" style="margin-top:14px"><b>🗺️ ใช้กับ token บนแมพ</b><br>เลือก token/รูปบนแมพก่อน แล้วค่อยเปิดแผงนี้ ผลคือได้ token ใหม่วางข้างๆ (ต้นฉบับไม่หาย)</div>
+    <div class="hint" style="margin-top:14px"><b>🗺️ ใช้กับ token บนแมพ</b><br>เลือก token/รูปบนแมพก่อน แล้วค่อยเปิดแผงนี้ รูปของ token นั้นจะถูกเปลี่ยนเลย (ไม่สร้างรูปใหม่) กด "คืนรูปเดิม" เมื่อไหร่ก็ได้ · หรือคลิกขวาที่ token > "Image FX: เงาดำ" ภาพถูกปรับผ่านบริการ wsrv.nl จึงต้องมีอินเทอร์เน็ต</div>
     <div class="row" style="gap:8px;margin-top:6px">
       <button id="tokShadow" type="button" style="flex:1">🕴️ ทำ token เป็นเงาดำ</button>
       <button id="tokAdj" type="button" style="flex:1">🎨 ใช้ค่าปรับด้านบน</button>
     </div>
-    <label class="chk"><input type="checkbox" id="tokReplace"> แทนที่ต้นฉบับเลย (ไม่สร้างใหม่)</label>
+    <button id="tokRestore" type="button" style="width:100%;margin-top:6px">↩️ คืนรูปเดิมของ token ที่เลือก</button>
     <div class="hint" id="tokMsg"></div>
   </details>
 
@@ -719,12 +719,13 @@ async function tokenRun(mode) {
   const o = await sdkReady;
   if (!o) return ($("tokMsg").textContent = "ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น");
   const v = (id) => +$(id).value;
-  const filter = `brightness(${v("adjBright")}%) contrast(${v("adjContrast")}%) saturate(${v("adjSat")}%) hue-rotate(${v("adjHue")}deg)` + (v("adjBlur") ? ` blur(${v("adjBlur")}px)` : "") + ($("adjInvert").checked ? " invert(1)" : "");
+  const adj = { bri: v("adjBright"), con: v("adjContrast"), sat: v("adjSat"), hue: v("adjHue"), blur: v("adjBlur"), invert: $("adjInvert").checked, flip: $("adjFlip").checked };
   try {
-    await o.broadcast.sendMessage(CH_TOKEN, { mode, filter: mode === "shadow" ? "" : filter, flip: mode === "adjust" && $("adjFlip").checked, replace: $("tokReplace").checked }, { destination: "LOCAL" });
+    await o.broadcast.sendMessage(CH_TOKEN, { mode, adj }, { destination: "LOCAL" });
     $("tokMsg").textContent = "ส่งคำสั่งแล้ว ผลจะขึ้นเป็นแจ้งเตือนมุมจอ Owlbear";
   } catch (e) { $("tokMsg").textContent = "ส่งคำสั่งไม่สำเร็จ (" + errText(e) + ")"; }
 }
+$("tokRestore").onclick = () => tokenRun("restore");
 $("tokShadow").onclick = () => tokenRun("shadow");
 $("tokAdj").onclick = () => tokenRun("adjust");
 $("mkShadow").onclick = () => { $("filter").value = "shadow"; labels(); save(); msg("ตั้งฟิลเตอร์เป็น \"เงาดำ\" แล้ว กด 'ดูเฉพาะฉัน' เพื่อลองดู (เลือก \"เงาดำ → ค่อยๆ เผยโฉม\" ในช่องฟิลเตอร์ถ้าอยากให้ค่อยๆ เผย)"); };
