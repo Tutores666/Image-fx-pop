@@ -10,7 +10,7 @@ export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.17.1";
+export const VERSION = "1.18.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -69,6 +69,10 @@ export const OPTIONS = {
     ["vortex", "วังวนดูดเข้ามา"],
     ["portal", "ประตูมิติเปิดออก"],
     ["shatter", "เศษภาพรวมตัวกัน"],
+    ["blinds", "JRPG · ม่านบานเกล็ดเปิดศึก"],
+    ["cutin", "JRPG · คัทอินฟันทแยง (Persona)"],
+    ["beam", "JRPG · ลำแสงอัญเชิญ"],
+    ["pixel", "JRPG · พิกเซลค่อยๆ ชัด (16 บิต)"],
   ],
   exitFx: [
     ["fade", "ค่อยๆ จางหาย"],
@@ -89,6 +93,11 @@ export const OPTIONS = {
     ["glitch", "Glitch เป็นช่วงๆ"],
     ["creepLoop", "ค่อยๆ ขยับเข้าใกล้ (ช้ามาก)"],
     ["eerie", "เอียงไปมาน่าขนลุก"],
+    ["jrpgidle", "JRPG · ยืนกระดิกแบบเกมเก่า"],
+    ["lunge", "JRPG · พร้อมรบ (พุ่งเข้าถอยออก)"],
+    ["lowhp", "JRPG · HP ใกล้หมด (แดงสั่น)"],
+    ["casting", "JRPG · กำลังร่ายเวท (เรืองแสง)"],
+    ["hitflash", "JRPG · โดนโจมตี (แฟลชสะบัด)"],
   ],
   filter: [
     ["none", "ไม่มี"],
@@ -105,6 +114,11 @@ export const OPTIONS = {
     ["neon", "นีออน"],
     ["shadow", "เงาดำ (เห็นแต่เงา)"],
     ["shadowReveal", "เงาดำ → ค่อยๆ เผยโฉม"],
+    ["petrify", "JRPG · กลายเป็นหิน"],
+    ["gold", "JRPG · ทองคำ/สมบัติ"],
+    ["darkaura", "JRPG · ออร่าความมืด"],
+    ["berserk", "JRPG · คลั่ง (แดงเดือด)"],
+    ["crystal", "JRPG · คริสตัลฟ้า"],
   ],
   captionFont: [
     ["auto", "ตามธีม (ค่าเริ่มต้น)"],
@@ -167,6 +181,11 @@ export const OPTIONS = {
     ["sparkles", "ประกายระยิบ"],
     ["wisps", "ลูกไฟวิญญาณ"],
     ["spores", "สปอร์พิษ"],
+    ["stars4", "JRPG · ประกายดาวสี่แฉก"],
+    ["runes", "JRPG · อักขระรูนลอยขึ้น"],
+    ["feathers", "JRPG · ขนนกร่วง"],
+    ["confetti", "JRPG · กระดาษสีฉลองชัย"],
+    ["fireflies", "JRPG · หิ่งห้อย"],
     ["petals", "กลีบดอกไม้ร่วง"],
     ["leaves", "ใบไม้ร่วง"],
     ["dust", "ฝุ่นลอยในแสง"],
@@ -182,6 +201,8 @@ export const OPTIONS = {
     ["toxic", "เขียวพิษ"],
     ["purple", "ม่วงลึกลับ"],
     ["fire", "ส้มเพลิง"],
+    ["jrpgblue", "JRPG · น้ำเงินหน้าต่างเกม"],
+    ["royal", "JRPG · ทองราชวงศ์"],
   ],
   sound: [
     ["none", "ไม่มีเสียง"],
@@ -195,6 +216,59 @@ export const OPTIONS = {
     ["wind", "ลมหอน (วนซ้ำ)"],
     ["drone", "เสียงอึมครึม (วนซ้ำ)"],
     ["custom", "เสียงของฉัน (ใส่ไฟล์/ลิงก์เอง)"],
+    ["fanfare", "JRPG · แฟนแฟร์ชัยชนะ"],
+    ["levelup", "JRPG · เลเวลอัป"],
+    ["itemget", "JRPG · ได้ไอเทม"],
+    ["coin", "JRPG · เหรียญ"],
+    ["chest", "JRPG · เปิดหีบสมบัติ"],
+    ["battlestart", "JRPG · เริ่มศึก (Encounter)"],
+    ["slash", "JRPG · ฟันดาบ"],
+    ["crit", "JRPG · คริติคอลฮิต"],
+    ["heal", "JRPG · ฮีลฟื้นฟู"],
+    ["magic", "JRPG · ร่ายเวทมนตร์"],
+    ["fire", "JRPG · เวทไฟ"],
+    ["ice", "JRPG · เวทน้ำแข็ง"],
+    ["bolt", "JRPG · เวทสายฟ้า"],
+    ["gameover", "JRPG · เกมโอเวอร์"],
+    ["save", "JRPG · คริสตัลเซฟ"],
+    ["menu", "JRPG · เมนูกดเลือก"],
+    ["error", "JRPG · ทำไม่ได้ (บัซเซอร์)"],
+    ["partyjoin", "JRPG · เพื่อนร่วมปาร์ตี้"],
+    ["bossalarm", "JRPG · ไซเรนบอส (วนซ้ำ)"],
+    ["dungeon", "JRPG · ดันเจี้ยนอึมครึม (วนซ้ำ)"],
+    ["town", "JRPG · กล่องดนตรีเมือง (วนซ้ำ)"],
+    ["battle", "JRPG · ดนตรีสู้ 8 บิต (วนซ้ำ)"],
+  ],
+  sound2: [
+    ["none", "ไม่ซ้อน"],
+    ["fanfare", "JRPG · แฟนแฟร์ชัยชนะ"],
+    ["levelup", "JRPG · เลเวลอัป"],
+    ["itemget", "JRPG · ได้ไอเทม"],
+    ["coin", "JRPG · เหรียญ"],
+    ["chest", "JRPG · เปิดหีบสมบัติ"],
+    ["battlestart", "JRPG · เริ่มศึก (Encounter)"],
+    ["slash", "JRPG · ฟันดาบ"],
+    ["crit", "JRPG · คริติคอลฮิต"],
+    ["heal", "JRPG · ฮีลฟื้นฟู"],
+    ["magic", "JRPG · ร่ายเวทมนตร์"],
+    ["fire", "JRPG · เวทไฟ"],
+    ["ice", "JRPG · เวทน้ำแข็ง"],
+    ["bolt", "JRPG · เวทสายฟ้า"],
+    ["gameover", "JRPG · เกมโอเวอร์"],
+    ["save", "JRPG · คริสตัลเซฟ"],
+    ["menu", "JRPG · เมนูกดเลือก"],
+    ["error", "JRPG · ทำไม่ได้ (บัซเซอร์)"],
+    ["partyjoin", "JRPG · เพื่อนร่วมปาร์ตี้"],
+    ["bossalarm", "JRPG · ไซเรนบอส (วนซ้ำ)"],
+    ["dungeon", "JRPG · ดันเจี้ยนอึมครึม (วนซ้ำ)"],
+    ["town", "JRPG · กล่องดนตรีเมือง (วนซ้ำ)"],
+    ["battle", "JRPG · ดนตรีสู้ 8 บิต (วนซ้ำ)"],
+    ["sting", "เสียงตกใจ (Jump Scare)"],
+    ["impact", "ตูมกระแทก"],
+    ["thunder", "ฟ้าร้อง"],
+    ["chime", "ระฆังศักดิ์สิทธิ์"],
+    ["whoosh", "วูบ"],
+    ["glitch", "สัญญาณเพี้ยน"],
   ],
   overlays: [
     ["vignette", "ขอบมืด"],
@@ -215,6 +289,10 @@ export const OPTIONS = {
     ["strobe", "ไฟกะพริบ"],
     ["spiral", "วังวนมิติด้านหลัง"],
     ["echo", "ภาพซ้อนเหลื่อมมิติ"],
+    ["magiccircle", "JRPG · วงเวทมนตร์หมุนด้านหลัง"],
+    ["speedlines", "JRPG · เส้นสปีดพุ่งออกกลางจอ"],
+    ["sunburst", "JRPG · รัศมีตะวันหมุน"],
+    ["jrpgframe", "JRPG · กรอบหน้าต่างเกมสีน้ำเงิน"],
   ],
   soundSync: [
     ["auto", "อัตโนมัติ (เสียงของฉันเริ่มทันที)"],
@@ -241,6 +319,7 @@ export const DEFAULTS = {
   closable: true,
   all: false,
   sound: "none",
+  sound2: "none",
   volume: 70,
   soundUrl: "",
   soundLoop: false,
@@ -259,6 +338,23 @@ export const DEFAULTS = {
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
 export const PRESETS = [
   { id: "plain", cat: "ทั่วไป", label: "🖼️ ธรรมดา", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["vignette"], duration: 6 } },
+  { id: "j_battle", cat: "JRPG", label: "⚔️ ศึกเริ่ม! (Encounter)", cfg: { entrance: "blinds", loop: "lunge", filter: "none", particles: "none", backdrop: "jrpgblue", overlays: ["speedlines", "flash", "vignette", "shake"], duration: 6, sound: "battlestart", captionFont: "reggae", captionAnim: "slam" } },
+  { id: "j_boss", cat: "JRPG", label: "👑 บอสตัวสุดท้าย", cfg: { entrance: "cutin", loop: "casting", filter: "darkaura", particles: "runes", backdrop: "black", overlays: ["magiccircle", "lightning", "vignette", "shake"], duration: 8, sound: "bossalarm", sound2: "impact", captionFont: "cinzeldeco", captionAnim: "banner" } },
+  { id: "j_victory", cat: "JRPG", label: "🏆 ชัยชนะ!", cfg: { entrance: "beam", loop: "jrpgidle", filter: "none", particles: "confetti", backdrop: "royal", overlays: ["sunburst", "flash", "vignette"], duration: 8, sound: "fanfare", captionFont: "dela", captionAnim: "shine" } },
+  { id: "j_levelup", cat: "JRPG", label: "✨ เลเวลอัป", cfg: { entrance: "rise", loop: "casting", filter: "holy", particles: "stars4", backdrop: "holy", overlays: ["magiccircle", "sunburst", "flash"], duration: 7, sound: "levelup", captionFont: "dela", captionAnim: "damage" } },
+  { id: "j_chest", cat: "JRPG", label: "💰 เปิดหีบสมบัติ", cfg: { entrance: "beam", loop: "float", filter: "gold", particles: "stars4", backdrop: "royal", overlays: ["sunburst", "flash"], duration: 6, sound: "chest", sound2: "itemget", captionFont: "kanit", captionAnim: "banner" } },
+  { id: "j_cast", cat: "JRPG", label: "🔮 ร่ายเวทมนตร์", cfg: { entrance: "materialize", loop: "casting", filter: "crystal", particles: "runes", backdrop: "purple", overlays: ["magiccircle", "vignette"], duration: 7, sound: "magic", captionFont: "yusei", captionAnim: "pop" } },
+  { id: "j_fire", cat: "JRPG", label: "🔥 เวทไฟ", cfg: { entrance: "zoom", loop: "pulse", filter: "fire", particles: "embers", backdrop: "fire", overlays: ["magiccircle", "flash", "shake"], duration: 5, sound: "fire", captionFont: "reggae", captionAnim: "slam" } },
+  { id: "j_ice", cat: "JRPG", label: "❄️ เวทน้ำแข็ง", cfg: { entrance: "shatter", exitFx: "shatter", loop: "none", filter: "ice", particles: "snow", backdrop: "cold", overlays: ["magiccircle", "flash"], duration: 6, sound: "ice", captionFont: "cinzel", captionAnim: "blur" } },
+  { id: "j_bolt", cat: "JRPG", label: "⚡ เวทสายฟ้า", cfg: { entrance: "glitch", loop: "tremble", filter: "neon", particles: "sparkles", backdrop: "black", overlays: ["lightning", "flash", "strobe", "shake"], duration: 5, sound: "bolt", captionFont: "chakra", captionAnim: "glitch" } },
+  { id: "j_heal", cat: "JRPG", label: "💚 ฮีลฟื้นฟู", cfg: { entrance: "rise", loop: "breathe", filter: "holy", particles: "fireflies", backdrop: "dim", overlays: ["godrays", "fogfloor", "vignette"], duration: 7, sound: "heal", captionFont: "kanit", captionAnim: "wave" } },
+  { id: "j_hit", cat: "JRPG", label: "💥 คริติคอลฮิต", cfg: { entrance: "zoom", loop: "hitflash", filter: "none", particles: "none", backdrop: "dim", overlays: ["speedlines", "flash", "shake", "strobe"], duration: 4, sound: "crit", captionFont: "dela", captionAnim: "damage" } },
+  { id: "j_party", cat: "JRPG", label: "🤝 เพื่อนร่วมปาร์ตี้", cfg: { entrance: "cutin", loop: "jrpgidle", filter: "none", particles: "stars4", backdrop: "jrpgblue", overlays: ["jrpgframe", "speedlines"], duration: 7, sound: "partyjoin", captionFont: "kanit", captionAnim: "dq" } },
+  { id: "j_retro", cat: "JRPG", label: "🎮 เกม 16 บิต", cfg: { entrance: "pixel", loop: "jrpgidle", filter: "none", particles: "none", backdrop: "jrpgblue", overlays: ["jrpgframe", "scanlines"], duration: 7, sound: "menu", captionFont: "pressstart", captionAnim: "dq" } },
+  { id: "j_save", cat: "JRPG", label: "💾 คริสตัลเซฟ", cfg: { entrance: "materialize", loop: "float", filter: "crystal", particles: "stars4", backdrop: "cold", overlays: ["godrays", "vignette"], duration: 7, sound: "save", captionFont: "cinzel", captionAnim: "fade" } },
+  { id: "j_dungeon", cat: "JRPG", label: "🕯️ ดันเจี้ยน", cfg: { entrance: "fogIn", loop: "eerie", filter: "sepia", particles: "embers", backdrop: "black", overlays: ["vignette", "fogfloor", "fogheavy"], duration: 8, sound: "dungeon", captionFont: "medieval", captionAnim: "type" } },
+  { id: "j_town", cat: "JRPG", label: "🏘️ เมืองแสนสงบ", cfg: { entrance: "fade", loop: "jrpgidle", filter: "none", particles: "petals", backdrop: "dim", overlays: ["godrays", "vignette"], duration: 8, sound: "town", captionFont: "zenantique", captionAnim: "fade" } },
+  { id: "j_over", cat: "JRPG", label: "💀 เกมโอเวอร์", cfg: { entrance: "fade", loop: "lowhp", filter: "petrify", particles: "ash", backdrop: "black", overlays: ["vignette", "noise"], duration: 8, sound: "gameover", captionFont: "pirata", captionAnim: "blur" } },
   { id: "horror", cat: "สยอง / มืด", label: "👻 สยองขวัญ", cfg: { entrance: "rise", loop: "flicker", filter: "horror", particles: "ash", backdrop: "blood", overlays: ["vignette", "fog", "noise", "redpulse"], duration: 8 } },
   { id: "jumpscare", cat: "สยอง / มืด", label: "😱 Jump Scare", cfg: { entrance: "jumpscare", loop: "tremble", filter: "blood", particles: "none", backdrop: "black", overlays: ["flash", "shake", "noise"], duration: 3 } },
   { id: "ghost", cat: "สยอง / มืด", label: "🌫️ วิญญาณ", cfg: { entrance: "materialize", loop: "float", filter: "ghost", particles: "wisps", backdrop: "cold", overlays: ["fog", "vignette"], duration: 8 } },
@@ -321,6 +417,7 @@ export function sanitize(c) {
     // ข้อความ broadcast จำกัด 16KB จึงจำกัดความยาวลิงก์ไว้
     src: url(c.src),
     sound,
+    sound2: pick("sound2", DEFAULTS.sound2),
     soundUrl,
     soundLoop: c.soundLoop === true,
     soundSync: pick("soundSync", DEFAULTS.soundSync),
@@ -411,6 +508,7 @@ export function ensureFont(id) {
 // ลิงก์แชร์ของบริการเก็บไฟล์ -> ลิงก์ไฟล์ตรง (เล่นเสียงได้)
 export function normSoundUrl(u) {
   u = String(u || "").trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(u) && /[A-Za-z]/.test(u) && !/^[a-z]+$/.test(u)) return "https://youtu.be/" + u;
   try {
     const x = new URL(u);
     if (/(^|\.)dropbox\.com$/.test(x.hostname)) { x.searchParams.delete("dl"); x.searchParams.set("raw", "1"); return x.href; }
@@ -443,12 +541,14 @@ export function ytParse(u) {
     let start = 0;
     const m = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
     if (m && t) start = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
-    return { id, start: Math.min(start, 86400) };
+    const ee = x.searchParams.get("end") || ""; let end = 0; const me = String(ee).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    if (me && ee) end = (+me[1] || 0) * 3600 + (+me[2] || 0) * 60 + (+me[3] || 0);
+    return { id, start: Math.min(start, 86400), end: end > start ? Math.min(end, 86400) : 0 };
   } catch (e) { return null; }
 }
 export function ytEmbedSrc(yt, loop) {
   return "https://www.youtube.com/embed/" + yt.id + "?autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1" +
-    "&start=" + yt.start + (loop ? "&loop=1&playlist=" + yt.id : "") + "&origin=" + encodeURIComponent(location.origin);
+    "&start=" + yt.start + (yt.end ? "&end=" + yt.end : "") + (loop ? "&loop=1&playlist=" + yt.id : "") + "&origin=" + encodeURIComponent(location.origin);
 }
 export function ytMakeFrame(src) {
   const f = document.createElement("iframe");

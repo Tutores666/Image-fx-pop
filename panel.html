@@ -307,6 +307,7 @@
   <details class="sec" data-sec="sound">
     <summary><span class="ico">🔊</span><span class="ttl">เสียง</span><span class="info" id="infoSound"></span></summary>
     <label class="fld">เสียงประกอบ <select id="sound"></select></label>
+    <label class="fld" style="margin-top:8px">ซ้อนเสียงในตัวเพิ่ม (เล่นพร้อมเสียงหลัก) <select id="sound2"></select></label>
     <div class="slider">
       <label><span>ระดับเสียง</span><span id="volLabel"></span></label>
       <input type="range" id="volume" min="0" max="100" step="5">
@@ -325,9 +326,25 @@
         <button id="soundTest">ลองฟัง</button>
         <label class="chk"><input type="checkbox" id="soundLoop"> วนซ้ำจนรูปปิด</label>
       </div>
+      <div class="row" style="margin-top:8px;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="lbl" style="margin:0">ตัดช่วง</span>
+        <input type="number" id="rngStart" min="0" placeholder="เริ่ม (วิ)" style="width:84px">
+        <input type="number" id="rngEnd" min="0" placeholder="จบ (วิ)" style="width:84px">
+        <button id="rngApply" type="button" title="ใส่เวลาเริ่ม/จบลงในลิงก์ (YouTube และไฟล์เสียง)">ใส่ในลิงก์</button>
+      </div>
+      <details class="how">
+        <summary>เพิ่มหลายเสียงพร้อมกัน / นำเข้า-ส่งออกคลัง</summary>
+        <div class="hint">วางทีละบรรทัด รูปแบบ <b>ชื่อ | ลิงก์</b> หรือวางลิงก์เปล่าๆ ก็ได้ (YouTube, Dropbox, Drive, GitHub, ไฟล์ตรง) · ลากลิงก์มาวางในช่องลิงก์ด้านบนได้เลย</div>
+        <textarea id="bulk" rows="5" placeholder="ประตูเอี๊ยด | https://example.com/door.mp3&#10;https://youtu.be/xxxxxxxxxxx?t=30"></textarea>
+        <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">
+          <button id="bulkAdd" type="button">+ เพิ่มทั้งหมดเข้าคลัง</button>
+          <button id="libExport" type="button" title="คัดลอกรายชื่อเสียงทั้งหมดในคลังเป็นข้อความ">คัดลอกคลังทั้งหมด</button>
+        </div>
+        <div class="hint" id="bulkMsg"></div>
+      </details>
       <details class="how">
         <summary>วิธีใช้ลิงก์เสียง</summary>
-        <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) หรือลิงก์ YouTube แล้วกด "เก็บ" จะเรียกใช้ซ้ำได้ทุกฉาก · ลิงก์ YouTube ใส่เวลาเริ่มได้ เช่น ...?t=30 (ผู้เล่นต้องเปิด YouTube ได้ และวิดีโอต้องอนุญาตให้ฝัง; บางครั้ง YouTube อาจแทรกโฆษณา) · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
+        <div class="hint" id="soundHint">วางลิงก์ไฟล์เสียง (mp3 / ogg / wav) หรือลิงก์ YouTube แล้วกด "เก็บ" จะเรียกใช้ซ้ำได้ทุกฉาก · ลิงก์ YouTube ใส่เวลาเริ่ม/จบได้ เช่น ...?t=30&end=45 (หรือใช้ช่อง "ตัดช่วง" ด้านบน; ไฟล์เสียงใช้ #t=30,45) (ผู้เล่นต้องเปิด YouTube ได้ และวิดีโอต้องอนุญาตให้ฝัง; บางครั้ง YouTube อาจแทรกโฆษณา) · รองรับลิงก์แชร์ของ Dropbox, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์") และ GitHub (แปลงเป็นลิงก์ไฟล์ให้อัตโนมัติ) · ผู้เล่นทุกคนต้องเปิดลิงก์ได้</div>
       </details>
     </div>
   </details>
@@ -406,7 +423,7 @@ import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK
 
 const $ = (id) => document.getElementById(id);
 const STORE = "imagefx.v1";
-const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim", "soundSync", "exitFx"];
+const SELECTS = ["entrance", "loop", "filter", "particles", "backdrop", "sound", "captionFont", "captionAnim", "soundSync", "exitFx", "sound2"];
 const errText = (e) => (e && e.message) || String(e);
 
 let OBR = null, myId = "", myRole = "", players = [];
@@ -1238,6 +1255,57 @@ $("snDel").onclick = () => {
   setMine(l.filter((x) => x.url !== u));
   $("soundUrl").value = ""; $("snName").value = ""; renderLib("");
   msg("ลบเสียงออกจากคลังแล้ว"); save();
+};
+
+// ---- เพิ่มหลายเสียง / นำเข้า-ส่งออก / ลากวาง / ตัดช่วงเวลา ----
+function parseSoundLines(text) {
+  const out = [];
+  String(text || "").split(/\r?\n/).forEach((ln) => {
+    ln = ln.trim(); if (!ln) return;
+    let name = "", link = ln;
+    const m = ln.match(/^(.*?)\s*[|\t]\s*(\S+)\s*$/);
+    if (m) { name = m[1].trim(); link = m[2]; }
+    else { const m2 = ln.match(/^(.*?)\s+(https?:\/\/\S+)\s*$/); if (m2) { name = m2[1].trim(); link = m2[2]; } }
+    link = normSoundUrl(link);
+    if (!/^https?:\/\//i.test(link) || link.length > 1500) return;
+    if (!name) { const yt = ytParse(link); name = yt ? "YouTube " + yt.id : decodeURIComponent((link.split("#")[0].split("?")[0].split("/").pop() || "เสียง")).slice(0, 40); }
+    out.push({ name: name.slice(0, 40), url: link });
+  });
+  return out;
+}
+$("bulkAdd").onclick = () => {
+  const items = parseSoundLines($("bulk").value);
+  if (!items.length) { $("bulkMsg").textContent = "ไม่พบลิงก์ที่ใช้ได้ (ต้องขึ้นต้นด้วย https://)"; return; }
+  let l = getMine();
+  items.forEach((it) => { l = l.filter((x) => x.url !== it.url && x.name !== it.name); l.unshift(it); });
+  setMine(l); renderLib($("soundUrl").value.trim());
+  $("bulk").value = ""; $("bulkMsg").textContent = "เพิ่ม " + items.length + " เสียงเข้าคลังแล้ว";
+};
+$("libExport").onclick = async () => {
+  const txt = getMine().map((x) => x.name + " | " + x.url).join("\n");
+  if (!txt) { $("bulkMsg").textContent = "คลังยังว่างอยู่"; return; }
+  try { await navigator.clipboard.writeText(txt); $("bulkMsg").textContent = "คัดลอกแล้ว " + getMine().length + " เสียง (วางในช่องด้านบนที่เครื่องอื่นแล้วกดเพิ่มได้)"; }
+  catch (e) { $("bulk").value = txt; $("bulkMsg").textContent = "คัดลอกอัตโนมัติไม่ได้ ใส่ข้อความไว้ในช่องด้านบนแล้ว คัดลอกเองได้เลย"; }
+};
+const soundField = $("soundUrl");
+soundField.addEventListener("dragover", (e) => { e.preventDefault(); });
+soundField.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const t = (e.dataTransfer && (e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"))) || "";
+  const first = t.split(/\r?\n/).map((s) => s.trim()).find((s) => s && !s.startsWith("#"));
+  if (first) { soundField.value = normSoundUrl(first); save(); if (e.dataTransfer.files && e.dataTransfer.files.length) msg("ไฟล์จากเครื่องใช้ตรงๆ ไม่ได้ (ผู้เล่นไม่ได้ยิน) ต้องอัปโหลดขึ้นเว็บก่อนแล้วใช้ลิงก์", true); }
+  else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) msg("ไฟล์จากเครื่องใช้ตรงๆ ไม่ได้ (ผู้เล่นไม่ได้ยิน) ใส่ไว้ในโฟลเดอร์ sounds/ บน GitHub หรืออัปโหลดขึ้นเว็บแล้ววางลิงก์", true);
+});
+soundField.addEventListener("paste", () => setTimeout(() => { soundField.value = normSoundUrl(soundField.value); if (!$("snName").value.trim()) { const it = parseSoundLines(soundField.value)[0]; if (it) $("snName").value = it.name; } save(); }, 0));
+$("rngApply").onclick = () => {
+  const s = Math.max(0, Math.floor(+$("rngStart").value || 0)), e = Math.max(0, Math.floor(+$("rngEnd").value || 0));
+  let u = normSoundUrl(soundField.value); if (!/^https?:\/\//i.test(u)) return msg("ใส่ลิงก์เสียงก่อน", true);
+  try {
+    const x = new URL(u);
+    if (ytParse(u)) { x.searchParams.delete("start"); x.searchParams.delete("end"); if (s) x.searchParams.set("t", s + "s"); else x.searchParams.delete("t"); if (e > s) x.searchParams.set("end", e + "s"); x.hash = ""; u = x.href; }
+    else { x.hash = s || e ? "t=" + s + (e > s ? "," + e : "") : ""; u = x.href; }
+    soundField.value = u; save(); msg("ใส่ช่วงเวลาในลิงก์แล้ว");
+  } catch (err) { msg("ลิงก์ไม่ถูกต้อง", true); }
 };
 let testAudio = null, testFrame = null;
 const resetTest = () => { testAudio = null; if (testFrame) { try { testFrame.remove(); } catch (e) {} testFrame = null; } $("soundTest").textContent = "ลองฟัง"; };

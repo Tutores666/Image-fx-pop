@@ -360,6 +360,67 @@
   @keyframes echoB { from { opacity: .12; transform: translate(8px, 3px) scale(1.0); } to { opacity: .36; transform: translate(-12px, -5px) scale(1.035); } }
   #loop { position: relative; }
   #root.lite #spiralcv, #root.lite #portalcv, #root.lite #shardcv, #root.lite #echoA, #root.lite #echoB { animation: none !important; display: none; }
+  /* ---------- JRPG: เข้าฉาก ---------- */
+  @keyframes e-blinds { from { opacity: 1; --r: 0%; } to { opacity: 1; --r: 105%; } }
+  [data-entrance=blinds] #enter { -webkit-mask-image: repeating-linear-gradient(180deg, #000 0, #000 calc(var(--r) * .1), transparent calc(var(--r) * .1), transparent 10%); mask-image: repeating-linear-gradient(180deg, #000 0, #000 calc(var(--r) * .1), transparent calc(var(--r) * .1), transparent 10%); }
+  @keyframes e-cutin {
+    0%   { opacity: 1; clip-path: polygon(47% 0, 53% 0, 47% 100%, 41% 100%); transform: translateX(-14vw) skewX(-8deg); filter: brightness(3.5); }
+    40%  { opacity: 1; clip-path: polygon(-10% 0, 112% 0, 96% 100%, -26% 100%); transform: translateX(3vw) skewX(-3deg); filter: brightness(1.7); }
+    100% { opacity: 1; clip-path: polygon(-40% -10%, 140% -10%, 140% 110%, -40% 110%); transform: none; filter: brightness(1); } }
+  @keyframes e-beam {
+    0%   { opacity: 1; clip-path: inset(0 49.6% 0 49.6%); filter: brightness(7) saturate(0); }
+    35%  { opacity: 1; clip-path: inset(0 46% 0 46%); filter: brightness(4) saturate(.3); }
+    72%  { opacity: 1; clip-path: inset(0 0 0 0); filter: brightness(1.9) saturate(.8); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); filter: brightness(1) saturate(1); } }
+  @keyframes e-pixel { from { opacity: 1; } to { opacity: 1; } }
+  #adj { position: relative; }
+  #pillar { display: none; }
+  [data-entrance=beam] #pillar { display: block; }
+  #root #pillar { inset: auto; left: 50%; top: 0; bottom: 0; width: 18vw; margin-left: -9vw; z-index: 6; mix-blend-mode: screen; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,250,220,.95) 42%, #fff 50%, rgba(255,250,220,.95) 58%, transparent); filter: blur(6px); }
+  .go[data-entrance=beam] #pillar { animation: pillar calc(var(--edur) * 1.25) ease-out both; }
+  @keyframes pillar { 0% { opacity: 0; transform: scaleX(.05); } 22% { opacity: 1; transform: scaleX(.35); } 60% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(2.4); } }
+
+  /* ---------- JRPG: วนซ้ำ ---------- */
+  [data-loop=jrpgidle].go #loop { animation: l-idle .9s steps(1, end) infinite; }
+  [data-loop=lunge].go    #loop { animation: l-lunge 2.4s ease-in-out infinite; }
+  [data-loop=lowhp].go    #loop { animation: l-lowhp 1.4s ease-in-out infinite alternate; }
+  [data-loop=casting].go  #loop { animation: l-cast 1.7s ease-in-out infinite alternate; }
+  [data-loop=hitflash].go #loop { animation: l-hit 2.6s linear infinite; }
+  @keyframes l-idle { 0% { transform: translateY(0); } 50% { transform: translateY(-1.3vh); } }
+  @keyframes l-lunge { 0%, 55%, 100% { transform: none; } 66% { transform: translateX(-1.5vw) scale(.99); } 74% { transform: translateX(4vw) scale(1.03); } 84% { transform: translateX(0); } 92% { transform: translateX(-.6vw); } }
+  @keyframes l-lowhp { from { transform: translate(0, 0); filter: brightness(1) saturate(1); } to { transform: translate(.4vw, .3vh) rotate(.4deg); filter: brightness(.72) saturate(1.8) sepia(.35) hue-rotate(-28deg); } }
+  @keyframes l-cast { from { transform: scale(1); filter: brightness(1) drop-shadow(0 0 0 rgba(255,220,120,0)); } to { transform: scale(1.04); filter: brightness(1.3) drop-shadow(0 0 3vh rgba(255,225,140,.95)); } }
+  @keyframes l-hit { 0%, 76%, 100% { transform: none; filter: none; } 78% { transform: translateX(-2vw); filter: brightness(4) saturate(0); } 82% { transform: translateX(1.5vw); filter: brightness(1.4) hue-rotate(-30deg) saturate(2); }
+    88% { transform: translateX(-.8vw); filter: none; } 94% { transform: translateX(.3vw); } }
+
+  /* ---------- JRPG: ฟิลเตอร์/พื้นหลัง ---------- */
+  [data-filter=petrify]  #pic { filter: grayscale(1) contrast(1.3) brightness(.88) sepia(.12) drop-shadow(0 0 14px rgba(180,180,190,.5)); }
+  [data-filter=gold]     #pic { filter: sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.1) contrast(1.08) drop-shadow(0 0 24px rgba(255,200,60,.85)); }
+  [data-filter=darkaura] #pic { filter: contrast(1.12) brightness(.82) drop-shadow(0 0 22px #8a24e0) drop-shadow(0 0 60px rgba(120,0,200,.75)); }
+  [data-filter=berserk]  #pic { filter: saturate(1.9) contrast(1.22) hue-rotate(-14deg) drop-shadow(0 0 22px #f00) drop-shadow(0 0 50px rgba(255,40,0,.6)); }
+  [data-filter=crystal]  #pic { filter: saturate(1.35) brightness(1.12) contrast(1.05) drop-shadow(0 0 18px #6cf) drop-shadow(0 0 54px rgba(90,170,255,.7)); }
+  #root[data-filter=gold] { --cap: #ffe08a; --flash: #ffd24a; }
+  #root[data-filter=darkaura] { --cap: #d8a8ff; --flash: #8a24e0; }
+  #root[data-filter=crystal] { --cap: #cfeaff; --flash: #9fd8ff; }
+  [data-backdrop=jrpgblue] #backdrop { background: radial-gradient(ellipse at 50% 25%, rgba(45,80,215,.92), rgba(6,10,62,.98)); }
+  [data-backdrop=royal]    #backdrop { background: radial-gradient(ellipse at 50% 40%, rgba(255,216,110,.6), rgba(70,34,0,.96)); }
+
+  /* ---------- JRPG: เอฟเฟกต์เสริม ---------- */
+  #magiccv, #speedcv, #sunburst, #jframe { display: none; }
+  .ov-magiccircle #magiccv, .ov-speedlines #speedcv { display: block; mix-blend-mode: screen; }
+  .ov-sunburst #sunburst { display: block; }
+  .ov-jrpgframe #jframe { display: block; }
+  #root #sunburst { inset: -60% -60%; z-index: 0; pointer-events: none; opacity: .7;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,232,150,.42) 0deg 5deg, transparent 5deg 13deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 6%, transparent 52%); mask-image: radial-gradient(circle at 50% 50%, #000 6%, transparent 52%);
+    animation: sunspin 40s linear infinite; }
+  @keyframes sunspin { to { transform: rotate(360deg); } }
+  #root #jframe { inset: 2.4vh 2.2vw; z-index: 1; pointer-events: none; border-radius: 1.4vh; border: .55vh solid #f2f4ff;
+    background: linear-gradient(rgba(30,55,190,.26), rgba(5,10,80,.34));
+    box-shadow: 0 0 0 .35vh #1a2a9a, inset 0 0 0 .35vh #1a2a9a, 0 0 3vh rgba(120,150,255,.6), inset 0 0 6vh rgba(10,20,120,.6); }
+  #root.lite #magiccv, #root.lite #speedcv, #root.lite #sunburst { display: none; animation: none; }
+
   #soundpill { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 20; pointer-events: auto;
     background: rgba(0,0,0,.7); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
     padding: 10px 20px; font: inherit; font-size: 16px; cursor: pointer; animation: pillpulse 1.4s ease-in-out infinite; }
@@ -382,12 +443,17 @@
 <div id="root">
   <div id="backdrop"></div>
   <canvas id="spiralcv"></canvas>
+  <div id="sunburst"></div>
+  <div id="jframe"></div>
+  <canvas id="magiccv"></canvas>
+  <canvas id="speedcv"></canvas>
   <div id="atmo"></div>
   <div id="fog"><i></i><i></i></div>
   <div id="fogbank"><i></i><i></i><i></i></div>
   <div id="stage">
     <div id="enter"><div id="loop"><img id="echoA" alt=""><img id="echoB" alt=""><div id="adj"><img id="pic" alt=""></div></div><div id="caption"></div></div>
   </div>
+  <div id="pillar"></div>
   <div id="fogfront"><i></i><i></i><i></i></div>
   <div id="fogfloor"><i></i><i></i></div>
   <canvas id="fx"></canvas>
@@ -431,7 +497,7 @@ try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = Strin
 
 // ---------- ตั้งค่าตาม config ----------
 const EDUR = { warp: 2.2, ripple: 2.6, vortex: 1.9, portal: 2.8, shatter: 2.0, fogIn: 3.4, creep: 4, wipe: 1.2, iris: 1.4, fade: 1.2, zoom: .8, jumpscare: .9, rise: 2, materialize: 2, slideLeft: .9, slideRight: .9, slideUp: .9, drop: 1.2, flip: 1.1, spin: 1, glitch: 1 };
-const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear" };
+const EASE = { jumpscare: "linear", drop: "linear", glitch: "linear", blinds: "cubic-bezier(.55,0,.25,1)", cutin: "cubic-bezier(.2,.8,.2,1)", beam: "ease-in-out" };
 const edur = EDUR[cfg.entrance] || 1;
 const _yt0 = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null;
 const impact = cfg.entrance === "drop" ? .6 : cfg.entrance === "jumpscare" ? .1 : 0; // จังหวะกระแทกของอนิเมชัน
@@ -539,6 +605,89 @@ function startSpiral() {
       const al = Math.min(1, (1 - tt) * 2.4) * Math.min(1, tt * 7) * .95, sz = s.sz * (1 + (1 - tt) * 1.6);
       ctx.fillStyle = `hsla(${s.hue},95%,${62 + (1 - tt) * 28}%,${al})`;
       ctx.fillRect(cx + Math.cos(ang) * r - sz / 2, cy + Math.sin(ang) * r * .9 - sz / 2, sz, sz);
+    }
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
+
+
+// ---------- JRPG: พิกเซลค่อยๆ ชัด ----------
+function pixelIn(dur) {
+  if (root.classList.contains("lite")) return;
+  const w = pic.clientWidth, h = pic.clientHeight; if (!w || !h) return;
+  const cvp = document.createElement("canvas"); cvp.id = "pixcv"; cvp.width = w; cvp.height = h;
+  cvp.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;image-rendering:pixelated`;
+  $("adj").appendChild(cvp); pic.style.visibility = "hidden";
+  const ctx = cvp.getContext("2d"), small = document.createElement("canvas"), sx = small.getContext("2d");
+  const blocks = [72, 48, 34, 24, 17, 12, 8, 5, 3, 2], t0 = performance.now(), tot = dur * 850;
+  let last = -1;
+  (function f(now) {
+    const k = Math.max(0, Math.min(1, (now - t0) / tot)), idx = Math.min(blocks.length - 1, Math.floor(k * blocks.length));
+    if (idx !== last) {
+      last = idx; const b = blocks[idx], sw = Math.max(1, Math.round(w / b)), sh = Math.max(1, Math.round(h / b));
+      small.width = sw; small.height = sh; sx.drawImage(pic, 0, 0, sw, sh);
+      ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h); ctx.drawImage(small, 0, 0, w, h);
+    }
+    cvp.style.opacity = Math.min(1, k * 4);
+    if (k < 1 && !stopFx) requestAnimationFrame(f); else { pic.style.visibility = ""; cvp.remove(); }
+  })(t0);
+}
+// ---------- JRPG: วงเวทมนตร์หมุนด้านหลัง ----------
+function startMagic() {
+  const cv = $("magiccv"); if (!cv || root.classList.contains("lite")) return;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  const pal = { holy: [255, 214, 110], gold: [255, 214, 110], fire: [255, 120, 40], blood: [255, 60, 60], berserk: [255, 60, 40], ice: [130, 210, 255], crystal: [120, 200, 255], darkaura: [190, 90, 255], poison: [120, 255, 90] }[cfg.filter] || [170, 140, 255];
+  const col = (a) => `rgba(${pal[0]},${pal[1]},${pal[2]},${a})`;
+  const seedRune = (i) => { let s = i * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280); return Array.from({ length: 4 }, () => [r(), r()]); };
+  const runes = Array.from({ length: 48 }, (_, i) => seedRune(i + 7));
+  const poly = (cx, cy, R, n, rot, skip) => { ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = rot + ((i * skip) % n) * Math.PI * 2 / n; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
+  const t0 = performance.now();
+  (function frame(now) {
+    if (stopFx) return;
+    const tm = (now - t0) / 1000, cx = W / 2, cy = H / 2, R0 = Math.min(W, H) * .47, grow = Math.min(1, tm / 1.3), e = 1 - Math.pow(1 - grow, 3), R = R0 * (.3 + .7 * e), al = Math.min(1, tm / .6);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = al; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = col(.9); ctx.shadowBlur = 14;
+    const g = ctx.createRadialGradient(cx, cy, R * .1, cx, cy, R); g.addColorStop(0, col(.0)); g.addColorStop(.85, col(.1)); g.addColorStop(1, col(.2)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = col(.95); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R * .93, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * .72, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([R * .03, R * .03]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R * .6, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tm * .22);                           // วงอักขระรอบนอกหมุนช้า
+    runes.forEach((rn, i) => { const a = i / runes.length * 6.283; ctx.save(); ctx.rotate(a); ctx.translate(R * .825, 0); ctx.rotate(Math.PI / 2); const sz = R * .06;
+      ctx.beginPath(); rn.forEach(([x, y], k) => { const px = (x - .5) * sz, py = (y - .5) * sz * 1.6; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); });
+    ctx.restore();
+    ctx.lineWidth = 2.2;
+    poly(cx, cy, R * .72, 6, tm * -.35, 2); poly(cx, cy, R * .72, 6, tm * -.35 + Math.PI / 6, 2);   // ดาวหกแฉก
+    poly(cx, cy, R * .6, 5, tm * .5, 2);                                                              // ดาวห้าแฉก
+    ctx.lineWidth = 1.3; poly(cx, cy, R * .6, 3, tm * .5, 1); poly(cx, cy, R * .6, 3, tm * .5 + Math.PI / 3, 1);
+    ctx.beginPath(); ctx.arc(cx, cy, R * .22 * (1 + .04 * Math.sin(tm * 3)), 0, 6.283); ctx.stroke();
+    ctx.restore();
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
+// ---------- JRPG: เส้นสปีดพุ่งออกกลางจอ ----------
+function startSpeed() {
+  const cv = $("speedcv"); if (!cv || root.classList.contains("lite")) return;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.25);
+  let W = 0, H = 0;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  let last = 0; const t0 = performance.now();
+  (function frame(now) {
+    if (stopFx) return;
+    if (now - last > 55) {                                                    // วาดใหม่ทุก ~55ms ให้กระตุกแบบอนิเมะ
+      last = now;
+      const cx = W / 2, cy = H / 2, far = Math.hypot(W, H) / 2 + 20, fade = Math.min(1, (now - t0) / 350);
+      ctx.clearRect(0, 0, W, H);
+      const n = 90;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, r0 = far * (.32 + Math.random() * .3), r1 = far, w = (.004 + Math.random() * .016);
+        ctx.fillStyle = `rgba(255,255,255,${(.25 + Math.random() * .6) * fade})`;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a - w) * r1, cy + Math.sin(a - w) * r1); ctx.lineTo(cx + Math.cos(a + w) * r1, cy + Math.sin(a + w) * r1); ctx.lineTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.closePath(); ctx.fill();
+      }
     }
     requestAnimationFrame(frame);
   })(performance.now());
@@ -824,6 +973,11 @@ const TYPES = {
   leaves:   { n: 45,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.5, .2), vy: rnd(.8, 1.9), r: rnd(3, 6), life: 1500, c: pick(["200,110,30", "170,80,20", "220,160,40", "130,70,20"]), sway: rnd(1, 2.4), a: .85 }) },
   dust:     { n: 70,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.15, .15), vy: rnd(-.2, .15), r: rnd(.8, 2.2), life: rnd(200, 500), c: "255,240,200", sway: rnd(.2, .6), a: .55 }) },
   spores:   { n: 60,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.2, .2), vy: -rnd(.3, 1), r: rnd(2, 5), life: rnd(300, 700), c: pick(["130,255,90", "190,255,120", "90,220,60"]), sway: rnd(.4, 1.2), a: .6 }) },
+  stars4:   { n: 46,  mode: "star4",  add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: rnd(-.35, -.05), r: rnd(6, 17), life: rnd(80, 170), c: pick(["255,240,170", "255,255,255", "170,220,255"]), a: 1 }) },
+  runes:    { n: 30,  mode: "rune",   add: true,  make: () => ({ x: rnd(0, W), y: H + 20, vx: rnd(-.2, .2), vy: -rnd(.4, 1.1), r: rnd(10, 19), life: rnd(320, 620), c: pick(["170,200,255", "210,170,255", "255,230,150"]), sway: .6, a: .85, g: Math.floor(rnd(1, 99999)) }) },
+  feathers: { n: 30,  mode: "feather", make: () => ({ x: rnd(0, W), y: -20, vx: rnd(-.3, .3), vy: rnd(.5, 1.2), r: rnd(7, 13), life: 1800, c: "255,255,255", sway: rnd(1, 2.2), a: .9, rot: rnd(0, 6.28), spin: rnd(-.03, .03) }) },
+  confetti: { n: 130, mode: "confet", make: () => ({ x: rnd(0, W), y: -20, vx: rnd(-.6, .6), vy: rnd(1.6, 3.6), r: rnd(4, 8), life: 1500, c: pick(["255,80,100", "255,210,60", "80,200,255", "120,255,140", "230,120,255"]), sway: rnd(.5, 1.5), a: 1, rot: rnd(0, 6.28), spin: rnd(-.12, .12) }) },
+  fireflies:{ n: 30,  mode: "firefly", add: true, make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.35, .35), vy: rnd(-.35, .2), r: rnd(4, 9), life: rnd(300, 700), c: pick(["220,255,120", "170,255,170", "255,250,160"]), sway: rnd(.6, 1.6), a: .9 }) },
 };
 
 const T = TYPES[cfg.particles];
@@ -878,6 +1032,30 @@ function frame() {
       ctx.strokeStyle = `rgba(${p.c},${a})`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(p.x - p.r * 3, p.y); ctx.lineTo(p.x + p.r * 3, p.y); ctx.moveTo(p.x, p.y - p.r * 3); ctx.lineTo(p.x, p.y + p.r * 3); ctx.stroke();
       ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .7, 0, 6.283); ctx.fill();
+    } else if (T.mode === "star4") {
+      const k = Math.sin(Math.PI * Math.min(1, p.age / p.life)), s = p.r * k;
+      if (s > .4) {
+        ctx.fillStyle = `rgba(${p.c},${a * k})`; ctx.beginPath();
+        for (let q = 0; q < 8; q++) { const ang = q * Math.PI / 4, rr = q % 2 ? s * .2 : s; ctx.lineTo(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr); }
+        ctx.closePath(); ctx.fill();
+        const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * .9); gr.addColorStop(0, `rgba(255,255,255,${a * k * .5})`); gr.addColorStop(1, `rgba(${p.c},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, s * .9, 0, 6.283); ctx.fill();
+      }
+    } else if (T.mode === "rune") {
+      let sd = p.g; const rr = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+      ctx.strokeStyle = `rgba(${p.c},${a})`; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.shadowColor = `rgba(${p.c},.9)`; ctx.shadowBlur = 8;
+      ctx.beginPath(); for (let q = 0; q < 4; q++) { const px = p.x + (rr() - .5) * p.r, py = p.y + (rr() - .5) * p.r * 1.6; q ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.moveTo(p.x, p.y - p.r * .8); ctx.lineTo(p.x, p.y + p.r * .8); ctx.stroke(); ctx.shadowBlur = 0;
+    } else if (T.mode === "feather") {
+      p.rot += p.spin; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.age * .04 + p.seed) * .6);
+      ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.ellipse(0, 0, p.r * .38, p.r, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = `rgba(200,210,230,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(0, p.r * 1.3); ctx.stroke(); ctx.restore();
+    } else if (T.mode === "confet") {
+      p.rot += p.spin; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = `rgba(${p.c},${a})`; ctx.fillRect(-p.r, -p.r * .4 * Math.abs(Math.cos(p.age * .12 + p.seed)) - .5, p.r * 2, p.r * .8 * Math.abs(Math.cos(p.age * .12 + p.seed)) + 1); ctx.restore();
+    } else if (T.mode === "firefly") {
+      const bl = .25 + .75 * Math.max(0, Math.sin(p.age * .05 + p.seed)), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+      g.addColorStop(0, `rgba(${p.c},${a * bl})`); g.addColorStop(.3, `rgba(${p.c},${a * bl * .4})`); g.addColorStop(1, `rgba(${p.c},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.283); ctx.fill();
     } else if (T.mode === "orb") {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2);
       g.addColorStop(0, `rgba(${p.c},${a})`); g.addColorStop(1, `rgba(${p.c},0)`);
@@ -964,17 +1142,100 @@ const SOUNDS = {
     f.connect(g).connect(master);
     [55, 55.8, 82.4].forEach((hz) => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + T); });
   },
+  // ---------- เสียงสไตล์ JRPG ----------
+  fanfare: (t) => {
+    const m = [[392, 0, .13], [392, .15, .13], [392, .3, .13], [392, .45, .42], [311.1, .9, .42], [349.2, 1.34, .42], [392, 1.8, .18], [349.2, 2.0, .12], [392, 2.15, 1.3]];
+    m.forEach(([f, s, d]) => { osc("square", f, 0, t + s, d + .1, .22, .006); osc("triangle", f / 2, 0, t + s, d + .1, .3, .006); osc("sawtooth", f * 2, 0, t + s, d + .05, .06, .006); });
+    osc("sine", 98, 0, t + 2.15, 1.5, .4, .02);
+  },
+  levelup: (t) => {
+    [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => { osc("square", f, 0, t + i * .075, .16, .16, .004); osc("triangle", f, 0, t + i * .075, .3, .22, .004); });
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => osc("sine", f, f * .998, t + .6 + i * .02, 1.8, .2, .01));
+    noise(t + .5, .9, .12, "highpass", 6000, 9000, .1);
+  },
+  itemget: (t) => { osc("square", 987.8, 0, t, .09, .2, .003); osc("square", 1318.5, 0, t + .09, .5, .2, .003); osc("triangle", 1318.5, 0, t + .09, .6, .2, .003); },
+  coin: (t) => { osc("square", 987.8, 0, t, .07, .17, .002); osc("square", 1318.5, 0, t + .07, .35, .17, .002); },
+  chest: (t) => {
+    osc("sawtooth", 90, 160, t, .55, .3, .05); noise(t, .5, .25, "bandpass", 300, 900, .05);
+    [392, 370, 311.1, 220, 207.7, 329.6, 415.3, 523.3].forEach((f, i) => { osc("triangle", f * 2, 0, t + .7 + i * .11, .35, .3, .005); osc("square", f * 2, 0, t + .7 + i * .11, .2, .08, .005); });
+    [1046.5, 1568].forEach((f) => osc("sine", f, 0, t + 1.6, 1.8, .15, .02));
+  },
+  battlestart: (t) => {
+    noise(t, .55, .8, "bandpass", 200, 6000, .25); noise(t + .5, .06, .9, "highpass", 3000, 3000, .001);
+    [[110, .5], [110, .66], [123.5, .82], [98, .98], [82.4, 1.14]].forEach(([f, s]) => { osc("sawtooth", f, f * .98, t + s, .2, .45, .004); osc("square", f * 2, 0, t + s, .15, .12, .004); });
+    osc("sine", 90, 28, t + .5, 1.2, .9, .004);
+  },
+  slash: (t) => { noise(t, .22, .75, "highpass", 9000, 1500, .002); osc("sawtooth", 1800, 200, t, .18, .25, .002); noise(t + .09, .3, .3, "lowpass", 1500, 200, .004); },
+  crit: (t) => {
+    noise(t, .25, .9, "highpass", 9000, 1200, .002); osc("sawtooth", 2200, 150, t, .22, .3, .002);
+    osc("sine", 150, 28, t + .08, 1, 1, .003); noise(t + .08, .5, .8, "lowpass", 1200, 60); osc("square", 1568, 1568, t + .1, .5, .12, .003); osc("square", 2093, 2093, t + .1, .5, .1, .003);
+  },
+  heal: (t) => {
+    [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => { const o = ac.createOscillator(), v = ac.createOscillator(), vg = ac.createGain(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f; v.frequency.value = 6; vg.gain.value = f * .006; v.connect(vg).connect(o.frequency);
+      env(g, t + i * .1, .05, .2, 1.6); o.connect(g).connect(master); o.start(t + i * .1); v.start(t + i * .1); o.stop(t + i * .1 + 1.9); v.stop(t + i * .1 + 1.9); });
+    noise(t, 1.4, .08, "highpass", 5000, 8000, .3);
+  },
+  magic: (t) => {
+    osc("sine", 180, 2400, t, 1.2, .35, .1); osc("triangle", 360, 3600, t, 1.2, .15, .1); noise(t, 1.3, .25, "bandpass", 500, 7000, .5);
+    for (let i = 0; i < 9; i++) osc("sine", rnd(1800, 4200), 0, t + 1 + i * .06, .3, .1, .004);
+    osc("sine", 120, 40, t + 1.2, .8, .6, .004);
+  },
+  fire: (t) => { noise(t, 1.6, .85, "bandpass", 1800, 300, .06); noise(t, 1.8, .5, "lowpass", 600, 100, .1); for (let i = 0; i < 14; i++) noise(t + .2 + i * .09, .05, .35, "highpass", 3500, 3500, .002); osc("sine", 110, 40, t, .6, .5, .01); },
+  ice: (t) => {
+    for (let i = 0; i < 12; i++) osc("sine", rnd(2000, 5200), 0, t + i * .05, .5, .12, .003);
+    noise(t + .4, .5, .6, "highpass", 6000, 3000, .002); osc("triangle", 1400, 300, t + .4, .5, .18, .002); osc("sine", 90, 35, t + .4, .6, .6, .004);
+  },
+  bolt: (t) => { noise(t, .12, 1, "highpass", 2000, 8000, .001); osc("sawtooth", 3000, 80, t, .35, .35, .001); noise(t + .08, 1.5, .7, "lowpass", 1200, 60, .01); osc("sine", 70, 30, t + .1, 1.2, .8, .01); },
+  gameover: (t) => {
+    [329.6, 311.1, 293.7, 277.2, 261.6, 246.9, 233.1, 220].forEach((f, i) => { const s = t + i * .5; osc("triangle", f, f * .97, s, .9, .35, .02); osc("square", f / 2, f / 2, s, .9, .08, .02); });
+    osc("sawtooth", 55, 40, t, 4.5, .25, .5);
+  },
+  save: (t) => { [1568, 2349, 3136].forEach((f, i) => osc("sine", f, 0, t + i * .12, 2.8, .22, .005)); osc("triangle", 784, 0, t, 2, .2, .005); osc("sine", 392, 0, t, 2.4, .25, .01); },
+  menu: (t) => { osc("square", 880, 0, t, .05, .15, .002); osc("square", 1320, 0, t + .05, .1, .15, .002); },
+  error: (t) => { osc("square", 150, 0, t, .12, .22, .002); osc("square", 150, 0, t + .17, .2, .22, .002); },
+  partyjoin: (t) => { [392, 523.3, 659.3, 784].forEach((f, i) => { osc("square", f, 0, t + i * .11, .25, .16, .004); osc("triangle", f, 0, t + i * .11, .5, .25, .004); }); [1046.5, 1568].forEach((f) => osc("sine", f, 0, t + .5, 1.6, .16, .01)); },
+  bossalarm: (t) => {
+    const n = Math.floor(total() / .9);
+    for (let k = 0; k < Math.min(n, 60); k++) { const s = t + k * .9; osc("sawtooth", 520, 520, s, .38, .28, .01); osc("sawtooth", 390, 390, s + .45, .38, .28, .01); osc("square", 65, 65, s, .8, .25, .01); }
+  },
+  dungeon: (t) => {
+    const T = total(), f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 180;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.45, t + 3); f.connect(g).connect(master);
+    [41.2, 41.5, 61.7].forEach((hz) => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + T); });
+    for (let s = 2; s < Math.min(T, 60); s += rnd(2.2, 5)) osc("sine", pick([329.6, 392, 311.1, 466.2, 493.9]), 0, t + s, 2.2, .1, .01);
+    for (let s = 6; s < Math.min(T, 60); s += rnd(7, 13)) noise(t + s, 1.6, .12, "bandpass", 700, 300, .5);
+  },
+  town: (t) => {
+    const n = [523.3, 659.3, 784, 659.3, 587.3, 698.5, 880, 698.5, 523.3, 784, 1046.5, 784, 659.3, 587.3, 523.3, 392];
+    const step = .38, bars = Math.min(Math.floor(total() / step), 160);
+    for (let i = 0; i < bars; i++) { const f = n[i % n.length], s = t + i * step; osc("sine", f, 0, s, .9, .2, .004); osc("triangle", f * 2, 0, s, .4, .06, .004); if (i % 4 === 0) osc("sine", f / 4, 0, s, 1.2, .22, .01); }
+  },
+  battle: (t) => {
+    const roots = [110, 87.3, 98, 82.4], lead = [[0, 3, 7, 12, 7, 3, 7, 12], [0, 4, 7, 12, 7, 4, 7, 12], [0, 4, 7, 12, 7, 4, 7, 12], [0, 3, 7, 11, 7, 3, 7, 11]];
+    const step = .2, steps = Math.min(Math.floor(total() / step), 300);
+    for (let i = 0; i < steps; i++) {
+      const bar = Math.floor(i / 8) % 4, k = i % 8, s = t + i * step, r = roots[bar];
+      osc("sawtooth", r, 0, s, .15, .26, .003); if (k % 2 === 0) osc("sine", r / 2, 0, s, .18, .4, .003);
+      osc("square", r * 4 * Math.pow(2, lead[bar][k] / 12), 0, s, .15, .08, .003);
+      if (k === 4) noise(s, .1, .25, "bandpass", 1800, 1800, .002); if (k === 0) { osc("sine", 120, 40, s, .2, .6, .003); }
+    }
+  },
 };
 let soundDone = false, startedAt = 0;
-const LOOPING = ["heartbeat", "wind", "drone"];
+const LOOPING = ["heartbeat", "wind", "drone", "bossalarm", "dungeon", "town", "battle"];
+const LAYERS = [cfg.sound, cfg.sound2].filter((s, i, a) => s && s !== "none" && s !== "custom" && SOUNDS[s] && a.indexOf(s) === i);
+const layerAt = cfg.soundSync === "now" ? 0 : edur * impact;
 // เล่นเสียงได้ก็ต่อเมื่อ AudioContext อยู่ในสถานะ running (เบราว์เซอร์อนุญาตแล้ว)
 function runSound() {
   if (soundDone || !ac || ac.state !== "running") return;
   soundDone = true;
   const late = (performance.now() - startedAt) / 1000;       // วินาทีที่ผ่านไปหลังรูปขึ้น
-  const hit = soundAt;                                       // เวลาที่เสียงควรเริ่ม
-  if (!LOOPING.includes(cfg.sound) && late > hit + 6) return; // เสียงครั้งเดียวที่มาช้าเกินไป ข้าม
-  try { SOUNDS[cfg.sound](ac.currentTime + Math.max(0, hit - late) + .05); } catch (e) {}
+  LAYERS.forEach((name) => {
+    const hit = name === cfg.sound ? soundAt : layerAt;      // เวลาที่เสียงควรเริ่ม
+    if (!LOOPING.includes(name) && late > hit + 6) return;   // เสียงครั้งเดียวที่มาช้าเกินไป ข้าม
+    try { SOUNDS[name](ac.currentTime + Math.max(0, hit - late) + .05); } catch (e) {}
+  });
 }
 function unlockAudio() {
   if (ac && ac.state !== "running") ac.resume().then(runSound).catch(() => {});
@@ -1074,8 +1335,8 @@ function tryCustom() {
 }
 
 function playSound() {
-  if (cfg.sound === "custom") return playCustom();
-  if (cfg.sound === "none" || !SOUNDS[cfg.sound] || cfg.volume <= 0) return;
+  if (cfg.sound === "custom") playCustom();
+  if (!LAYERS.length || cfg.volume <= 0) return;
   startedAt = performance.now();
   initAudio();
   if (!ac) return;
@@ -1104,11 +1365,14 @@ function start() {
   fit();
   playSound();
   enter.style.animation = `e-${cfg.entrance} ${edur}s ${EASE[cfg.entrance] || "cubic-bezier(.2,.8,.2,1)"} both`;
-  if (cfg.entrance === "wipe" || cfg.entrance === "iris") enter.addEventListener("animationend", () => { enter.style.animation = "none"; enter.style.opacity = "1"; enter.style.webkitMaskImage = enter.style.maskImage = "none"; }, { once: true });
+  if (["wipe", "iris", "blinds"].includes(cfg.entrance)) enter.addEventListener("animationend", () => { enter.style.animation = "none"; enter.style.opacity = "1"; enter.style.webkitMaskImage = enter.style.maskImage = "none"; }, { once: true });
   root.classList.add("go");
   if (cfg.entrance === "warp" || cfg.entrance === "ripple") warpAnim(cfg.entrance, edur, false);
   if (cfg.entrance === "shatter") shatterIn(edur);
   if (cfg.entrance === "portal") startPortal(edur);
+  if (cfg.entrance === "pixel") pixelIn(edur);
+  if (cfg.overlays.includes("magiccircle")) startMagic();
+  if (cfg.overlays.includes("speedlines")) startSpeed();
   if (cfg.overlays.includes("spiral")) startSpiral();
   if (cfg.overlays.includes("lightning")) startLightning();
   if (impact > 0) setTimeout(() => root.classList.add("shockgo"), Math.round(edur * impact * 1000));
