@@ -149,14 +149,19 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
           if (o.mode === "shadow") { ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h); }
           const url = cv.toDataURL("image/png");
           if (url.length > 400000) big++;
-          const image = { ...it.image, url, mime: "image/png", width: w, height: h };
-          const grid = { ...it.grid, dpi: (it.grid && it.grid.dpi ? it.grid.dpi : ow) * (w / ow) };
+          const image = { width: w, height: h, mime: "image/png", url };
+          const dpi0 = it.grid && it.grid.dpi ? it.grid.dpi : ow, off0 = (it.grid && it.grid.offset) || { x: ow / 2, y: oh / 2 };
+          const grid = { dpi: dpi0 * (w / ow), offset: { x: off0.x * (w / ow), y: off0.y * (h / oh) } };
           if (o.replace) upd.set(it.id, { image, grid });
           else {
-            const dx = (it.grid && it.grid.dpi ? it.grid.dpi : 150) * (it.scale && it.scale.x ? it.scale.x : 1) * 0.6;
-            adds.push({ ...it, id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)), name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"),
-              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, image, grid });
-            delete adds[adds.length - 1].attachedTo;
+            const dx = dpi0 * (it.scale && it.scale.x ? it.scale.x : 1) * 0.6;
+            adds.push({
+              id: (crypto.randomUUID ? crypto.randomUUID() : "ifx" + Date.now() + Math.random().toString(36).slice(2)), type: "IMAGE",
+              name: (it.name || "token") + (o.mode === "shadow" ? " (เงา)" : " (ปรับสี)"),
+              visible: true, locked: false, createdUserId: "", zIndex: Date.now(), lastModified: new Date().toISOString(), lastModifiedUserId: "",
+              position: { x: it.position.x + dx, y: it.position.y + dx * 0.4 }, rotation: it.rotation || 0, scale: it.scale || { x: 1, y: 1 },
+              metadata: {}, layer: it.layer || "CHARACTER", disableHit: false, disableAutoZIndex: false, disableAttachmentBehavior: [],
+              image, grid });
           }
         } catch (e) { fail++; console.warn("[ImageFX] token", e); }
       }
