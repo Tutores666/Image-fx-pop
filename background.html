@@ -166,7 +166,20 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
         } catch (e) { fail++; console.warn("[ImageFX] token", e); }
       }
       if (upd.size) await OBR.scene.items.updateItems([...upd.keys()], (arr) => { for (const it of arr) { const p = upd.get(it.id); it.image = p.image; it.grid = p.grid; } });
-      if (adds.length) await OBR.scene.items.addItems(adds);
+      if (adds.length) {
+        try { await OBR.scene.items.addItems(adds); }
+        catch (e) {
+          // วินิจฉัย: ลองสร้าง item เดียวกันแต่ใช้ลิงก์รูป https ปกติ เพื่อดูว่าปัญหาอยู่ที่รูปหรือโครงสร้าง
+          let verdict = "";
+          try {
+            const t = { ...adds[0], id: "ifx-diag-" + Date.now(), name: "ifx-diag", image: { width: 512, height: 512, mime: "image/png", url: location.origin + "/icon-512.png" } };
+            await OBR.scene.items.addItems([t]);
+            try { await OBR.scene.items.deleteItems([t.id]); } catch (e3) {}
+            verdict = " | วินิจฉัย: Owlbear ไม่รับรูปแบบฝังในฉาก (ต้องเป็นลิงก์ https)";
+          } catch (e2) { verdict = " | วินิจฉัย: โครงสร้าง item ไม่ผ่านด้วย (" + errMsg(e2) + ")"; }
+          throw Object.assign(new Error(errMsg(e) + verdict), { error: { name: "", message: errMsg(e) + verdict } });
+        }
+      }
       const n = upd.size + adds.length;
       if (n) notify((o.replace ? "แทนที่แล้ว " : "สร้าง token ใหม่ ") + n + " รายการ" + (fail ? " (พลาด " + fail + ")" : "") + (big ? " · ไฟล์ค่อนข้างใหญ่" : ""), fail ? "WARNING" : "SUCCESS");
       else notify("ทำไม่สำเร็จ: ดึงรูปมาประมวลผลไม่ได้ (เซิร์ฟเวอร์รูปอาจไม่อนุญาต) ลองรูปจากคลัง Owlbear", "ERROR");
