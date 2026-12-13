@@ -62,6 +62,17 @@
   .snb > button.nm { padding-left: 12px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .snb > button.pl, .snb > button.rm { opacity: .75; padding: 6px 7px; }
   .snb > button:hover { opacity: 1; background: rgba(255,255,255,.08); }
+  .pk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .pk-tab { background: #2a2f4d; color: var(--mut); border: 1px solid transparent; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; position: relative; }
+  .pk-tab.on { background: var(--acc); color: #fff; }
+  .pk-tab.has:not(.on) { border-color: var(--acc); color: var(--txt); }
+  .pk-body { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 2px; padding: 8px; background: rgba(255,255,255,.03); border-radius: 10px; }
+  .grid:has(.pk) { grid-template-columns: 1fr; }
+  .pk-chip { background: #2a2f4d; color: var(--txt); border: 2px solid transparent; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; text-align: left; }
+  .pk-chip:hover { background: #343b66; }
+  .pk-chip.on { border-color: var(--acc); background: #3a4170; font-weight: 600; }
+  #presets .pcat { display: none; }
+  #presets button.hid { display: none; }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
   code { background: #151829; padding: 0 4px; border-radius: 4px; }
   #capPrev { margin: 8px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
@@ -488,16 +499,60 @@ SELECTS.forEach((k) => groupedOptions(k).forEach(([g, list]) => {
   if (g && groupedOptions(k).length > 1) { host = document.createElement("optgroup"); host.label = g; $(k).appendChild(host); }
   list.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; host.appendChild(o); });
 }));
-groupedOptions("overlays").forEach(([g, list]) => {
-  const h = document.createElement("div"); h.className = "ovh"; h.textContent = g; $("overlays").appendChild(h);
-  list.forEach(([v, t]) => {
-    const l = document.createElement("label");
-    const i = document.createElement("input"); i.type = "checkbox"; i.value = v;
-    const s = document.createElement("span"); s.textContent = t;
-    l.append(i, s);
-    $("overlays").appendChild(l);
+const OVG = groupedOptions("overlays");
+OVG.forEach(([g, list], gi) => list.forEach(([v, t]) => {
+  const l = document.createElement("label"); l.dataset.g = gi;
+  const i = document.createElement("input"); i.type = "checkbox"; i.value = v;
+  const s = document.createElement("span"); s.textContent = t;
+  l.append(i, s);
+  $("overlays").appendChild(l);
+}));
+let ovAct = 0;
+const ovBar = document.createElement("div"); ovBar.className = "pk-tabs"; ovBar.style.gridColumn = "1 / -1"; $("overlays").prepend(ovBar);
+function ovRender() {
+  ovBar.innerHTML = "";
+  OVG.forEach(([g], gi) => {
+    const n = document.querySelectorAll(`#overlays label[data-g="${gi}"] input:checked`).length;
+    const t = document.createElement("button"); t.type = "button"; t.className = "pk-tab" + (gi === ovAct ? " on" : n ? " has" : "");
+    t.textContent = g + (n ? ` (${n})` : ""); t.onclick = () => { ovAct = gi; ovRender(); }; ovBar.appendChild(t);
   });
+  document.querySelectorAll("#overlays label").forEach((l) => (l.hidden = +l.dataset.g !== ovAct));
+}
+ovRender();
+$("overlays").addEventListener("change", ovRender);
+// ช่องเลือกแบบแท็บหมวด + ปุ่ม (ไม่ต้องเลื่อนหารายการยาวๆ)
+const PICK = ["entrance", "loop", "filter", "particles", "backdrop", "exitFx", "captionFont", "captionAnim", "sound", "sound2"];
+const pickers = [];
+PICK.forEach((k) => {
+  const groups = groupedOptions(k); if (groups.length < 2) return;
+  const sel = $(k); sel.hidden = true;
+  const box = document.createElement("div"); box.className = "pk"; sel.after(box);
+  const P = { sel, groups, box, act: 0, last: null };
+  P.render = () => {
+    box.innerHTML = "";
+    const cur = groups.findIndex(([, l]) => l.some(([x]) => x === sel.value));
+    const tb = document.createElement("div"); tb.className = "pk-tabs";
+    groups.forEach(([g], i) => {
+      const t = document.createElement("button"); t.type = "button"; t.className = "pk-tab" + (i === P.act ? " on" : i === cur ? " has" : ""); t.textContent = g;
+      t.onclick = () => { P.act = i; P.render(); }; tb.appendChild(t);
+    });
+    const body = document.createElement("div"); body.className = "pk-body";
+    groups[P.act][1].forEach(([x, t]) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "pk-chip" + (x === sel.value ? " on" : ""); c.textContent = t;
+      c.onclick = () => { sel.value = x; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+      body.appendChild(c);
+    });
+    box.append(tb, body);
+  };
+  pickers.push(P);
 });
+function syncPickers() {
+  pickers.forEach((P) => {
+    if (P.sel.value !== P.last) { P.last = P.sel.value; const gi = P.groups.findIndex(([, l]) => l.some(([x]) => x === P.sel.value)); if (gi >= 0) P.act = gi; }
+    P.render();
+  });
+  ovRender();
+}
 const optLabel = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
 let lastCat = "";
 PRESETS.slice().sort((a, b) => 0).forEach((pr) => {
@@ -521,8 +576,17 @@ PRESETS.slice().sort((a, b) => 0).forEach((pr) => {
   box.innerHTML = "";
   cats.forEach((cat) => {
     const h = document.createElement("div"); h.className = "pcat"; h.textContent = cat; box.appendChild(h);
-    btns.filter((b) => ((PRESETS.find((x) => x.id === b.dataset.id) || {}).cat || "อื่นๆ") === cat).forEach((b) => box.appendChild(b));
+    btns.filter((b) => ((PRESETS.find((x) => x.id === b.dataset.id) || {}).cat || "อื่นๆ") === cat).forEach((b) => { b.dataset.cat = cat; box.appendChild(b); });
   });
+  btns.forEach((b) => { b.dataset.cat = (PRESETS.find((x) => x.id === b.dataset.id) || {}).cat || "อื่นๆ"; });
+  const bar = document.createElement("div"); bar.className = "pk-tabs"; bar.style.marginBottom = "8px"; box.before(bar);
+  let act = cats.includes("JRPG") ? cats[0] : cats[0];
+  const show = () => {
+    bar.innerHTML = "";
+    cats.forEach((c) => { const t = document.createElement("button"); t.type = "button"; t.className = "pk-tab" + (c === act ? " on" : ""); t.textContent = c; t.onclick = () => { act = c; show(); }; bar.appendChild(t); });
+    btns.forEach((b) => b.classList.toggle("hid", b.dataset.cat !== act));
+  };
+  show();
 })();
 // ถ้าปรับค่าเองหลังเลือกพรีเซ็ต ให้เลิกไฮไลต์ (ค่าไม่ตรงพรีเซ็ตแล้ว)
 $("pageEdit").addEventListener("change", (e) => {
@@ -599,6 +663,7 @@ $("capReplay").onclick = async () => {
   const cfg = checkedConfig(); if (cfg) { await doPreview({ ...cfg, caption: cfg.caption || "ตัวอย่างข้อความ" }); }
 };
 function labels() {
+  try { syncPickers(); } catch (e) {}
   $("sizeLabel").textContent = $("size").value + "%";
   const d = +$("duration").value;
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
