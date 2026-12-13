@@ -10,7 +10,7 @@ export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.19.0";
+export const VERSION = "1.20.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -301,6 +301,35 @@ export const OPTIONS = {
   ],
 };
 
+// หมวดหมู่ของตัวเลือกในแต่ละช่อง (ตัวเลือกที่ป้ายขึ้นต้นด้วย "JRPG · " จะเข้าหมวด 🎮 JRPG อัตโนมัติ)
+export const JRPG_GROUP = "🎮 JRPG";
+export const OPTION_GROUPS = {
+  entrance: [["✨ พื้นฐาน", ["fade", "zoom", "rise", "materialize", "slideLeft", "slideRight", "slideUp", "wipe", "iris"]], ["💀 ตกใจ / สยอง", ["jumpscare", "drop", "flip", "spin", "fogIn", "creep", "glitch"]], ["🌀 มิติ / วาร์ป", ["warp", "ripple", "vortex", "portal", "shatter"]]],
+  loop: [["✨ พื้นฐาน", ["none", "float", "breathe", "pulse", "sway"]], ["💀 สยอง / ตื่นเต้น", ["heartbeat", "tremble", "flicker", "glitch", "creepLoop", "eerie"]]],
+  filter: [["✨ พื้นฐาน", ["none", "noir", "sepia"]], ["💀 สยอง / เลือด", ["horror", "blood", "ghost", "poison", "vhs"]], ["🔮 ธาตุ / เวทมนตร์", ["fire", "ice", "holy", "neon"]], ["🕴️ เงา", ["shadow", "shadowReveal"]]],
+  particles: [["✨ พื้นฐาน", ["none"]], ["🌦️ ธรรมชาติ", ["snow", "rain", "leaves", "petals", "dust", "bubbles"]], ["💀 สยอง", ["blood", "ash", "spores"]], ["🔮 เวทมนตร์", ["embers", "sparkles", "wisps"]]],
+  backdrop: [["✨ พื้นฐาน", ["none", "dim", "black"]], ["🎨 สี", ["blood", "cold", "holy", "toxic", "purple", "fire"]]],
+  overlays: [["🌫️ บรรยากาศ", ["vignette", "fog", "fogheavy", "fogfloor", "godrays"]], ["📺 จอ / ฟิล์ม", ["scanlines", "noise", "cctv", "oldfilm", "letterbox", "glitchcam"]], ["💥 แสง / กระแทก", ["flash", "shake", "lightning", "redpulse", "strobe"]], ["🌀 มิติ", ["spiral", "echo"]]],
+  exitFx: [["✨ ทั่วไป", ["fade"]], ["🌀 มิติ", ["blackhole", "vortex", "warp", "shatter"]]],
+  captionFont: [["🇹🇭 ไทย", ["auto", "mitr", "chonburi", "pridi", "sriracha", "itim"]], ["💀 สยอง / อังกฤษ", ["creepster", "nosifer", "specialelite", "cinzel", "orbitron"]]],
+  captionAnim: [["✨ พื้นฐาน", ["fade", "type", "rise", "blur", "zoom"]], ["💥 แรงๆ", ["slam", "glitch", "flicker"]]],
+  sound: [["✨ ไม่มี / ของฉัน", ["none", "custom"]], ["🔊 เอฟเฟกต์ทั่วไป", ["sting", "impact", "thunder", "chime", "whoosh", "glitch"]], ["🌫️ บรรยากาศวนซ้ำ", ["heartbeat", "wind", "drone"]]],
+  sound2: [["✨ ไม่ซ้อน", ["none"]], ["🔊 เอฟเฟกต์ทั่วไป", ["sting", "impact", "thunder", "chime", "whoosh", "glitch"]]],
+};
+export function groupedOptions(key) {
+  const defs = OPTION_GROUPS[key]; const list = OPTIONS[key];
+  if (!defs) return [["", list.map(([v, t]) => [v, t])]];
+  const out = defs.map(([g]) => [g, []]), jr = [], rest = [];
+  list.forEach(([v, t]) => {
+    if (/^JRPG · /.test(t)) { jr.push([v, t.replace(/^JRPG · /, "")]); return; }
+    const gi = defs.findIndex(([, vals]) => vals.includes(v));
+    (gi >= 0 ? out[gi][1] : rest).push([v, t]);
+  });
+  if (jr.length) out.push([JRPG_GROUP, jr]);
+  if (rest.length) out.push(["อื่นๆ", rest]);
+  return out.filter(([, l]) => l.length);
+}
+
 export const DEFAULTS = {
   src: "",
   caption: "",
@@ -429,7 +458,7 @@ export function sanitize(c) {
     adjBlur: clamp(Number(c.adjBlur) || 0, 0, 12),
     adjInvert: c.adjInvert === true,
     adjFlip: c.adjFlip === true,
-    silGlow: typeof c.silGlow === "string" && /^#[0-9a-f]{6}$/i.test(c.silGlow) ? c.silGlow.toLowerCase() : "auto",
+    silGlow: c.silGlow === "none" ? "none" : typeof c.silGlow === "string" && /^#[0-9a-f]{6}$/i.test(c.silGlow) ? c.silGlow.toLowerCase() : "auto",
     volume: clamp(Number.isFinite(Number(c.volume)) ? Number(c.volume) : DEFAULTS.volume, 0, 100),
     caption: String(c.caption || "").slice(0, 120),
     captionFont: pick("captionFont", DEFAULTS.captionFont),

@@ -14,9 +14,9 @@
   main { flex: 1; overflow-y: auto; padding: 0 14px 8px; }
   h1 { font-size: 16px; margin: 0 0 10px; }
   h2 { font-size: 12px; margin: 14px 0 6px; color: var(--mut); font-weight: 600; }
-  input[type=text], select { width: 100%; background: var(--card); color: var(--txt); border: 1px solid var(--line);
+  input[type=text], input[type=search], select { width: 100%; background: var(--card); color: var(--txt); border: 1px solid var(--line);
     border-radius: 6px; padding: 7px 8px; font: inherit; }
-  input[type=text]:focus, select:focus { outline: 1px solid var(--acc); }
+  input[type=text]:focus, input[type=search]:focus, select:focus { outline: 1px solid var(--acc); }
   button { background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 6px;
     padding: 7px 10px; font: inherit; cursor: pointer; }
   button:hover { border-color: var(--acc); }
@@ -33,6 +33,7 @@
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 10px; }
   .grid label { display: flex; flex-direction: column; gap: 3px; color: var(--mut); font-size: 11px; }
   #overlays { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  #overlays .ovh { grid-column: 1 / -1; font-size: 11px; color: var(--mut); margin-top: 6px; letter-spacing: .02em; }
   #overlays label, .chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .slider { margin-top: 8px; }
   .slider label { display: flex; justify-content: space-between; color: var(--mut); font-size: 11px; }
@@ -53,6 +54,14 @@
   #x { padding: 2px 9px; font-size: 14px; line-height: 1.2; }
   #conn { font-size: 11px; margin: 0 0 8px; color: var(--mut); word-break: break-word; }
   #conn.ok { color: #8be0a4; } #conn.bad { color: #ff9aa9; }
+  #sndBtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 190px; overflow-y: auto; }
+  #sndBtns .sg { flex: 0 0 100%; font-size: 11px; color: var(--mut); margin-top: 4px; }
+  .snb { display: inline-flex; align-items: center; background: #2a2f4d; border: 2px solid transparent; border-radius: 999px; padding: 0; overflow: hidden; }
+  .snb.sel { border-color: var(--acc); background: #3a4170; }
+  .snb > button { background: none; border: 0; color: inherit; font: inherit; font-size: 13px; cursor: pointer; padding: 6px 8px; }
+  .snb > button.nm { padding-left: 12px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .snb > button.pl, .snb > button.rm { opacity: .75; padding: 6px 7px; }
+  .snb > button:hover { opacity: 1; background: rgba(255,255,255,.08); }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
   code { background: #151829; padding: 0 4px; border-radius: 4px; }
   #capPrev { margin: 8px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; background: #0d0d1a; border-radius: 8px; padding: 8px; overflow: hidden; }
@@ -274,6 +283,7 @@
       <label class="chk" style="margin:0"><input type="checkbox" id="glowAuto"> สีเรืองแสงรอบเงา: อัตโนมัติ</label>
       <input type="color" id="glowColor" value="#b4c8ff" style="width:44px;padding:0">
     </div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="glowNone"> ดำทึบ ไม่มีแสงเรืองรอบเงา</label>
     <button id="adjReset" type="button" style="margin-top:8px">รีเซ็ตการปรับแต่ง</button>
     <div class="hint" style="margin-top:14px"><b>🗺️ ใช้กับ token บนแมพ</b><br>เลือก token/รูปบนแมพก่อน แล้วค่อยเปิดแผงนี้ รูปของ token นั้นจะถูกเปลี่ยนเลย (ไม่สร้างรูปใหม่) กด "คืนรูปเดิม" เมื่อไหร่ก็ได้ · หรือคลิกขวาที่ token > "Image FX: เงาดำ" ภาพถูกปรับผ่านบริการ wsrv.nl จึงต้องมีอินเทอร์เน็ต</div>
     <div class="row" style="gap:8px;margin-top:6px">
@@ -313,10 +323,13 @@
       <input type="range" id="volume" min="0" max="100" step="5">
     </div>
     <label class="fld" style="margin-top:8px">เริ่มเสียงเมื่อ <select id="soundSync"></select></label>
-    <div id="customSound" hidden>
-      <div class="lbl" style="margin-top:12px">เสียงของฉัน</div>
+    <div id="customSound">
+      <div class="lbl" style="margin-top:14px">🎵 คลังเสียงของฉัน <span class="hint" style="margin:0">(กดปุ่มเพื่อเลือก · ▶ ฟัง)</span></div>
+      <input type="search" id="sndFilter" placeholder="ค้นหาเสียง…" style="margin-top:6px" hidden>
+      <div id="sndBtns"></div>
+      <div class="lbl" style="margin-top:12px">เพิ่มเสียงใหม่</div>
       <input type="text" id="soundUrl" placeholder="ลิงก์ไฟล์เสียง .mp3/.ogg/.wav หรือลิงก์ YouTube">
-      <select id="soundLib" style="margin-top:6px"><option value="">— เลือกจากคลังเสียงของฉัน —</option></select>
+      <select id="soundLib" hidden><option value="">—</option></select>
       <div class="row" style="margin-top:6px">
         <input type="text" id="snName" placeholder="ตั้งชื่อเสียงนี้ (เช่น ประตูเอี๊ยด)" maxlength="40">
         <button id="snAdd" title="เก็บลิงก์นี้ไว้ในคลังเสียงของฉัน">+ เก็บ</button>
@@ -418,7 +431,7 @@
 
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
-import { OPTIONS, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, MODAL_ID, PANEL_ID, VERSION,
+import { OPTIONS, groupedOptions, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, MODAL_ID, PANEL_ID, VERSION,
   sanitize, overlayUrl, loadSdk, whenReady, sdkState, CAPTION_FONTS, ensureFont, normSoundUrl, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -470,15 +483,20 @@ $("x").onclick = closePanel;
 
 
 // ---------- สร้าง UI ----------
-SELECTS.forEach((k) => OPTIONS[k].forEach(([v, t]) => {
-  const o = document.createElement("option"); o.value = v; o.textContent = t; $(k).appendChild(o);
+SELECTS.forEach((k) => groupedOptions(k).forEach(([g, list]) => {
+  let host = $(k);
+  if (g && groupedOptions(k).length > 1) { host = document.createElement("optgroup"); host.label = g; $(k).appendChild(host); }
+  list.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; host.appendChild(o); });
 }));
-OPTIONS.overlays.forEach(([v, t]) => {
-  const l = document.createElement("label");
-  const i = document.createElement("input"); i.type = "checkbox"; i.value = v;
-  const s = document.createElement("span"); s.textContent = t;
-  l.append(i, s);
-  $("overlays").appendChild(l);
+groupedOptions("overlays").forEach(([g, list]) => {
+  const h = document.createElement("div"); h.className = "ovh"; h.textContent = g; $("overlays").appendChild(h);
+  list.forEach(([v, t]) => {
+    const l = document.createElement("label");
+    const i = document.createElement("input"); i.type = "checkbox"; i.value = v;
+    const s = document.createElement("span"); s.textContent = t;
+    l.append(i, s);
+    $("overlays").appendChild(l);
+  });
 });
 const optLabel = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
 let lastCat = "";
@@ -526,7 +544,7 @@ function read() {
     captionSize: $("captionSize").value,
     adjBright: $("adjBright").value, adjContrast: $("adjContrast").value, adjSat: $("adjSat").value, adjHue: $("adjHue").value, adjBlur: $("adjBlur").value,
     adjInvert: $("adjInvert").checked, adjFlip: $("adjFlip").checked,
-    silGlow: $("glowAuto").checked ? "auto" : $("glowColor").value,
+    silGlow: $("glowNone").checked ? "none" : $("glowAuto").checked ? "auto" : $("glowColor").value,
     soundUrl: normSoundUrl($("soundUrl").value),
     soundLoop: $("soundLoop").checked,
     closable: $("closable").checked,
@@ -552,7 +570,7 @@ function write(c) {
   $("captionSize").value = c.captionSize;
   ["adjBright", "adjContrast", "adjSat", "adjHue", "adjBlur"].forEach((k) => ($(k).value = c[k]));
   $("adjInvert").checked = c.adjInvert; $("adjFlip").checked = c.adjFlip;
-  $("glowAuto").checked = c.silGlow === "auto"; if (c.silGlow !== "auto") $("glowColor").value = c.silGlow;
+  $("glowNone").checked = c.silGlow === "none"; $("glowAuto").checked = c.silGlow === "auto"; if (/^#/.test(c.silGlow)) $("glowColor").value = c.silGlow;
   labels();
 }
 // สรุปค่าที่เลือกของแต่ละส่วน (แสดงตอนพับอยู่)
@@ -590,9 +608,9 @@ function labels() {
   $("adjHueL").textContent = $("adjHue").value + "°"; $("adjBlurL").textContent = $("adjBlur").value + "px";
   const nAdj = ["adjBright", "adjContrast", "adjSat"].filter((k) => +$(k).value !== 100).length + (+$("adjHue").value ? 1 : 0) + (+$("adjBlur").value ? 1 : 0) + ($("adjInvert").checked ? 1 : 0) + ($("adjFlip").checked ? 1 : 0);
   $("infoAdj").textContent = nAdj ? `ปรับ ${nAdj} อย่าง` : "";
-  $("glowColor").disabled = $("glowAuto").checked;
+  $("glowColor").disabled = $("glowAuto").checked || $("glowNone").checked;
   capPreview(); secInfo();
-  $("customSound").hidden = $("sound").value !== "custom";
+  
 }
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ ...read(), src: $("url").value.trim(), sound: $("sound").value })); } catch (e) {}
@@ -1203,18 +1221,44 @@ const getMine = () => { try { const l = JSON.parse(localStorage.getItem(MKEY) ||
 const setMine = (l) => { try { localStorage.setItem(MKEY, JSON.stringify(l.slice(0, 100))); } catch (e) {} };
 function renderLib(selected) {
   const sel = $("soundLib");
-  sel.innerHTML = '<option value="">— เลือกจากคลังเสียงของฉัน —</option>';
-  const add = (label, list) => {
-    if (!list.length) return;
+  sel.innerHTML = '<option value="">—</option>';
+  const mine = getMine().map((x) => ({ name: String(x.name || x.url).slice(0, 60), url: x.url, mine: true }));
+  const groups = [["เสียงที่ฉันเก็บไว้", mine], ["เสียงในโฟลเดอร์ sounds/", repoSounds.map((x) => ({ ...x }))]].filter(([, l]) => l.length);
+  groups.forEach(([label, list]) => {
     const g = document.createElement("optgroup"); g.label = label;
     list.forEach((it) => { const o = document.createElement("option"); o.value = it.url; o.textContent = it.name; g.appendChild(o); });
     sel.appendChild(g);
-  };
-  add("เสียงที่ฉันเก็บไว้", getMine().map((x) => ({ name: String(x.name || x.url).slice(0, 60), url: x.url })));
-  add("เสียงในโฟลเดอร์ sounds/", repoSounds);
+  });
   if (selected) sel.value = selected;
   if (sel.value !== selected) sel.value = "";
+  // ปุ่มเสียงให้กดเลือกง่าย
+  const q = ($("sndFilter").value || "").trim().toLowerCase(), box = $("sndBtns"); box.innerHTML = "";
+  const total = groups.reduce((n, [, l]) => n + l.length, 0);
+  $("sndFilter").hidden = total < 8;
+  if (!total) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "ยังไม่มีเสียงในคลัง วางลิงก์ด้านล่างแล้วกด \"+ เก็บ\""; box.appendChild(h); }
+  groups.forEach(([label, list]) => {
+    const vis = list.filter((it) => !q || it.name.toLowerCase().includes(q));
+    if (!vis.length) return;
+    if (groups.length > 1) { const h = document.createElement("div"); h.className = "sg"; h.textContent = label; box.appendChild(h); }
+    vis.forEach((it) => {
+      const w = document.createElement("span"); w.className = "snb" + (it.url === selected ? " sel" : "");
+      const mk = (cls, txt, title, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; b.title = title; b.onclick = fn; return b; };
+      w.append(
+        mk("pl", "▶", "ฟังเสียงนี้", () => pickSnd(it, true)),
+        mk("nm", it.name, it.name, () => pickSnd(it, false)),
+      );
+      if (it.mine) w.append(mk("rm", "✕", "ลบออกจากคลัง", () => { setMine(getMine().filter((x) => x.url !== it.url)); if ($("soundUrl").value === it.url) { $("soundUrl").value = ""; $("snName").value = ""; } renderLib($("soundUrl").value.trim()); save(); msg("ลบเสียงออกจากคลังแล้ว"); }));
+      box.appendChild(w);
+    });
+  });
 }
+function pickSnd(it, play) {
+  $("sound").value = "custom";
+  $("soundUrl").value = it.url; $("snName").value = it.mine ? it.name : "";
+  renderLib(it.url); labels(); save();
+  if (play) { if (testAudio || testFrame) { if (testAudio) testAudio.pause(); resetTest(); } $("soundTest").click(); }
+}
+$("sndFilter").addEventListener("input", () => renderLib($("soundUrl").value.trim()));
 (async () => {
   try {
     const r = await fetch(new URL("sounds/sounds.json", import.meta.url), { cache: "no-store" });
@@ -1231,12 +1275,12 @@ function renderLib(selected) {
 renderLib("");
 $("soundLib").onchange = () => {
   if (!$("soundLib").value) return;
-  $("soundUrl").value = $("soundLib").value;
+  $("sound").value = "custom"; $("soundUrl").value = $("soundLib").value;
   const m = getMine().find((x) => x.url === $("soundLib").value);
   $("snName").value = m ? m.name : "";
   save();
 };
-$("soundUrl").addEventListener("change", () => { $("soundUrl").value = normSoundUrl($("soundUrl").value); save(); });
+$("soundUrl").addEventListener("change", () => { $("soundUrl").value = normSoundUrl($("soundUrl").value); renderLib($("soundUrl").value.trim()); save(); });
 $("snAdd").onclick = () => {
   const u = normSoundUrl($("soundUrl").value);
   if (!/^https?:\/\//i.test(u)) return msg("วางลิงก์ไฟล์เสียง (https://...) ก่อน", true);

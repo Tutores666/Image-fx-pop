@@ -95,6 +95,7 @@
   [data-filter=poison] #pic { filter: saturate(1.4) hue-rotate(55deg) drop-shadow(0 0 30px rgba(80,255,60,.8)); }
   [data-filter=vhs]    #pic { filter: saturate(1.3) contrast(1.1) drop-shadow(4px 0 0 rgba(255,0,0,.55)) drop-shadow(-4px 0 0 rgba(0,255,255,.55)); }
   [data-filter=shadow] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35)); }
+  #root[data-noglow][data-filter=shadow] #pic { filter: brightness(0) !important; }
   [data-filter=shadowReveal] #pic { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35));
     animation: unshade 3s ease-in-out calc(var(--edur) + 1.6s) forwards; }
   @keyframes unshade { from { filter: brightness(0) drop-shadow(0 0 16px rgba(var(--sg1, 255,255,255),.55)) drop-shadow(0 0 40px rgba(var(--sg2, 180,200,255),.35)); }
@@ -1432,6 +1433,7 @@ const loopEl = $("loop");
   if (cfg.adjInvert) f.push("invert(1)");
   const adj = $("adj"); adj.style.filter = f.join(" ");
   if (cfg.adjFlip) adj.style.transform = "scaleX(-1)";
+  if (cfg.silGlow === "none") root.dataset.noglow = "1";
   if (/^#[0-9a-f]{6}$/i.test(cfg.silGlow)) { const v = [1, 3, 5].map((i) => parseInt(cfg.silGlow.slice(i, i + 2), 16)).join(","); root.style.setProperty("--sg1", v); root.style.setProperty("--sg2", v); }
 }
 if (cfg.overlays.includes("echo") && cfg.src) { $("echoA").src = cfg.src; $("echoB").src = cfg.src; } else { $("echoA").remove(); $("echoB").remove(); }
