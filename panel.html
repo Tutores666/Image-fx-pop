@@ -62,6 +62,15 @@
   .snb > button.nm { padding-left: 12px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .snb > button.pl, .snb > button.rm { opacity: .75; padding: 6px 7px; }
   .snb > button:hover { opacity: 1; background: rgba(255,255,255,.08); }
+  .pk-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; cursor: pointer; text-align: left; }
+  .pk-btn small { color: var(--mut); font-size: 11px; display: block; }
+  .pk-btn .ar { color: var(--mut); }
+  .pk-pop { margin-top: 6px; padding: 8px; background: #20243f; border: 1px solid var(--line); border-radius: 12px; }
+  .pk-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pk-cat { background: #2a2f4d; color: var(--txt); border: 2px solid transparent; border-radius: 10px; padding: 9px 10px; font-size: 13px; cursor: pointer; text-align: left; }
+  .pk-cat.has { border-color: var(--acc); }
+  .pk-cat small { display: block; color: var(--mut); font-size: 10.5px; margin-top: 1px; }
+  .pk-back { background: none; border: 0; color: var(--acc); font-size: 13px; cursor: pointer; padding: 2px 4px 8px; }
   .pk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .pk-tab { background: #2a2f4d; color: var(--mut); border: 1px solid transparent; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; position: relative; }
   .pk-tab.on { background: var(--acc); color: #fff; }
@@ -71,6 +80,7 @@
   .pk-chip { background: #2a2f4d; color: var(--txt); border: 2px solid transparent; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; text-align: left; }
   .pk-chip:hover { background: #343b66; }
   .pk-chip.on { border-color: var(--acc); background: #3a4170; font-weight: 600; }
+  #overlays.ovmode label { display: none; }
   #presets .pcat { display: none; }
   #presets button.hid { display: none; }
   .hint { color: var(--mut); font-size: 11px; margin-top: 6px; }
@@ -499,6 +509,8 @@ SELECTS.forEach((k) => groupedOptions(k).forEach(([g, list]) => {
   if (g && groupedOptions(k).length > 1) { host = document.createElement("optgroup"); host.label = g; $(k).appendChild(host); }
   list.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; host.appendChild(o); });
 }));
+const mkBtn = (cls, html, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = html; b.onclick = fn; return b; };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const OVG = groupedOptions("overlays");
 OVG.forEach(([g, list], gi) => list.forEach(([v, t]) => {
   const l = document.createElement("label"); l.dataset.g = gi;
@@ -507,52 +519,69 @@ OVG.forEach(([g, list], gi) => list.forEach(([v, t]) => {
   l.append(i, s);
   $("overlays").appendChild(l);
 }));
-let ovAct = 0;
-const ovBar = document.createElement("div"); ovBar.className = "pk-tabs"; ovBar.style.gridColumn = "1 / -1"; $("overlays").prepend(ovBar);
+let ov = { open: false, lvl: 0, act: 0 };
+const ovBox = document.createElement("div"); ovBox.style.gridColumn = "1 / -1"; $("overlays").prepend(ovBox);
+$("overlays").classList.add("ovmode");
 function ovRender() {
-  ovBar.innerHTML = "";
-  OVG.forEach(([g], gi) => {
-    const n = document.querySelectorAll(`#overlays label[data-g="${gi}"] input:checked`).length;
-    const t = document.createElement("button"); t.type = "button"; t.className = "pk-tab" + (gi === ovAct ? " on" : n ? " has" : "");
-    t.textContent = g + (n ? ` (${n})` : ""); t.onclick = () => { ovAct = gi; ovRender(); }; ovBar.appendChild(t);
-  });
-  document.querySelectorAll("#overlays label").forEach((l) => (l.hidden = +l.dataset.g !== ovAct));
+  const inputs = [...document.querySelectorAll("#overlays input")], on = inputs.filter((i) => i.checked);
+  const names = on.map((i) => (OPTIONS.overlays.find((o) => o[0] === i.value) || [])[1] || i.value).map((t) => t.replace(/^JRPG · /, ""));
+  ovBox.innerHTML = "";
+  ovBox.appendChild(mkBtn("pk-btn", `<span>${on.length ? "เลือกอยู่ " + on.length + " อย่าง" : "ยังไม่เลือก"}<small>${esc(names.join(", ").slice(0, 70) || "กดเพื่อเลือกเอฟเฟกต์เสริม (เลือกได้หลายอย่าง)")}</small></span><span class="ar">${ov.open ? "▲" : "▼"}</span>`, () => { ov.open = !ov.open; ov.lvl = 0; ovRender(); }));
+  if (!ov.open) return;
+  const pop = document.createElement("div"); pop.className = "pk-pop";
+  if (ov.lvl === 0) {
+    const cats = document.createElement("div"); cats.className = "pk-cats";
+    OVG.forEach(([g, l], i) => {
+      const n = document.querySelectorAll(`#overlays label[data-g="${i}"] input:checked`).length;
+      cats.appendChild(mkBtn("pk-cat" + (n ? " has" : ""), `${esc(g)}<small>${n ? "เลือกแล้ว " + n + " · " : ""}${l.length} แบบ</small>`, () => { ov.act = i; ov.lvl = 1; ovRender(); }));
+    });
+    pop.appendChild(cats);
+  } else {
+    pop.appendChild(mkBtn("pk-back", "‹ กลับไปเลือกหมวด · " + esc(OVG[ov.act][0]), () => { ov.lvl = 0; ovRender(); }));
+    const body = document.createElement("div"); body.className = "pk-body"; body.style.margin = "0"; body.style.padding = "0"; body.style.background = "none";
+    OVG[ov.act][1].forEach(([v, t]) => {
+      const inp = inputs.find((i) => i.value === v);
+      body.appendChild(mkBtn("pk-chip" + (inp && inp.checked ? " on" : ""), esc(t), () => { inp.checked = !inp.checked; inp.dispatchEvent(new Event("change", { bubbles: true })); }));
+    });
+    pop.appendChild(body);
+  }
+  ovBox.appendChild(pop);
 }
 ovRender();
 $("overlays").addEventListener("change", ovRender);
-// ช่องเลือกแบบแท็บหมวด + ปุ่ม (ไม่ต้องเลื่อนหารายการยาวๆ)
+// ช่องเลือกแบบ 2 ชั้น: กดช่อง → เลือกหมวด → เลือกรายการ (ไม่ต้องเลื่อนหารายการยาวๆ)
 const PICK = ["entrance", "loop", "filter", "particles", "backdrop", "exitFx", "captionFont", "captionAnim", "sound", "sound2"];
 const pickers = [];
 PICK.forEach((k) => {
   const groups = groupedOptions(k); if (groups.length < 2) return;
   const sel = $(k); sel.hidden = true;
   const box = document.createElement("div"); box.className = "pk"; sel.after(box);
-  const P = { sel, groups, box, act: 0, last: null };
+  const P = { sel, groups, box, open: false, lvl: 0, act: 0 };
   P.render = () => {
     box.innerHTML = "";
-    const cur = groups.findIndex(([, l]) => l.some(([x]) => x === sel.value));
-    const tb = document.createElement("div"); tb.className = "pk-tabs";
-    groups.forEach(([g], i) => {
-      const t = document.createElement("button"); t.type = "button"; t.className = "pk-tab" + (i === P.act ? " on" : i === cur ? " has" : ""); t.textContent = g;
-      t.onclick = () => { P.act = i; P.render(); }; tb.appendChild(t);
-    });
-    const body = document.createElement("div"); body.className = "pk-body";
-    groups[P.act][1].forEach(([x, t]) => {
-      const c = document.createElement("button"); c.type = "button"; c.className = "pk-chip" + (x === sel.value ? " on" : ""); c.textContent = t;
-      c.onclick = () => { sel.value = x; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); };
-      body.appendChild(c);
-    });
-    box.append(tb, body);
+    const gi = groups.findIndex(([, l]) => l.some(([x]) => x === sel.value));
+    const curLbl = gi >= 0 ? (groups[gi][1].find(([x]) => x === sel.value) || [])[1] : sel.value;
+    box.appendChild(mkBtn("pk-btn", `<span>${esc(curLbl || "—")}${gi >= 0 ? `<small>${esc(groups[gi][0])}</small>` : ""}</span><span class="ar">${P.open ? "▲" : "▼"}</span>`, () => { P.open = !P.open; P.lvl = 0; P.render(); }));
+    if (!P.open) return;
+    const pop = document.createElement("div"); pop.className = "pk-pop";
+    if (P.lvl === 0) {
+      const cats = document.createElement("div"); cats.className = "pk-cats";
+      groups.forEach(([g, l], i) => cats.appendChild(mkBtn("pk-cat" + (i === gi ? " has" : ""), `${esc(g)}<small>${l.length} แบบ</small>`, () => { P.act = i; P.lvl = 1; P.render(); })));
+      pop.appendChild(cats);
+    } else {
+      pop.appendChild(mkBtn("pk-back", "‹ กลับไปเลือกหมวด · " + esc(groups[P.act][0]), () => { P.lvl = 0; P.render(); }));
+      const body = document.createElement("div"); body.className = "pk-body"; body.style.margin = "0"; body.style.padding = "0"; body.style.background = "none";
+      groups[P.act][1].forEach(([x, t]) => body.appendChild(mkBtn("pk-chip" + (x === sel.value ? " on" : ""), esc(t), () => {
+        sel.value = x; P.open = false; P.lvl = 0;
+        sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); P.render();
+      })));
+      pop.appendChild(body);
+    }
+    box.appendChild(pop);
   };
   pickers.push(P);
 });
-function syncPickers() {
-  pickers.forEach((P) => {
-    if (P.sel.value !== P.last) { P.last = P.sel.value; const gi = P.groups.findIndex(([, l]) => l.some(([x]) => x === P.sel.value)); if (gi >= 0) P.act = gi; }
-    P.render();
-  });
-  ovRender();
-}
+function syncPickers() { pickers.forEach((P) => P.render()); ovRender(); }
 const optLabel = (k, v) => ((OPTIONS[k].find((o) => o[0] === v) || [])[1] || v);
 let lastCat = "";
 PRESETS.slice().sort((a, b) => 0).forEach((pr) => {
