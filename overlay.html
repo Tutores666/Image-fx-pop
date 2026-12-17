@@ -488,11 +488,13 @@ const ctx = cv.getContext("2d");
 let cfg;
 try { cfg = sanitize(JSON.parse(new URLSearchParams(location.search).get("d"))); }
 catch (e) { cfg = sanitize({}); }
+const PREVIEW = new URLSearchParams(location.search).get("pv") === "1";
+if (PREVIEW) { cfg.volume = 0; cfg.sound = "none"; cfg.sound2 = "none"; cfg.soundUrl = ""; cfg.closable = false; }
 
 // หน้านี้ไม่ใช้ Owlbear SDK เลย: สั่งปิด/ปิดให้ทุกคน ฝากให้ background (same-origin) ทำผ่าน BroadcastChannel
 const role = new URLSearchParams(location.search).get("gm") === "1" ? "GM" : "PLAYER";
 const ctl = (() => { try { return new BroadcastChannel("imagefx-ctl"); } catch (e) { return null; } })();
-const sendCtl = (t) => { try { ctl && ctl.postMessage({ t, v: VERSION }); } catch (e) {} };
+const sendCtl = (t) => { if (PREVIEW) return; try { ctl && ctl.postMessage({ t, v: VERSION }); } catch (e) {} };
 const dbg = {};
 try { new BroadcastChannel("imagefx-closed").onmessage = (e) => { dbg.bg = String(e.data); updDbg(); }; } catch (e) {}
 
