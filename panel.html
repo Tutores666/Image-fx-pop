@@ -279,6 +279,17 @@
       <label>สี/ฟิลเตอร์รูป <select id="filter"></select></label>
       <label>อนุภาค <select id="particles"></select></label>
       <label style="grid-column:1/3">พื้นหลังหน้าจอ <select id="backdrop"></select></label>
+      <details class="how" style="grid-column:1/-1;margin:0">
+        <summary>🌄 ใช้รูปของฉันเป็นพื้นหลัง <span id="infoBg" class="hint" style="margin:0"></span></summary>
+        <button id="bgPick" type="button" style="width:100%;margin-top:8px">เลือกจากคลังรูปของ Owlbear</button>
+        <input type="text" id="bgUrl" placeholder="หรือวางลิงก์รูป https://…" style="margin-top:6px">
+        <label class="fld" style="margin-top:8px">การจัดวาง <select id="bgFit"><option value="cover">เต็มจอ (ตัดขอบ)</option><option value="contain">เห็นทั้งรูป</option></select></label>
+        <div class="slider"><label><span>ความสว่าง</span><span id="bgBrightL"></span></label><input type="range" id="bgBright" min="10" max="200" step="5"></div>
+        <div class="slider"><label><span>ความอิ่มสี</span><span id="bgSatL"></span></label><input type="range" id="bgSat" min="0" max="200" step="5"></div>
+        <div class="slider"><label><span>เบลอ</span><span id="bgBlurL"></span></label><input type="range" id="bgBlur" min="0" max="30" step="1"></div>
+        <button id="bgClear" type="button" style="margin-top:8px">ล้างพื้นหลังรูป</button>
+        <div class="hint">ปรับให้มืดลงหรือเบลอ เพื่อให้ตัวละครเด่นกว่าพื้นหลัง · ไฟล์จากเครื่องต้องอัปโหลดขึ้นเว็บหรือใส่ในคลัง Owlbear ก่อน แล้วเลือก/วางลิงก์</div>
+      </details>
     </div>
     <div class="lbl" style="margin-top:12px">เอฟเฟกต์เสริม</div>
     <div id="overlays"></div>
@@ -635,6 +646,7 @@ function read() {
     volume: $("volume").value,
     captionColor: $("capAuto").checked ? "auto" : $("capColor").value,
     captionSize: $("captionSize").value,
+    bgUrl: $("bgUrl").value.trim(), bgFit: $("bgFit").value, bgBright: $("bgBright").value, bgBlur: $("bgBlur").value, bgSat: $("bgSat").value,
     adjBright: $("adjBright").value, adjContrast: $("adjContrast").value, adjSat: $("adjSat").value, adjHue: $("adjHue").value, adjBlur: $("adjBlur").value,
     adjInvert: $("adjInvert").checked, adjFlip: $("adjFlip").checked,
     silGlow: $("glowNone").checked ? "none" : $("glowAuto").checked ? "auto" : $("glowColor").value,
@@ -662,6 +674,7 @@ function write(c) {
   if (c.captionColor !== "auto") $("capColor").value = c.captionColor;
   $("captionSize").value = c.captionSize;
   ["adjBright", "adjContrast", "adjSat", "adjHue", "adjBlur"].forEach((k) => ($(k).value = c[k]));
+  $("bgUrl").value = c.bgUrl || ""; $("bgFit").value = c.bgFit || "cover"; $("bgBright").value = c.bgBright; $("bgBlur").value = c.bgBlur; $("bgSat").value = c.bgSat;
   $("adjInvert").checked = c.adjInvert; $("adjFlip").checked = c.adjFlip;
   $("glowNone").checked = c.silGlow === "none"; $("glowAuto").checked = c.silGlow === "auto"; if (/^#/.test(c.silGlow)) $("glowColor").value = c.silGlow;
   labels();
@@ -698,6 +711,8 @@ function labels() {
   $("durLabel").textContent = d === 0 ? "จนกว่าจะคลิกปิด" : d + " วินาที";
   $("volLabel").textContent = $("volume").value + "%";
   $("capSizeLabel").textContent = $("captionSize").value + "%";
+  $("bgBrightL").textContent = $("bgBright").value + "%"; $("bgSatL").textContent = $("bgSat").value + "%"; $("bgBlurL").textContent = $("bgBlur").value;
+  $("infoBg").textContent = $("bgUrl").value.trim() ? "· ใช้อยู่" : "";
   $("adjBrightL").textContent = $("adjBright").value + "%"; $("adjContrastL").textContent = $("adjContrast").value + "%"; $("adjSatL").textContent = $("adjSat").value + "%";
   $("adjHueL").textContent = $("adjHue").value + "°"; $("adjBlurL").textContent = $("adjBlur").value + "px";
   const nAdj = ["adjBright", "adjContrast", "adjSat"].filter((k) => +$(k).value !== 100).length + (+$("adjHue").value ? 1 : 0) + (+$("adjBlur").value ? 1 : 0) + ($("adjInvert").checked ? 1 : 0) + ($("adjFlip").checked ? 1 : 0);
@@ -860,7 +875,8 @@ function checkedConfig() {
 const PKEY = "imagefx.pick.v1";
 function applyPick(r) {
   if (!r) return;
-  if (r.ok && r.url) { $("url").value = r.url; thumb(); save(); msg("เลือกรูป: " + (r.name || "")); }
+  if (r.ok && r.url && r.target === "bg") { $("bgUrl").value = r.url; labels(); save(); msg("ตั้งเป็นพื้นหลัง: " + (r.name || "")); }
+  else if (r.ok && r.url) { $("url").value = r.url; thumb(); save(); msg("เลือกรูป: " + (r.name || "")); }
   else if (r.why && r.why !== "cancel") msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + r.why + ")", true);
 }
 function applyPendingPick() {
@@ -871,6 +887,16 @@ function applyPendingPick() {
   } catch (e) {}
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) applyPendingPick(); });
+$("bgClear").onclick = () => { $("bgUrl").value = ""; $("bgBright").value = $("bgSat").value = 100; $("bgBlur").value = 0; labels(); save(); msg("ล้างพื้นหลังรูปแล้ว"); };
+$("bgPick").onclick = async () => {
+  try {
+    const o = await sdkReady;
+    if (!o) return msg("ใช้ได้เมื่อเปิดใน Owlbear Rodeo เท่านั้น ลองวางลิงก์รูปแทน", true);
+    try { localStorage.removeItem(PKEY); } catch (e) {}
+    await o.broadcast.sendMessage(CH_PICK, { target: "bg" }, { destination: "LOCAL" });
+    msg("กำลังเปิดคลังรูป… (ถ้าแผงปิดไป ให้เปิดใหม่ รูปที่เลือกจะถูกใส่ให้)");
+  } catch (e) { msg("เปิดคลังรูปไม่สำเร็จ ลองวางลิงก์รูปแทนได้ (" + errText(e) + ")", true); }
+};
 $("pick").onclick = async () => {
   try {
     const o = await sdkReady;

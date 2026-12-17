@@ -10,7 +10,7 @@ export const CH_PICK = EXT_ID + "/pick";
 export const CH_PICKED = EXT_ID + "/picked";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.21.1";
+export const VERSION = "1.22.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -354,6 +354,11 @@ export const DEFAULTS = {
   soundLoop: false,
   soundSync: "auto",
   exitFx: "fade",
+  bgUrl: "",
+  bgFit: "cover",
+  bgBright: 100,
+  bgBlur: 0,
+  bgSat: 100,
   adjBright: 100,
   adjContrast: 100,
   adjSat: 100,
@@ -451,6 +456,11 @@ export function sanitize(c) {
     soundLoop: c.soundLoop === true,
     soundSync: pick("soundSync", DEFAULTS.soundSync),
     exitFx: pick("exitFx", DEFAULTS.exitFx),
+    bgUrl: url(c.bgUrl),
+    bgFit: c.bgFit === "contain" ? "contain" : "cover",
+    bgBright: clamp(c.bgBright === undefined ? 100 : Number(c.bgBright) || 0, 10, 200),
+    bgBlur: clamp(Number(c.bgBlur) || 0, 0, 30),
+    bgSat: clamp(c.bgSat === undefined ? 100 : Number(c.bgSat) || 0, 0, 200),
     adjBright: clamp(c.adjBright === undefined ? 100 : Number(c.adjBright) || 0, 20, 250),
     adjContrast: clamp(c.adjContrast === undefined ? 100 : Number(c.adjContrast) || 0, 20, 250),
     adjSat: clamp(c.adjSat === undefined ? 100 : Number(c.adjSat) || 0, 0, 300),

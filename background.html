@@ -90,13 +90,14 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
 
   // เปิดคลังรูป Owlbear ให้แผง แล้วเก็บผลไว้ให้แผง (แผงอาจถูกปิดไปแล้วตอนเลือก)
   let picking = false;
-  OBR.broadcast.onMessage(CH_PICK, async () => {
+  OBR.broadcast.onMessage(CH_PICK, async (ev) => {
     if (picking) return;
+    const target = (ev && ev.data && ev.data.target) || "";
     picking = true;
     let out;
     try {
       const res = await OBR.assets.downloadImages(false);
-      out = res && res.length ? { ok: 1, url: res[0].image.url, name: res[0].name || "", t: Date.now() } : { ok: 0, why: "cancel", t: Date.now() };
+      out = res && res.length ? { ok: 1, url: res[0].image.url, name: res[0].name || "", target, t: Date.now() } : { ok: 0, why: "cancel", t: Date.now() };
     } catch (e) { out = { ok: 0, why: (e && e.message) || String(e), t: Date.now() }; }
     picking = false;
     try { localStorage.setItem("imagefx.pick.v1", JSON.stringify(out)); } catch (e) {}
