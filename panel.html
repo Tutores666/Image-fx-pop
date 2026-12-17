@@ -1535,7 +1535,7 @@ function pvRun() {
   f.src = "overlay.html?pv=1&d=" + encodeURIComponent(JSON.stringify(c));
 }
 $("pvPlay").onclick = pvRun;
-document.querySelector('[data-sec="pv"]').addEventListener("toggle", (e) => { if (e.target.open) pvRun(); });
+document.querySelector('[data-sec="pv"]').addEventListener("toggle", (e) => { if (e.target.open) pvRun(); else { clearTimeout(pvT); $("pvFrame").src = "about:blank"; } });
 document.querySelector("main").addEventListener("input", () => {
   if (!document.querySelector('[data-sec="pv"]').open) return;
   clearTimeout(pvT); pvT = setTimeout(pvRun, 900);
