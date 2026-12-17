@@ -1317,6 +1317,15 @@ $("diag").onclick = async () => {
   const add = (ok, t) => { out.push((ok ? "" : "") + t); $("diagout").textContent = out.join("\n"); };
   $("diagout").textContent = "กำลังตรวจ...";
   add(true, "แผงควบคุมเวอร์ชัน " + VERSION);
+  const imgOk = (u) => new Promise((r) => { const i = new Image(); const t = setTimeout(() => r(false), 6000); i.onload = () => { clearTimeout(t); r(true); }; i.onerror = () => { clearTimeout(t); r(false); }; i.src = u; });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  add(!!AC, AC ? "เสียงสังเคราะห์ (WebAudio): รองรับ" : "เบราว์เซอร์นี้ไม่รองรับ WebAudio → เสียงในตัวจะไม่ดัง");
+  const cur = $("url").value.trim();
+  if (cur) { const ok0 = await imgOk(cur); add(ok0, ok0 ? "ลิงก์รูปปัจจุบัน: โหลดได้" : "ลิงก์รูปปัจจุบัน: โหลดไม่ได้ (ลิงก์เสีย/ถูกบล็อก/ไม่ใช่รูปตรงๆ)"); }
+  const wOk = await imgOk("https://wsrv.nl/?url=https%3A%2F%2Fwsrv.nl%2Flogo.png&w=8&output=png");
+  add(wOk, wOk ? "บริการเงา token (wsrv.nl): เข้าถึงได้" : "บริการเงา token (wsrv.nl): เข้าไม่ได้ → ปุ่มเงาดำบน token จะใช้ไม่ได้");
+  const yOk = await imgOk("https://i.ytimg.com/vi/dQw4w9WgXcQ/default.jpg");
+  add(yOk, yOk ? "YouTube: เข้าถึงได้ (เสียงจากลิงก์ YouTube ใช้ได้)" : "YouTube: เข้าไม่ได้ → เสียงจาก YouTube จะไม่เล่น");
   const o = await sdkReady;
   if (!o) {
     add(false, "โหลด Owlbear SDK ไม่สำเร็จ (เปิดนอก Owlbear หรือเครือข่ายบล็อก esm.sh / jsdelivr / unpkg)");
