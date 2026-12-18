@@ -440,6 +440,11 @@
     <div class="qtop"><b>คิว <span id="qCount"></span></b><span class="qhint">กด N เพื่อส่งถัดไป</span></div>
     <div id="qList"></div>
     <div class="row" style="gap:6px;margin-top:6px"><button id="qNext" class="go">▶ ส่งถัดไป</button><button id="qClear">ล้างคิว</button></div>
+    <div class="row" style="gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap">
+      <button id="qAuto">⏩ เล่นทั้งคิวต่อเนื่อง</button>
+      <label style="font-size:11px">เว้นช่วง <input type="number" id="qGap" value="1" min="0" max="30" step="0.5" style="width:56px"> วิ</label>
+      <span class="qhint" id="qAutoInfo"></span>
+    </div>
   </div>
   <h2>ฉากทั้งหมด</h2>
   <div class="row" style="gap:6px;margin-bottom:6px">
@@ -1049,7 +1054,28 @@ async function nextInQueue() {
   if (c) await fireCue(c);
 }
 $("qNext").onclick = nextInQueue;
-$("qClear").onclick = () => { queue = []; renderCues(); };
+$("qClear").onclick = () => { queue = []; autoStop(); renderCues(); };
+let autoRun = 0;
+function autoStop(t) { autoRun = 0; $("qAuto").textContent = "⏩ เล่นทั้งคิวต่อเนื่อง"; $("qAutoInfo").textContent = t || ""; }
+$("qAuto").onclick = async () => {
+  if (autoRun) { autoStop("หยุดแล้ว"); return; }
+  if (!queue.length) return msg("ไม่มีฉากในคิว");
+  const my = ++autoRun;
+  $("qAuto").textContent = "⏹ หยุดเล่นต่อเนื่อง";
+  while (autoRun === my && queue.length) {
+    const c = cueById(queue.shift());
+    renderCues();
+    if (!c) continue;
+    $("qAutoInfo").textContent = "กำลังเล่น: " + c.name;
+    await fireCue(c);
+    const d = Number(sanitize(c.cfg).duration) > 0 ? Number(sanitize(c.cfg).duration) : 6;
+    const gap = Math.max(0, Math.min(30, Number($("qGap").value) || 0));
+    const until = Date.now() + (d + gap) * 1000;
+    while (autoRun === my && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
+  }
+  if (autoRun === my) autoStop("เล่นครบคิวแล้ว");
+};
+
 
 const FCOLORS = [["#cdbb30", "#2b2600"], ["#16161d", "#e8e8ee"], ["#4aa000", "#fff"], ["#a9a9a9", "#222"], ["#1f6bff", "#fff"], ["#b5702a", "#fff"], ["#c0392b", "#fff"], ["#8e44ad", "#fff"], ["#16a085", "#fff"], ["#e67e22", "#fff"]];
 const folderColor = (n) => { let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0; return FCOLORS[h % FCOLORS.length]; };
