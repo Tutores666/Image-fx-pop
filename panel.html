@@ -272,6 +272,14 @@
     </div>
   </details>
 
+  <details class="sec" data-sec="live">
+    <summary><span class="ico">⚡</span><span class="ttl">เอฟเฟกต์สด (กดระหว่างภาพโชว์)</span><span class="info" id="infoLive"></span></summary>
+    <div id="liveBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+    <div class="row" style="gap:6px;margin-top:8px"><input type="text" id="liveText" maxlength="80" placeholder="ข้อความเด้งกลางจอ เช่น ROLL INITIATIVE!" style="flex:1;min-width:0"><button id="liveTextGo" type="button">เด้ง</button></div>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="liveSnd" checked> เล่นเสียงประกอบด้วย</label>
+    <div class="hint">ส่งถึงทุกคนที่กำลังเห็นภาพอยู่ตอนนี้ (ถ้าไม่มีภาพโชว์ จะไม่เกิดอะไร)</div>
+  </details>
+
   <details class="sec" data-sec="pv">
     <summary><span class="ico">👁️</span><span class="ttl">พรีวิวสด (ไม่มีเสียง)</span><span class="info" id="infoPv"></span></summary>
     <div style="aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden"><iframe id="pvFrame" style="width:100%;height:100%;border:0" title="preview"></iframe></div>
@@ -474,7 +482,7 @@
 
 <script type="module" src="./sdk-boot.js"></script>
 <script type="module">
-import { OPTIONS, groupedOptions, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, MODAL_ID, PANEL_ID, VERSION,
+import { OPTIONS, groupedOptions, PRESETS, DEFAULTS, CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, CH_LIVE, MODAL_ID, PANEL_ID, VERSION,
   sanitize, overlayUrl, loadSdk, whenReady, sdkState, CAPTION_FONTS, ensureFont, normSoundUrl, ytParse, ytEmbedSrc, ytMakeFrame, ytCmd } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -1566,6 +1574,19 @@ document.querySelector("main").addEventListener("input", () => {
   if (!document.querySelector('[data-sec="pv"]').open) return;
   clearTimeout(pvT); pvT = setTimeout(pvRun, 900);
 });
+
+const LIVE_FX = [["flash", "⚡ แฟลช"], ["flashred", "🩸 แฟลชแดง"], ["shake", "📳 จอสั่น"], ["bolt", "🌩️ ฟ้าผ่า"], ["glitch", "📺 กลิตช์"], ["shock", "💥 คลื่นกระแทก"], ["punch", "👊 ซูมกระแทก"], ["blackout", "🌑 ไฟดับ"], ["invert", "🔄 กลับสี"], ["blood", "🩸 เลือดขอบจอ"], ["heart", "💓 หัวใจเต้น"]];
+async function liveSend(fx, extra) {
+  try {
+    const o = await sdkReady; if (!o) return msg("ยังเชื่อม Owlbear ไม่ได้", true);
+    await o.broadcast.sendMessage(CH_LIVE, { fx, snd: $("liveSnd").checked, ...(extra || {}) }, { destination: "ALL" });
+    $("infoLive").textContent = "ส่งแล้ว";
+    setTimeout(() => { $("infoLive").textContent = ""; }, 1200);
+  } catch (e) { msg("ส่งเอฟเฟกต์ไม่สำเร็จ: " + errText(e), true); }
+}
+LIVE_FX.forEach(([id, label]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = () => liveSend(id); $("liveBtns").appendChild(b); });
+$("liveTextGo").onclick = () => { const t = $("liveText").value.trim(); if (t) liveSend("text", { text: t }); };
+$("liveText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("liveTextGo").click(); });
 </script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 // หน้านี้รันเงียบๆ ที่เครื่องของทุกคนในห้อง เป็น "ศูนย์กลาง" ของ extension:
 //  - รับคำสั่งโชว์รูปจาก GM แล้วเปิด/ปิดโมดัลรูป (หน้ารูปและแผงไม่ต้องเรียก Owlbear เองเลย)
 //  - เปิดคลังรูปของ Owlbear ให้แผง (แผงเป็นป๊อปอัปที่ปิดเองเมื่อคลิกที่อื่น จึงเรียกคลังเองไม่ได้)
-import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
+import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOKEN, CH_LIVE, MODAL_ID, VERSION, sanitize, overlayUrl, loadSdk, whenReady } from "./common.js";
 
 (async () => {
   const OBR = await loadSdk();
@@ -78,6 +78,8 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
   });
 
   OBR.broadcast.onMessage(CH_CLOSE, () => closeModal());
+  // เอฟเฟกต์สด: ส่งต่อให้หน้ารูปที่เปิดอยู่ในเบราว์เซอร์นี้
+  try { const lc = new BroadcastChannel("imagefx-live"); OBR.broadcast.onMessage(CH_LIVE, (e) => { try { lc.postMessage(e.data); } catch (x) {} }); } catch (e) {}
 
   // คำสั่งจากหน้ารูป (ผ่าน BroadcastChannel ในเบราว์เซอร์เดียวกัน)
   try {
