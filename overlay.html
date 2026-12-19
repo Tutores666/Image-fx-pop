@@ -545,7 +545,9 @@ const edur = EDUR[cfg.entrance] || 1;
 const _yt0 = cfg.sound === "custom" && cfg.volume > 0 ? ytParse(cfg.soundUrl) : null;
 const impact = { drop: .6, jumpscare: .1, zoom: .6, slideLeft: .7, slideRight: .7, slideUp: .7, spin: .7 }[cfg.entrance] || 0; // จังหวะกระแทกของอนิเมชัน
 // เวลาที่เสียงเริ่มหลังกดโชว์ (วินาที): auto = เสียงของฉันเริ่มทันที เสียงในตัวเริ่มตามจังหวะกระแทก
-const soundAt = cfg.soundSync === "now" ? 0 : cfg.soundSync === "impact" ? edur * impact : (cfg.sound === "custom" ? 0 : edur * impact);
+// เสียงแนวลม/บรรยากาศ/วนซ้ำ ให้เริ่มทันที ไม่รอจังหวะกระแทก
+const PRE_SOUNDS = ["whoosh", "wind", "drone", "heartbeat", "bossalarm", "dungeon", "town", "battle", "magic"];
+const soundAt = PRE_SOUNDS.includes(cfg.sound) && cfg.soundSync !== "impact" ? 0 : cfg.soundSync === "now" ? 0 : cfg.soundSync === "impact" ? edur * impact : (cfg.sound === "custom" ? 0 : edur * impact);
 cfg.overlays.includes("cctv") && (() => { const f = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); const e = document.getElementById("cctvts"); if (e) e.textContent = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }; f(); setInterval(f, 1000); })();
 
 root.dataset.filter = cfg.filter;
@@ -1292,7 +1294,7 @@ function runSound() {
   soundDone = true;
   const late = (performance.now() - startedAt) / 1000;       // วินาทีที่ผ่านไปหลังรูปขึ้น
   LAYERS.forEach((name) => {
-    const hit = name === cfg.sound ? soundAt : layerAt;      // เวลาที่เสียงควรเริ่ม
+    const hit = name === cfg.sound ? soundAt : (PRE_SOUNDS.includes(name) && cfg.soundSync !== "impact" ? 0 : layerAt);      // เวลาที่เสียงควรเริ่ม
     if (!LOOPING.includes(name) && late > hit + 6) return;   // เสียงครั้งเดียวที่มาช้าเกินไป ข้าม
     try { SOUNDS[name](ac.currentTime + Math.max(0, hit - late) + .05); } catch (e) {}
   });
