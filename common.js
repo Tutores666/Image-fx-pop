@@ -11,7 +11,7 @@ export const CH_PICKED = EXT_ID + "/picked";
 export const CH_LIVE = EXT_ID + "/live";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.28.0";
+export const VERSION = "1.29.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -378,6 +378,12 @@ export const DEFAULTS = {
 export const PRESETS = [
   { id: "plain", cat: "ทั่วไป", label: "🖼️ ธรรมดา", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["vignette"], duration: 6 } },
   { id: "aaa_cine", cat: "ทั่วไป", label: "🎬 ซีนีมาติกแบบหนังเกม", cfg: { entrance: "cutin", loop: "float", filter: "none", particles: "dust", backdrop: "dim", overlays: ["grade", "bloom", "chroma", "letterbox", "vignette"], duration: 7 } },
+  { id: "t_npc", cat: "ฉากเล่นจริง", label: "🧑 เปิดตัว NPC", cfg: { entrance: "rise", loop: "float", filter: "none", particles: "dust", backdrop: "dim", overlays: ["grade", "bloom", "letterbox", "vignette"], duration: 8, sound: "chime", captionAnim: "banner" } },
+  { id: "t_secret", cat: "ฉากเล่นจริง", label: "🗝️ เผยความลับ", cfg: { entrance: "fade", loop: "none", filter: "shadowReveal", particles: "wisps", backdrop: "black", overlays: ["godrays", "vignette"], duration: 9, sound: "sting" } },
+  { id: "t_item", cat: "ฉากเล่นจริง", label: "💎 ได้ของวิเศษ", cfg: { entrance: "beam", loop: "jrpgidle", filter: "gold", particles: "stars4", backdrop: "royal", overlays: ["sunburst", "bloom", "flash"], duration: 7, sound: "itemget", captionAnim: "shine" } },
+  { id: "t_time", cat: "ฉากเล่นจริง", label: "⏳ ย้อนเวลา / ภาพในอดีต", cfg: { entrance: "ripple", loop: "none", filter: "sepia", particles: "dust", backdrop: "dim", overlays: ["oldfilm", "lightleak", "vignette"], duration: 8, sound: "whoosh" } },
+  { id: "t_ambush", cat: "ฉากเล่นจริง", label: "🗡️ ซุ่มโจมตี!", cfg: { entrance: "slideRight", loop: "hitflash", filter: "none", particles: "none", backdrop: "black", overlays: ["speedlines", "redpulse", "shake", "flash"], duration: 5, sound: "slash", sound2: "impact", captionAnim: "slam" } },
+  { id: "t_omen", cat: "ฉากเล่นจริง", label: "🌑 ลางร้าย", cfg: { entrance: "fogIn", loop: "none", filter: "horror", particles: "ash", backdrop: "black", overlays: ["fogheavy", "redpulse", "vignette"], duration: 9, sound: "drone" } },
   { id: "j_battle", cat: "JRPG", label: "⚔️ ศึกเริ่ม! (Encounter)", cfg: { entrance: "blinds", loop: "lunge", filter: "none", particles: "none", backdrop: "jrpgblue", overlays: ["speedlines", "flash", "vignette", "shake"], duration: 6, sound: "battlestart", captionFont: "reggae", captionAnim: "slam" } },
   { id: "j_boss", cat: "JRPG", label: "👑 บอสตัวสุดท้าย", cfg: { entrance: "cutin", loop: "casting", filter: "darkaura", particles: "runes", backdrop: "black", overlays: ["magiccircle", "lightning", "vignette", "shake"], duration: 8, sound: "bossalarm", sound2: "impact", captionFont: "cinzeldeco", captionAnim: "banner" } },
   { id: "j_victory", cat: "JRPG", label: "🏆 ชัยชนะ!", cfg: { entrance: "beam", loop: "jrpgidle", filter: "none", particles: "confetti", backdrop: "royal", overlays: ["sunburst", "flash", "vignette"], duration: 8, sound: "fanfare", captionFont: "dela", captionAnim: "shine" } },
@@ -425,7 +431,7 @@ export const PRESETS = [
   { id: "autumn", cat: "แฟนตาซี", label: "🍂 ฤดูใบไม้ร่วง", cfg: { entrance: "fade", loop: "sway", filter: "sepia", particles: "leaves", backdrop: "dim", overlays: ["vignette", "fogfloor"], duration: 7, sound: "wind" } },
   { id: "hacker", cat: "ไซไฟ / สมัยใหม่", label: "💻 แฮ็ก/ระบบพัง", cfg: { entrance: "glitch", loop: "glitch", filter: "neon", particles: "none", backdrop: "black", overlays: ["glitchcam", "scanlines", "noise"], duration: 6, sound: "glitch" } },
   { id: "neon", cat: "ไซไฟ / สมัยใหม่", label: "🌃 นีออน", cfg: { entrance: "wipe", loop: "pulse", filter: "neon", particles: "rain", backdrop: "purple", overlays: ["scanlines", "vignette"], duration: 7, sound: "whoosh" } },
-  { id: "news", cat: "ทั่วไป", label: "🎥 หนังเก่า/ภาพถ่าย", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["oldfilm", "letterbox"], duration: 7, sound: "none" } },
+  { id: "news", cat: "ทั่วไป", label: "🎥 หนังเก่า/ภาพถ่าย", cfg: { entrance: "fade", loop: "none", filter: "sepia", particles: "dust", backdrop: "dim", overlays: ["oldfilm", "letterbox", "vignette", "noise"], duration: 7, sound: "none" } },
   { id: "dimrift", cat: "มิติ / วาร์ป", label: "🌀 รอยแยกมิติ", cfg: { entrance: "warp", exitFx: "warp", loop: "eerie", filter: "neon", particles: "sparkles", backdrop: "purple", overlays: ["spiral", "echo", "vignette"], duration: 8, sound: "whoosh" } },
   { id: "portalopen", cat: "มิติ / วาร์ป", label: "🚪 ประตูมิติ", cfg: { entrance: "portal", exitFx: "vortex", loop: "breathe", filter: "holy", particles: "wisps", backdrop: "purple", overlays: ["spiral", "flash", "vignette"], duration: 8, sound: "whoosh" } },
   { id: "blackhole", cat: "มิติ / วาร์ป", label: "🕳️ หลุมดำ", cfg: { entrance: "vortex", exitFx: "blackhole", loop: "pulse", filter: "noir", particles: "ash", backdrop: "black", overlays: ["spiral", "vignette", "shake"], duration: 7, sound: "drone" } },

@@ -87,7 +87,7 @@
   [data-filter=horror] #pic { filter: grayscale(.6) contrast(1.3) brightness(.8) sepia(.3) hue-rotate(-20deg) drop-shadow(0 0 25px rgba(180,0,0,.75)); }
   [data-filter=blood]  #pic { filter: saturate(1.6) contrast(1.2) hue-rotate(-12deg) drop-shadow(0 0 30px rgba(255,0,0,.85)); }
   [data-filter=noir]   #pic { filter: grayscale(1) contrast(1.4) drop-shadow(0 0 20px rgba(255,255,255,.4)); }
-  [data-filter=sepia]  #pic { filter: sepia(1) contrast(1.1) drop-shadow(0 0 18px rgba(120,70,20,.7)); }
+  [data-filter=sepia]  #pic { filter: sepia(.95) contrast(1.18) brightness(1.05) saturate(.9) drop-shadow(0 0 22px rgba(255,190,110,.45)); }
   [data-filter=ghost]  #pic { filter: grayscale(.5) brightness(1.3) opacity(.82) blur(.6px) drop-shadow(0 0 30px rgba(150,220,255,.85)); }
   [data-filter=fire]   #pic { filter: saturate(1.4) contrast(1.1) drop-shadow(0 0 26px rgba(255,100,0,.85)); }
   [data-filter=ice]    #pic { filter: saturate(.8) hue-rotate(150deg) brightness(1.1) drop-shadow(0 0 30px rgba(120,200,255,.9)); }
@@ -357,7 +357,8 @@
   [data-filter=blood] #atmo, [data-filter=horror] #atmo { background: radial-gradient(ellipse at center, transparent 48%, rgba(120,0,0,.42) 85%, rgba(60,0,0,.7) 100%); animation: atmoPulse 2.4s ease-in-out infinite alternate; }
   [data-filter=neon] #atmo { background: radial-gradient(circle at 18% 55%, rgba(255,40,200,.38), transparent 45%), radial-gradient(circle at 82% 45%, rgba(40,220,255,.36), transparent 45%); animation: atmoPulse 2.6s ease-in-out infinite alternate; }
   [data-filter=noir] #atmo { background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.7) 100%); }
-  [data-filter=sepia] #atmo { background: radial-gradient(ellipse at center, rgba(255,200,120,.12), rgba(60,30,0,.5) 100%); }
+  [data-filter=sepia] #atmo { background: radial-gradient(ellipse at 50% 45%, rgba(255,214,140,.22), rgba(120,70,20,.18) 45%, rgba(40,20,0,.78) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px); animation: sepflick 3.4s steps(1) infinite; }
+  @keyframes sepflick { 0% { opacity: 1; } 20% { opacity: .9; } 22% { opacity: 1; } 61% { opacity: .93; } 63% { opacity: 1; } }
   @keyframes atmoPulse { from { opacity: .65; } to { opacity: 1; } }
   @keyframes atmoFlick { 0%, 100% { opacity: 1; } 18% { opacity: .5; } 20% { opacity: 1; } 62% { opacity: .65; } 64% { opacity: 1; } }
   #root.lite #atmo { animation: none !important; }
@@ -433,7 +434,8 @@
     88% { transform: translateX(-.8vw); filter: none; } 94% { transform: translateX(.3vw); } }
 
   /* ---------- JRPG: ฟิลเตอร์/พื้นหลัง ---------- */
-  [data-filter=petrify]  #pic { filter: grayscale(1) contrast(1.3) brightness(.88) sepia(.12) drop-shadow(0 0 14px rgba(180,180,190,.5)); }
+  [data-filter=petrify]  #pic { filter: grayscale(1) contrast(1.55) brightness(.82) sepia(.1) drop-shadow(0 0 10px rgba(210,215,225,.55)) drop-shadow(3px 5px 0 rgba(20,20,25,.6)); }
+  [data-filter=petrify] #atmo { background: radial-gradient(ellipse at 50% 40%, rgba(220,225,235,.14), transparent 55%), radial-gradient(ellipse at center, transparent 40%, rgba(10,10,15,.65) 100%); }
   [data-filter=gold]     #pic { filter: sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.1) contrast(1.08) drop-shadow(0 0 24px rgba(255,200,60,.85)); }
   [data-filter=darkaura] #pic { filter: contrast(1.12) brightness(.82) drop-shadow(0 0 22px #8a24e0) drop-shadow(0 0 60px rgba(120,0,200,.75)); }
   [data-filter=berserk]  #pic { filter: saturate(1.9) contrast(1.22) hue-rotate(-14deg) drop-shadow(0 0 22px #f00) drop-shadow(0 0 50px rgba(255,40,0,.6)); }
@@ -1008,12 +1010,12 @@ const TYPES = {
   snow:     { n: 150, mode: "flake",  make: () => { const z = Math.random(); return { x: rnd(0, W), y: -10, vx: rnd(-.5, .1) - z * .3, vy: .5 + z * 2.1, r: 1 + z * 3.6, life: 1600, c: "255,255,255", sway: rnd(.4, 1.2) + z, a: .45 + z * .5, z }; } },
   blood:    { n: 60,  mode: "drop",   make: () => ({ x: rnd(0, W), y: -30, vx: 0, vy: rnd(5, 11), r: rnd(1.8, 3.4), len: rnd(2.5, 5), life: 700, c: "150,0,10", a: .9 }) },
   rain:     { n: 260, mode: "streak", splash: true, make: () => ({ x: rnd(0, W + 300), y: -30, vx: -3.4, vy: rnd(16, 26), r: rnd(.7, 1.5), len: rnd(1, 1.8), life: 400, c: "175,205,255", a: rnd(.3, .65), ground: H - rnd(0, H * .14) }) },
-  ash:      { n: 90,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.8, -.1), vy: rnd(.3, 1), r: rnd(1, 2.6), life: 1200, c: "190,190,190", sway: rnd(.3, 1), a: .6 }) },
+  ash:      { n: 80,  mode: "ashf",   make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.8, -.1), vy: rnd(.3, 1), r: rnd(2, 5), life: 1200, c: pick(["200,200,200", "160,160,160", "225,225,225"]), sway: rnd(.3, 1), a: .85, rot: rnd(0, 6.28), spin: rnd(-.05, .05) }) },
   sparkles: { n: 55,  mode: "spark",  add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: rnd(-.15, .15), r: rnd(1.5, 4), life: rnd(70, 150), c: pick(["255,235,150", "255,255,255", "255,210,90"]), a: 1 }) },
   wisps:    { n: 26,  mode: "orb",    add: true,  make: () => ({ x: rnd(0, W), y: H + 30, vx: rnd(-.2, .2), vy: -rnd(.3, .9), r: rnd(8, 22), life: rnd(400, 800), c: pick(["150,210,255", "210,235,255", "170,190,255"]), sway: rnd(.4, 1.2), a: .35 }) },
   bubbles:  { n: 40,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.2, .2), vy: -rnd(.6, 1.6), r: rnd(3, 9), life: rnd(300, 600), c: "190,230,255", sway: rnd(.6, 1.6), a: .45 }) },
-  petals:   { n: 55,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.4, .4), vy: rnd(.7, 1.6), r: rnd(3, 6), life: 1500, c: pick(["255,170,200", "255,205,220", "250,140,180"]), sway: rnd(.8, 2), a: .8 }) },
-  leaves:   { n: 45,  mode: "dot",    make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.5, .2), vy: rnd(.8, 1.9), r: rnd(3, 6), life: 1500, c: pick(["200,110,30", "170,80,20", "220,160,40", "130,70,20"]), sway: rnd(1, 2.4), a: .85 }) },
+  petals:   { n: 50,  mode: "petal",  make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.4, .4), vy: rnd(.7, 1.5), r: rnd(6, 11), life: 1500, c: pick(["255,170,200", "255,205,220", "250,140,180", "255,225,235"]), sway: rnd(.8, 2), a: .92, rot: rnd(0, 6.28), spin: rnd(-.04, .04) }) },
+  leaves:   { n: 40,  mode: "leaf",   make: () => ({ x: rnd(0, W), y: -10, vx: rnd(-.5, .2), vy: rnd(.8, 1.8), r: rnd(7, 13), life: 1500, c: pick(["200,110,30", "170,80,20", "220,160,40", "150,60,20", "180,130,30"]), sway: rnd(1, 2.4), a: .92, rot: rnd(0, 6.28), spin: rnd(-.05, .05) }) },
   dust:     { n: 70,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.15, .15), vy: rnd(-.2, .15), r: rnd(.8, 2.2), life: rnd(200, 500), c: "255,240,200", sway: rnd(.2, .6), a: .55 }) },
   spores:   { n: 60,  mode: "dot",    add: true,  make: () => ({ x: rnd(0, W), y: H + 10, vx: rnd(-.2, .2), vy: -rnd(.3, 1), r: rnd(2, 5), life: rnd(300, 700), c: pick(["130,255,90", "190,255,120", "90,220,60"]), sway: rnd(.4, 1.2), a: .6 }) },
   stars4:   { n: 46,  mode: "star4",  add: true,  make: () => ({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: rnd(-.35, -.05), r: rnd(6, 17), life: rnd(80, 170), c: pick(["255,240,170", "255,255,255", "170,220,255"]), a: 1 }) },
@@ -1093,6 +1095,20 @@ function frame() {
       p.rot += p.spin; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.age * .04 + p.seed) * .6);
       ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.ellipse(0, 0, p.r * .38, p.r, 0, 0, 6.283); ctx.fill();
       ctx.strokeStyle = `rgba(200,210,230,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(0, p.r * 1.3); ctx.stroke(); ctx.restore();
+    } else if (T.mode === "petal") {
+      p.rot += p.spin; const fl = Math.cos(p.age * .05 + p.seed);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, .45 + .55 * Math.abs(fl));
+      const g = ctx.createRadialGradient(0, p.r * .3, 0, 0, 0, p.r * 1.1); g.addColorStop(0, `rgba(255,245,248,${a})`); g.addColorStop(1, `rgba(${p.c},${a})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.bezierCurveTo(p.r * .95, -p.r * .55, p.r * .75, p.r * .7, 0, p.r); ctx.bezierCurveTo(-p.r * .75, p.r * .7, -p.r * .95, -p.r * .55, 0, -p.r); ctx.fill(); ctx.restore();
+    } else if (T.mode === "leaf") {
+      p.rot += p.spin; const fl = Math.cos(p.age * .045 + p.seed);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.age * .03 + p.seed) * .5); ctx.scale(.5 + .5 * Math.abs(fl), 1);
+      ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.moveTo(0, -p.r * 1.2); ctx.quadraticCurveTo(p.r * .9, -p.r * .2, 0, p.r * 1.2); ctx.quadraticCurveTo(-p.r * .9, -p.r * .2, 0, -p.r * 1.2); ctx.fill();
+      ctx.strokeStyle = `rgba(60,30,10,${a * .7})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -p.r * 1.2); ctx.lineTo(0, p.r * 1.5); ctx.stroke(); ctx.restore();
+    } else if (T.mode === "ashf") {
+      p.rot += p.spin; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.moveTo(-p.r, -p.r * .4); ctx.lineTo(p.r * .3, -p.r); ctx.lineTo(p.r, p.r * .2); ctx.lineTo(-p.r * .2, p.r * .9); ctx.closePath(); ctx.fill();
+      if (p.seed % 5 < 1) { ctx.fillStyle = `rgba(255,120,30,${a * .55})`; ctx.beginPath(); ctx.arc(p.r * .2, 0, p.r * .45, 0, 6.283); ctx.fill(); } ctx.restore();
     } else if (T.mode === "confet") {
       p.rot += p.spin; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = `rgba(${p.c},${a})`; ctx.fillRect(-p.r, -p.r * .4 * Math.abs(Math.cos(p.age * .12 + p.seed)) - .5, p.r * 2, p.r * .8 * Math.abs(Math.cos(p.age * .12 + p.seed)) + 1); ctx.restore();
