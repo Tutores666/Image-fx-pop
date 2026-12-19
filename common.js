@@ -11,7 +11,7 @@ export const CH_PICKED = EXT_ID + "/picked";
 export const CH_LIVE = EXT_ID + "/live";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.26.1";
+export const VERSION = "1.27.0";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [
@@ -273,6 +273,10 @@ export const OPTIONS = {
   ],
   overlays: [
     ["vignette", "ขอบมืด"],
+    ["grade", "โทนสีหนัง ส้ม-เขียวน้ำทะเล"],
+    ["bloom", "แสงฟุ้งเรืองนุ่ม (Bloom)"],
+    ["lightleak", "แสงรั่วฟิล์ม"],
+    ["chroma", "สีเหลื่อมขอบจอ (Chromatic)"],
     ["fog", "หมอกลอย (หลังรูป)"],
     ["fogheavy", "หมอกหนาลอยผ่านหน้ารูป"],
     ["fogfloor", "หมอกคลุมพื้นด้านล่าง"],
@@ -310,7 +314,7 @@ export const OPTION_GROUPS = {
   filter: [["✨ พื้นฐาน", ["none", "noir", "sepia"]], ["💀 สยอง / เลือด", ["horror", "blood", "ghost", "poison", "vhs"]], ["🔮 ธาตุ / เวทมนตร์", ["fire", "ice", "holy", "neon"]], ["🕴️ เงา", ["shadow", "shadowReveal"]]],
   particles: [["✨ พื้นฐาน", ["none"]], ["🌦️ ธรรมชาติ", ["snow", "rain", "leaves", "petals", "dust", "bubbles"]], ["💀 สยอง", ["blood", "ash", "spores"]], ["🔮 เวทมนตร์", ["embers", "sparkles", "wisps"]]],
   backdrop: [["✨ พื้นฐาน", ["none", "dim", "black"]], ["🎨 สี", ["blood", "cold", "holy", "toxic", "purple", "fire"]]],
-  overlays: [["🌫️ บรรยากาศ", ["vignette", "fog", "fogheavy", "fogfloor", "godrays"]], ["📺 จอ / ฟิล์ม", ["scanlines", "noise", "cctv", "oldfilm", "letterbox", "glitchcam"]], ["💥 แสง / กระแทก", ["flash", "shake", "lightning", "redpulse", "strobe"]], ["🌀 มิติ", ["spiral", "echo"]]],
+  overlays: [["🌫️ บรรยากาศ", ["vignette", "fog", "fogheavy", "fogfloor", "godrays"]], ["🎬 ซีนีมาติก", ["grade", "bloom", "lightleak", "chroma"]], ["📺 จอ / ฟิล์ม", ["scanlines", "noise", "cctv", "oldfilm", "letterbox", "glitchcam"]], ["💥 แสง / กระแทก", ["flash", "shake", "lightning", "redpulse", "strobe"]], ["🌀 มิติ", ["spiral", "echo"]]],
   exitFx: [["✨ ทั่วไป", ["fade"]], ["🌀 มิติ", ["blackhole", "vortex", "warp", "shatter"]]],
   captionFont: [["🇹🇭 ไทย", ["auto", "mitr", "chonburi", "pridi", "sriracha", "itim"]], ["💀 สยอง / อังกฤษ", ["creepster", "nosifer", "specialelite", "cinzel", "orbitron"]]],
   captionAnim: [["✨ พื้นฐาน", ["fade", "type", "rise", "blur", "zoom"]], ["💥 แรงๆ", ["slam", "glitch", "flicker"]]],
@@ -373,6 +377,7 @@ export const DEFAULTS = {
 // พรีเซ็ต: กดครั้งเดียวตั้งค่าเอฟเฟกต์ให้เข้ากับธีมของรูป
 export const PRESETS = [
   { id: "plain", cat: "ทั่วไป", label: "🖼️ ธรรมดา", cfg: { entrance: "fade", loop: "none", filter: "none", particles: "none", backdrop: "dim", overlays: ["vignette"], duration: 6 } },
+  { id: "aaa_cine", cat: "ทั่วไป", label: "🎬 ซีนีมาติกแบบหนังเกม", cfg: { entrance: "cutin", loop: "float", filter: "none", particles: "dust", backdrop: "dim", overlays: ["grade", "bloom", "chroma", "letterbox", "vignette"], duration: 7 } },
   { id: "j_battle", cat: "JRPG", label: "⚔️ ศึกเริ่ม! (Encounter)", cfg: { entrance: "blinds", loop: "lunge", filter: "none", particles: "none", backdrop: "jrpgblue", overlays: ["speedlines", "flash", "vignette", "shake"], duration: 6, sound: "battlestart", captionFont: "reggae", captionAnim: "slam" } },
   { id: "j_boss", cat: "JRPG", label: "👑 บอสตัวสุดท้าย", cfg: { entrance: "cutin", loop: "casting", filter: "darkaura", particles: "runes", backdrop: "black", overlays: ["magiccircle", "lightning", "vignette", "shake"], duration: 8, sound: "bossalarm", sound2: "impact", captionFont: "cinzeldeco", captionAnim: "banner" } },
   { id: "j_victory", cat: "JRPG", label: "🏆 ชัยชนะ!", cfg: { entrance: "beam", loop: "jrpgidle", filter: "none", particles: "confetti", backdrop: "royal", overlays: ["sunburst", "flash", "vignette"], duration: 8, sound: "fanfare", captionFont: "dela", captionAnim: "shine" } },

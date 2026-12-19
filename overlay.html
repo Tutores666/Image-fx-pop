@@ -270,6 +270,17 @@
   @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
   .ov-lightning #lightning { display: block; background: #dce6ff; opacity: 0; }
 
+
+  /* ---------- ซีนีมาติก (โพสต์โปรเซสแบบเกม) ---------- */
+  #grade, #bloomL, #lleak, #chroma { display: none; }
+  .ov-grade #grade { display: block; background: linear-gradient(180deg, rgba(0,70,95,.55), rgba(255,140,40,.45)); mix-blend-mode: soft-light; opacity: .9; will-change: auto; }
+  .ov-bloom #bloomL { display: block; background: radial-gradient(ellipse 55% 60% at 50% 48%, rgba(255,240,210,.5), rgba(255,200,140,.18) 45%, transparent 75%); mix-blend-mode: screen; animation: bloomp 3.2s ease-in-out infinite alternate; }
+  @keyframes bloomp { from { opacity: .6; } to { opacity: 1; } }
+  .ov-lightleak #lleak { display: block; mix-blend-mode: screen; opacity: 0; background: radial-gradient(ellipse 45% 70% at 0% 40%, rgba(255,120,40,.7), transparent 70%), radial-gradient(ellipse 40% 60% at 100% 70%, rgba(255,60,120,.5), transparent 70%); }
+  .ov-lightleak.go #lleak { animation: lleak 6s ease-in-out infinite; }
+  @keyframes lleak { 0%,100% { opacity: .0; transform: translateX(-4%); } 40% { opacity: .85; transform: translateX(3%); } 70% { opacity: .35; transform: translateX(0); } }
+  .ov-chroma #chroma { display: block; background: linear-gradient(90deg, rgba(255,0,60,.38), transparent 7%, transparent 93%, rgba(0,220,255,.38)); }
+  #root.lite #bloomL, #root.lite #lleak { animation: none !important; }
   /* ---------- เอฟเฟกต์เสริมชุดใหม่ ---------- */
   #strobe, #rays, #film, #cctv, #bars { display: none; }
   .ov-strobe.go #strobe { display: block; background: #fff; opacity: 0; animation: strobe .5s steps(1) infinite; mix-blend-mode: screen; }
@@ -462,6 +473,7 @@
   <canvas id="shardcv"></canvas>
   <div id="hole"></div>
   <div id="vignette"></div>
+  <div id="grade"></div><div id="bloomL"></div><div id="lleak"></div><div id="chroma"></div>
   <div id="redpulse"></div>
   <div id="scan"></div>
   <div id="noise"></div>
