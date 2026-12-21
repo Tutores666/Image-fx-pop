@@ -1500,6 +1500,15 @@ const loopEl = $("loop");
 if (cfg.overlays.includes("echo") && cfg.src) { $("echoA").src = cfg.src; $("echoB").src = cfg.src; } else { $("echoA").remove(); $("echoB").remove(); }
 if (cfg.bgUrl) {                                            // พื้นหลังเป็นรูปของผู้ใช้
   const bd = $("backdrop");
+  if (/\.(mp4|webm|ogv|mov)(\?|#|$)/i.test(cfg.bgUrl)) {     // วิดีโอพื้นหลัง (เงียบ วนซ้ำ)
+    bd.style.background = "#000";
+    const v = document.createElement("video");
+    v.src = cfg.bgUrl; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    v.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${cfg.bgFit}`;
+    v.onerror = () => { v.remove(); bd.style.background = "#000"; };
+    bd.appendChild(v); const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; go(); v.addEventListener("canplay", go, { once: true });
+  } else
   bd.style.background = `#000 url("${cfg.bgUrl.replace(/"/g, "%22")}") center / ${cfg.bgFit} no-repeat`;
   bd.style.filter = `brightness(${cfg.bgBright}%) saturate(${cfg.bgSat}%)` + (cfg.bgBlur ? ` blur(${cfg.bgBlur}px)` : "");
   if (cfg.bgBlur) { bd.style.transform = "scale(1.08)"; }
