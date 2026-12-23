@@ -272,14 +272,6 @@
     </div>
   </details>
 
-  <details class="sec" data-sec="live">
-    <summary><span class="ico">⚡</span><span class="ttl">เอฟเฟกต์สด (กดระหว่างภาพโชว์)</span><span class="info" id="infoLive"></span></summary>
-    <div id="liveBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
-    <div class="row" style="gap:6px;margin-top:8px"><input type="text" id="liveText" maxlength="80" placeholder="ข้อความเด้งกลางจอ เช่น ROLL INITIATIVE!" style="flex:1;min-width:0"><button id="liveTextGo" type="button">เด้ง</button></div>
-    <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="liveSnd" checked> เล่นเสียงประกอบด้วย</label>
-    <div class="hint">ส่งถึงทุกคนที่กำลังเห็นภาพอยู่ตอนนี้ (ถ้าไม่มีภาพโชว์ จะไม่เกิดอะไร) · กดตัวอักษรบนปุ่มบนคีย์บอร์ดเพื่อสั่งทันที (ตอนไม่ได้พิมพ์อยู่ในช่องใดๆ)</div>
-  </details>
-
   <details class="sec" data-sec="pv">
     <summary><span class="ico">👁️</span><span class="ttl">พรีวิวสด (ไม่มีเสียง)</span><span class="info" id="infoPv"></span></summary>
     <div style="aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden"><iframe id="pvFrame" style="width:100%;height:100%;border:0" title="preview"></iframe></div>
@@ -420,6 +412,15 @@
   </details>
 
   <!-- ระบบ -->
+  <details class="sec" data-sec="live">
+    <summary><span class="ico">⚡</span><span class="ttl">เอฟเฟกต์สด (กดระหว่างภาพโชว์)</span><span class="info" id="infoLive"></span></summary>
+    <div id="liveBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+    <div class="row" style="gap:6px;margin-top:8px"><input type="text" id="liveText" maxlength="80" placeholder="ข้อความเด้งกลางจอ เช่น ROLL INITIATIVE!" style="flex:1;min-width:0"><button id="liveTextGo" type="button">เด้ง</button></div>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="liveSnd" checked> เล่นเสียงประกอบด้วย</label>
+    <div class="hint">ส่งถึงทุกคนที่กำลังเห็นภาพอยู่ตอนนี้ (ถ้าไม่มีภาพโชว์ จะไม่เกิดอะไร) · กดตัวอักษรบนปุ่มบนคีย์บอร์ดเพื่อสั่งทันที (ตอนไม่ได้พิมพ์อยู่ในช่องใดๆ)</div>
+  </details>
+
+
   <details class="sec" data-sec="sys">
     <summary><span class="ico">🔧</span><span class="ttl">ระบบ</span><span class="info" id="ver"></span></summary>
     <div class="tools"><button id="diag">ตรวจระบบ</button></div>
