@@ -11,7 +11,7 @@ export const CH_PICKED = EXT_ID + "/picked";
 export const CH_LIVE = EXT_ID + "/live";
 export const CH_TOKEN = EXT_ID + "/token";
 export const PANEL_ID = EXT_ID + "/panel";
-export const VERSION = "1.32.0";
+export const VERSION = "1.32.1";
 
 // ลองโหลด SDK จากหลาย CDN ตามลำดับ (กันกรณีบางเครือข่าย/แอดบล็อกบล็อกเจ้าใดเจ้าหนึ่ง)
 export const SDK_URLS = [

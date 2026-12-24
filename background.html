@@ -128,7 +128,7 @@ import { CH_SHOW, CH_CLOSE, CH_PING, CH_PONG, CH_ACK, CH_PICK, CH_PICKED, CH_TOK
   const META = "com.imagefx/orig";
   const proxyUrl = (src, o) => {
     const p = new URLSearchParams(); p.set("url", src); p.set("output", "png");
-    if (o.mode === "shadow") p.set("mod", "0.01,0,0");
+    if (o.mode === "shadow") { p.set("mod", "0.01,0,0"); p.set("bri", "-100"); p.set("con", "100"); }   // ดำสนิท: ลดความสว่างสุด + คอนทราสต์สุด (ไม่แตะความโปร่งใส)
     else {
       const a = o.adj || {};
       p.set("mod", ((a.bri || 100) / 100) + "," + ((a.sat == null ? 100 : a.sat) / 100) + "," + (a.hue || 0));
